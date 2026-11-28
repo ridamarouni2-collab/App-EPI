@@ -14,6 +14,8 @@
       "fields": [{ "fieldPath": "site_id", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" }] },
     { "collectionGroup": "corrective_actions", "queryScope": "COLLECTION",
       "fields": [{ "fieldPath": "site_id", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" }] },
+    { "collectionGroup": "ai_observations", "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "site_id", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" }] },
     { "collectionGroup": "reports", "queryScope": "COLLECTION",
       "fields": [{ "fieldPath": "site_id", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" }] }
   ],

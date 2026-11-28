@@ -1417,6 +1417,360 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'En cours'**
   String get filterOpen;
+
+  /// No description provided for @indicatorInspectionCover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tampon / regard circulaire'**
+  String get indicatorInspectionCover;
+
+  /// No description provided for @indicatorManhole.
+  ///
+  /// In fr, this message translates to:
+  /// **'Regard de visite'**
+  String get indicatorManhole;
+
+  /// No description provided for @indicatorConcreteRepair.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprise de béton'**
+  String get indicatorConcreteRepair;
+
+  /// No description provided for @indicatorSurfaceCrack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fissure ou joint'**
+  String get indicatorSurfaceCrack;
+
+  /// No description provided for @indicatorWaterStain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trace d\'humidité possible'**
+  String get indicatorWaterStain;
+
+  /// No description provided for @indicatorPipeAccessPoint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Point d\'accès visible à une canalisation'**
+  String get indicatorPipeAccessPoint;
+
+  /// No description provided for @indicatorSurfaceMarking.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marquage au sol'**
+  String get indicatorSurfaceMarking;
+
+  /// No description provided for @descInspectionCover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contour circulaire détecté : possible tampon ou regard rond.'**
+  String get descInspectionCover;
+
+  /// No description provided for @descManhole.
+  ///
+  /// In fr, this message translates to:
+  /// **'Regard de visite visible en surface.'**
+  String get descManhole;
+
+  /// No description provided for @descConcreteRepair.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zone de béton repris (texture ou teinte différente).'**
+  String get descConcreteRepair;
+
+  /// No description provided for @descSurfaceCrack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ligne sombre et fine : fissure ou joint possible.'**
+  String get descSurfaceCrack;
+
+  /// No description provided for @descWaterStain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zone sombre diffuse : possible trace d\'humidité.'**
+  String get descWaterStain;
+
+  /// No description provided for @descPipeAccessPoint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès visible à une conduite (bouche, regard ouvert, sortie).'**
+  String get descPipeAccessPoint;
+
+  /// No description provided for @descSurfaceMarking.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marquage peint au sol ({colour}).'**
+  String descSurfaceMarking(String colour);
+
+  /// No description provided for @actionCover.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier sur les plans ; ouvrir uniquement avec autorisation et inspecter à la caméra pour identifier la canalisation et sa profondeur.'**
+  String get actionCover;
+
+  /// No description provided for @actionConcreteRepair.
+  ///
+  /// In fr, this message translates to:
+  /// **'Consulter l\'historique des travaux : une reprise linéaire peut correspondre à une ancienne tranchée de canalisation.'**
+  String get actionConcreteRepair;
+
+  /// No description provided for @actionCrack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mesurer et suivre la fissure, contrôler l\'humidité. Ne pas percer à proximité sans vérification.'**
+  String get actionCrack;
+
+  /// No description provided for @actionWaterStain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mesurer l\'humidité (humidimètre), rechercher une fuite et comparer avec les plans du réseau.'**
+  String get actionWaterStain;
+
+  /// No description provided for @actionAccessPoint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identifier la conduite (matériau, diamètre) et reporter sa position sur la carte réseau.'**
+  String get actionAccessPoint;
+
+  /// No description provided for @actionMarking.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identifier la signification du marquage auprès de la maintenance ou sur les plans.'**
+  String get actionMarking;
+
+  /// No description provided for @colourRed.
+  ///
+  /// In fr, this message translates to:
+  /// **'rouge'**
+  String get colourRed;
+
+  /// No description provided for @colourOrange.
+  ///
+  /// In fr, this message translates to:
+  /// **'orange'**
+  String get colourOrange;
+
+  /// No description provided for @colourYellow.
+  ///
+  /// In fr, this message translates to:
+  /// **'jaune'**
+  String get colourYellow;
+
+  /// No description provided for @colourGreen.
+  ///
+  /// In fr, this message translates to:
+  /// **'vert'**
+  String get colourGreen;
+
+  /// No description provided for @colourBlue.
+  ///
+  /// In fr, this message translates to:
+  /// **'bleu'**
+  String get colourBlue;
+
+  /// No description provided for @colourPurple.
+  ///
+  /// In fr, this message translates to:
+  /// **'violet'**
+  String get colourPurple;
+
+  /// No description provided for @aiAnalysisTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Analyse IA'**
+  String get aiAnalysisTitle;
+
+  /// No description provided for @analyzeImage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Analyser'**
+  String get analyzeImage;
+
+  /// No description provided for @aiDisclaimer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hypothèses générées à partir d\'indices visibles en surface. Elles ne confirment pas la présence, le tracé ni la profondeur d\'une canalisation.'**
+  String get aiDisclaimer;
+
+  /// No description provided for @analyzerHeuristic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Analyse d\'image sur l\'appareil · {id} {version} · scores heuristiques non calibrés'**
+  String analyzerHeuristic(String id, String version);
+
+  /// No description provided for @runAnalysis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lancer l\'analyse'**
+  String get runAnalysis;
+
+  /// No description provided for @analyzing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Analyse en cours…'**
+  String get analyzing;
+
+  /// No description provided for @noDetection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun indice détecté automatiquement. Cela ne signifie pas l\'absence de réseau.'**
+  String get noDetection;
+
+  /// No description provided for @saveHypotheses.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune hypothèse sélectionnée} =1{Enregistrer 1 hypothèse} other{Enregistrer {count} hypothèses}}'**
+  String saveHypotheses(int count);
+
+  /// No description provided for @hypothesesSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hypothèses enregistrées (statut : suspecté)'**
+  String get hypothesesSaved;
+
+  /// No description provided for @alreadyAnalyzed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette photo a déjà été analysée avec {id} {version}.'**
+  String alreadyAnalyzed(String id, String version);
+
+  /// No description provided for @analysisUnsupported.
+  ///
+  /// In fr, this message translates to:
+  /// **'Format d\'image non pris en charge par l\'analyse (ex. HEIC).'**
+  String get analysisUnsupported;
+
+  /// No description provided for @analysisTooSmall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Image trop petite pour être analysée.'**
+  String get analysisTooSmall;
+
+  /// No description provided for @addManualObservation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une observation manuelle'**
+  String get addManualObservation;
+
+  /// No description provided for @drawBoxHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tracez un rectangle autour de l\'indice visible.'**
+  String get drawBoxHint;
+
+  /// No description provided for @indicatorLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type d\'indice'**
+  String get indicatorLabel;
+
+  /// No description provided for @commentLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaire'**
+  String get commentLabel;
+
+  /// No description provided for @manualObservation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Observation manuelle'**
+  String get manualObservation;
+
+  /// No description provided for @observationSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Observation enregistrée'**
+  String get observationSaved;
+
+  /// No description provided for @scoreLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Score {percent} %'**
+  String scoreLabel(int percent);
+
+  /// No description provided for @recommendedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Action recommandée'**
+  String get recommendedAction;
+
+  /// No description provided for @savedObservations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Observations enregistrées'**
+  String get savedObservations;
+
+  /// No description provided for @candidates.
+  ///
+  /// In fr, this message translates to:
+  /// **'Résultats de l\'analyse (non enregistrés)'**
+  String get candidates;
+
+  /// No description provided for @reviewPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'À examiner'**
+  String get reviewPending;
+
+  /// No description provided for @reviewConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indice visuel confirmé'**
+  String get reviewConfirmed;
+
+  /// No description provided for @reviewDismissed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écarté'**
+  String get reviewDismissed;
+
+  /// No description provided for @confirmVisual.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer l\'indice'**
+  String get confirmVisual;
+
+  /// No description provided for @dismiss.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écarter'**
+  String get dismiss;
+
+  /// No description provided for @confirmVisualNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirme l\'indice visible uniquement, pas la canalisation.'**
+  String get confirmVisualNote;
+
+  /// No description provided for @allIndicators.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les indices'**
+  String get allIndicators;
+
+  /// No description provided for @noObservations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune observation'**
+  String get noObservations;
+
+  /// No description provided for @noObservationsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Analysez les photos d\'une session pour proposer des hypothèses.'**
+  String get noObservationsHint;
+
+  /// No description provided for @openPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la photo'**
+  String get openPhoto;
+
+  /// No description provided for @analyzedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Analysé le'**
+  String get analyzedAt;
 }
 
 class _AppLocalizationsDelegate

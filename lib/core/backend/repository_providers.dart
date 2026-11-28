@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/authentication/application/auth_providers.dart';
+import '../../models/ai_observation.dart';
 import '../../models/corrective_action.dart';
 import '../../models/firestore_fields.dart';
 import '../../models/inspection.dart';
@@ -64,6 +65,9 @@ final correctiveActionsRepositoryProvider = Provider<RecordRepository<Corrective
     (ref) => _repository(ref, Codecs.correctiveActions));
 final reportsRepositoryProvider =
     Provider<RecordRepository<Report>>((ref) => _repository(ref, Codecs.reports));
+
+final aiObservationsRepositoryProvider =
+    Provider<RecordRepository<AiObservation>>((ref) => _repository(ref, Codecs.aiObservations));
 
 final mediaStorageRepositoryProvider = Provider<MediaStorageRepository>((ref) =>
     ref.watch(backendProvider).isFirebase

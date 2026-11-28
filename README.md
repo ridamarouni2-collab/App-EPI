@@ -11,7 +11,19 @@ Flutter app (Android & iOS) that helps industrial maintenance and HSE teams **in
 > | `physically_verified` | confirmed on site (excavation, inspection camera, GPR…) | green |
 > | `rejected` | investigated and ruled out | grey |
 
-## Status: Phase 3 complete (scanner, sessions, history, annotations)
+## Status: Phase 4 complete (on-device visual analysis)
+
+### Phase 4
+
+| Done in Phase 4 | Notes |
+|---|---|
+| On-device analyzer `surface-cv` | Pure Dart, offline, runs in a background isolate. It proposes **painted markings, cracks/joints, possible water stains and possible round covers**. Scores are heuristic and capped (≤ 0.70), and labelled "non calibrés" in the UI. See **[docs/AI_MODEL.md](docs/AI_MODEL.md)**. |
+| Analysis workflow | From a photo, run the analysis and review the candidate boxes; nothing is saved until the user keeps them. Saved results are `suspected`, keep the analyzer id/version, and copy the photo's GPS and capture time. Re-running the same version on the same photo is blocked. "No finding" is explicitly *not* "no network". |
+| Manual observations | All 7 indicator types (cover, manhole, concrete repair, crack, water stain, pipe access point, marking) by drawing a box, with no AI score. |
+| Review | Maintenance, HSE or administrators confirm the **visual sign** or dismiss it (dismissed becomes `rejected`). Confirming a sign never confirms a pipe. |
+| AI module screen | Every observation of the site: indicator, score or "manual", description, date/time, GPS, recommended inspection action, review status. Filters by indicator and review status. |
+| Server rules | `ai_observations` can only be `suspected` or `rejected`. Automatic results need a 0..1 score and the `ai_hypothesis` source; manual ones have no score. Reviews change review fields only. |
+| Plug-in point for a trained model | `VisualAnalyzer` interface plus a data-collection, training and evaluation guide. The app's own manual observations and reviews become the labelled dataset. |
 
 ### Phase 3
 
@@ -80,6 +92,10 @@ Phase 3, recorded in Chromium with a fake camera feed and a simulated GPS positi
 |---|---|---|---|
 | ![](docs/screenshots/9_capture.png) | ![](docs/screenshots/10_history.png) | ![](docs/screenshots/11_session.png) | ![](docs/screenshots/12_viewer_annotations.png) |
 
+Phase 4, analysis of the browser's synthetic camera frame. The uniform green "floor" is correctly *not* reported as a marking, and the result states that no finding does not mean no network:
+
+![](docs/screenshots/13_ai_analysis.png)
+
 ## Architecture
 
 The code is organised by feature, with layers inside each feature: **presentation → application (Riverpod state) → repositories (interfaces) → models**. The UI never talks to a backend directly. It depends on repository interfaces, so Firebase (Phase 2) and later a GPR device integration can be plugged in without touching the screens.
@@ -111,6 +127,8 @@ firestore.rules, storage.rules # server-side security (tested in test_rules/)
     sites/                     # site list / creation, active-site selection
     scanner/                   # session service, capture queue, camera, viewer, annotation editor
     history/                   # session history with search & filters
+    ai_analysis/               # analysis service, per-photo analysis, observations list & review
+  core/vision/                 # VisualAnalyzer interface + surface-cv analyzer
     scanner/ ai_analysis/ network_map/ ar_visualization/
     hse_risk/ history/ reports/   # added in later phases
   l10n/                        # app_fr.arb (template), app_ar.arb + generated code
@@ -130,7 +148,7 @@ firestore.rules, storage.rules # server-side security (tested in test_rules/)
 | **1** ✅ | Project setup, theme, splash, login, dashboard, FR/AR, settings |
 | **2** ✅ | Firebase project setup (`flutterfire configure`), Firebase Auth + roles (custom claims), Firestore models for every collection (`users`, `sites`, `scan_sessions`, `scan_images`, `pipe_networks`, `pipe_segments`, `risk_zones`, `inspections`, `corrective_actions`, `reports`) with id / created_at / created_by / updated_at / site_id, security rules, Storage, audit trail |
 | **3** ✅ | Camera scanner (photo, video, flashlight), scan sessions, GPS + timestamp, manual image annotation, history, sites |
-| 4 | AI visual analysis (on-device model for visible surface evidence: covers, manholes, repairs, cracks, stains, markings) with confidence scores. Results are stored as `suspected` hypotheses only. |
+| **4** ✅ | On-device visual analysis of surface evidence (heuristic analyzer + manual observations + review); results stored as `suspected` only. Trained-model plug-in documented. |
 | 5 | Network map: Google Maps outdoors, local coordinate system with reference points indoors, route drawing, material/diameter/documented depth, drawing import |
 | 6 | AR overlays (ARCore/ARKit) for markers and recorded routes, colour-coded by status; HSE module (no-drill zones, risk classes, corrective actions, deadlines, validation) |
 | 7 | PDF reports with signatures, tests, performance, store deployment |
@@ -140,18 +158,18 @@ firestore.rules, storage.rules # server-side security (tested in test_rules/)
 ```bash
 flutter pub get
 flutter analyze                     # expected: No issues found
-flutter test                        # 87 unit + widget tests
+flutter test                        # 107 unit + widget tests
 flutter run                         # demo mode
 flutter run --dart-define-from-file=config/firebase.json   # Firebase mode
 
 # Server side (Java 21 + Node 22, uses the Firebase emulators, no cloud project needed)
-(cd test_rules && npm ci && npm test)   # 29 Firestore + Storage security-rules tests
+(cd test_rules && npm ci && npm test)   # 32 Firestore + Storage security-rules tests
 (cd functions && npm ci && npm test)    # 7 Cloud Functions integration tests
 ```
 
 | Suite | What it covers |
 |---|---|
-| Flutter (87) | Phase 3: full scan flow (site → session → capture screen → history → detail → viewer → annotation → close), capture queue (GPS / no GPS / gallery / rejected file / retry), file-type detection, history filters, sites, Arabic small screen. Models and evidence rules. A shared repository contract run against **both** Firestore (fake) and the in-memory demo store (metadata, audit, concurrency, validation, deletion). Firebase auth (claims, pending accounts, error mapping, no account enumeration). Dashboard counts. Media upload and cleanup. UI flows in demo and Firebase mode, RTL, small screens, deep links. |
-| Security rules (29) | Phase 3: who may annotate and close sessions, annotation limits, fixed provenance. |
+| Flutter (107) | Phase 4: analyzer on synthetic photos (no false positives on plain or unevenly lit concrete; markings incl. on an epoxy floor, cracks, stains, circles; score caps; resolution independence; unreadable images), observation invariants, save/review service, analysis UI flow, manual observation, review permissions. Phase 3: full scan flow (site → session → capture screen → history → detail → viewer → annotation → close), capture queue (GPS / no GPS / gallery / rejected file / retry), file-type detection, history filters, sites, Arabic small screen. Models and evidence rules. A shared repository contract run against **both** Firestore (fake) and the in-memory demo store (metadata, audit, concurrency, validation, deletion). Firebase auth (claims, pending accounts, error mapping, no account enumeration). Dashboard counts. Media upload and cleanup. UI flows in demo and Firebase mode, RTL, small screens, deep links. |
+| Security rules (32) | Phase 4: hypotheses can never be documented or verified, score/manual consistency, review by allowed roles only. Phase 3: who may annotate and close sessions, annotation limits, fixed provenance. |
 | (Phase 2) | Run on the real rules engine (emulator): role permissions, mandatory and immutable audit entries, metadata spoofing, evidence rules, write-once media, closed collections. |
 | Cloud Functions (7) | Role assignment and claims, non-admin refusal, input validation, self-lockout, enabling/disabling accounts, audit entries, profile created on sign-up. |

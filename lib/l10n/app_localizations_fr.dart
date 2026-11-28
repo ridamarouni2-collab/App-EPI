@@ -753,4 +753,215 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get filterOpen => 'En cours';
+
+  @override
+  String get indicatorInspectionCover => 'Tampon / regard circulaire';
+
+  @override
+  String get indicatorManhole => 'Regard de visite';
+
+  @override
+  String get indicatorConcreteRepair => 'Reprise de béton';
+
+  @override
+  String get indicatorSurfaceCrack => 'Fissure ou joint';
+
+  @override
+  String get indicatorWaterStain => 'Trace d\'humidité possible';
+
+  @override
+  String get indicatorPipeAccessPoint =>
+      'Point d\'accès visible à une canalisation';
+
+  @override
+  String get indicatorSurfaceMarking => 'Marquage au sol';
+
+  @override
+  String get descInspectionCover =>
+      'Contour circulaire détecté : possible tampon ou regard rond.';
+
+  @override
+  String get descManhole => 'Regard de visite visible en surface.';
+
+  @override
+  String get descConcreteRepair =>
+      'Zone de béton repris (texture ou teinte différente).';
+
+  @override
+  String get descSurfaceCrack =>
+      'Ligne sombre et fine : fissure ou joint possible.';
+
+  @override
+  String get descWaterStain =>
+      'Zone sombre diffuse : possible trace d\'humidité.';
+
+  @override
+  String get descPipeAccessPoint =>
+      'Accès visible à une conduite (bouche, regard ouvert, sortie).';
+
+  @override
+  String descSurfaceMarking(String colour) {
+    return 'Marquage peint au sol ($colour).';
+  }
+
+  @override
+  String get actionCover =>
+      'Vérifier sur les plans ; ouvrir uniquement avec autorisation et inspecter à la caméra pour identifier la canalisation et sa profondeur.';
+
+  @override
+  String get actionConcreteRepair =>
+      'Consulter l\'historique des travaux : une reprise linéaire peut correspondre à une ancienne tranchée de canalisation.';
+
+  @override
+  String get actionCrack =>
+      'Mesurer et suivre la fissure, contrôler l\'humidité. Ne pas percer à proximité sans vérification.';
+
+  @override
+  String get actionWaterStain =>
+      'Mesurer l\'humidité (humidimètre), rechercher une fuite et comparer avec les plans du réseau.';
+
+  @override
+  String get actionAccessPoint =>
+      'Identifier la conduite (matériau, diamètre) et reporter sa position sur la carte réseau.';
+
+  @override
+  String get actionMarking =>
+      'Identifier la signification du marquage auprès de la maintenance ou sur les plans.';
+
+  @override
+  String get colourRed => 'rouge';
+
+  @override
+  String get colourOrange => 'orange';
+
+  @override
+  String get colourYellow => 'jaune';
+
+  @override
+  String get colourGreen => 'vert';
+
+  @override
+  String get colourBlue => 'bleu';
+
+  @override
+  String get colourPurple => 'violet';
+
+  @override
+  String get aiAnalysisTitle => 'Analyse IA';
+
+  @override
+  String get analyzeImage => 'Analyser';
+
+  @override
+  String get aiDisclaimer =>
+      'Hypothèses générées à partir d\'indices visibles en surface. Elles ne confirment pas la présence, le tracé ni la profondeur d\'une canalisation.';
+
+  @override
+  String analyzerHeuristic(String id, String version) {
+    return 'Analyse d\'image sur l\'appareil · $id $version · scores heuristiques non calibrés';
+  }
+
+  @override
+  String get runAnalysis => 'Lancer l\'analyse';
+
+  @override
+  String get analyzing => 'Analyse en cours…';
+
+  @override
+  String get noDetection =>
+      'Aucun indice détecté automatiquement. Cela ne signifie pas l\'absence de réseau.';
+
+  @override
+  String saveHypotheses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enregistrer $count hypothèses',
+      one: 'Enregistrer 1 hypothèse',
+      zero: 'Aucune hypothèse sélectionnée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hypothesesSaved => 'Hypothèses enregistrées (statut : suspecté)';
+
+  @override
+  String alreadyAnalyzed(String id, String version) {
+    return 'Cette photo a déjà été analysée avec $id $version.';
+  }
+
+  @override
+  String get analysisUnsupported =>
+      'Format d\'image non pris en charge par l\'analyse (ex. HEIC).';
+
+  @override
+  String get analysisTooSmall => 'Image trop petite pour être analysée.';
+
+  @override
+  String get addManualObservation => 'Ajouter une observation manuelle';
+
+  @override
+  String get drawBoxHint => 'Tracez un rectangle autour de l\'indice visible.';
+
+  @override
+  String get indicatorLabel => 'Type d\'indice';
+
+  @override
+  String get commentLabel => 'Commentaire';
+
+  @override
+  String get manualObservation => 'Observation manuelle';
+
+  @override
+  String get observationSaved => 'Observation enregistrée';
+
+  @override
+  String scoreLabel(int percent) {
+    return 'Score $percent %';
+  }
+
+  @override
+  String get recommendedAction => 'Action recommandée';
+
+  @override
+  String get savedObservations => 'Observations enregistrées';
+
+  @override
+  String get candidates => 'Résultats de l\'analyse (non enregistrés)';
+
+  @override
+  String get reviewPending => 'À examiner';
+
+  @override
+  String get reviewConfirmed => 'Indice visuel confirmé';
+
+  @override
+  String get reviewDismissed => 'Écarté';
+
+  @override
+  String get confirmVisual => 'Confirmer l\'indice';
+
+  @override
+  String get dismiss => 'Écarter';
+
+  @override
+  String get confirmVisualNote =>
+      'Confirme l\'indice visible uniquement, pas la canalisation.';
+
+  @override
+  String get allIndicators => 'Tous les indices';
+
+  @override
+  String get noObservations => 'Aucune observation';
+
+  @override
+  String get noObservationsHint =>
+      'Analysez les photos d\'une session pour proposer des hypothèses.';
+
+  @override
+  String get openPhoto => 'Voir la photo';
+
+  @override
+  String get analyzedAt => 'Analysé le';
 }

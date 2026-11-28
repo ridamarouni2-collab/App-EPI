@@ -1,3 +1,4 @@
+import '../models/ai_observation.dart';
 import '../models/corrective_action.dart';
 import '../models/inspection.dart';
 import '../models/pipe_network.dart';
@@ -66,6 +67,8 @@ abstract final class Codecs {
   static const correctiveActions =
       RecordCodec<CorrectiveAction>('corrective_actions', CorrectiveAction.fromMap);
   static const reports = RecordCodec<Report>('reports', Report.fromMap);
+  static const aiObservations =
+      RecordCodec<AiObservation>('ai_observations', AiObservation.fromMap);
 }
 
 const auditCollection = 'audit_logs';

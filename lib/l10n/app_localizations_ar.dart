@@ -748,4 +748,209 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get filterOpen => 'الجارية';
+
+  @override
+  String get indicatorInspectionCover => 'غطاء / فتحة تفتيش دائرية';
+
+  @override
+  String get indicatorManhole => 'فتحة تفتيش';
+
+  @override
+  String get indicatorConcreteRepair => 'ترميم خرساني';
+
+  @override
+  String get indicatorSurfaceCrack => 'شق أو فاصل';
+
+  @override
+  String get indicatorWaterStain => 'أثر رطوبة محتمل';
+
+  @override
+  String get indicatorPipeAccessPoint => 'نقطة وصول مرئية إلى أنبوب';
+
+  @override
+  String get indicatorSurfaceMarking => 'علامة أرضية';
+
+  @override
+  String get descInspectionCover =>
+      'تم رصد محيط دائري: غطاء أو فتحة تفتيش دائرية محتملة.';
+
+  @override
+  String get descManhole => 'فتحة تفتيش مرئية على السطح.';
+
+  @override
+  String get descConcreteRepair => 'منطقة خرسانة مرممة (ملمس أو لون مختلف).';
+
+  @override
+  String get descSurfaceCrack => 'خط داكن ورفيع: شق أو فاصل محتمل.';
+
+  @override
+  String get descWaterStain => 'منطقة داكنة منتشرة: أثر رطوبة محتمل.';
+
+  @override
+  String get descPipeAccessPoint =>
+      'وصول مرئي إلى أنبوب (فوهة، فتحة مفتوحة، مخرج).';
+
+  @override
+  String descSurfaceMarking(String colour) {
+    return 'علامة مطلية على الأرض ($colour).';
+  }
+
+  @override
+  String get actionCover =>
+      'التحقق من المخططات؛ عدم الفتح إلا بإذن، والفحص بالكاميرا لتحديد الأنبوب وعمقه.';
+
+  @override
+  String get actionConcreteRepair =>
+      'مراجعة سجل الأشغال: قد يشير الترميم الخطي إلى خندق أنابيب قديم.';
+
+  @override
+  String get actionCrack =>
+      'قياس الشق ومتابعته وفحص الرطوبة. يُمنع الحفر بالقرب منه دون تحقق.';
+
+  @override
+  String get actionWaterStain =>
+      'قياس الرطوبة (جهاز قياس) والبحث عن تسرب ومقارنته بمخططات الشبكة.';
+
+  @override
+  String get actionAccessPoint =>
+      'تحديد الأنبوب (المادة، القطر) وتسجيل موقعه على خريطة الشبكة.';
+
+  @override
+  String get actionMarking =>
+      'التعرف على معنى العلامة لدى فريق الصيانة أو في المخططات.';
+
+  @override
+  String get colourRed => 'أحمر';
+
+  @override
+  String get colourOrange => 'برتقالي';
+
+  @override
+  String get colourYellow => 'أصفر';
+
+  @override
+  String get colourGreen => 'أخضر';
+
+  @override
+  String get colourBlue => 'أزرق';
+
+  @override
+  String get colourPurple => 'بنفسجي';
+
+  @override
+  String get aiAnalysisTitle => 'تحليل الذكاء الاصطناعي';
+
+  @override
+  String get analyzeImage => 'تحليل';
+
+  @override
+  String get aiDisclaimer =>
+      'فرضيات مستخلصة من مؤشرات مرئية على السطح. لا تؤكد وجود أنبوب ولا مساره ولا عمقه.';
+
+  @override
+  String analyzerHeuristic(String id, String version) {
+    return 'تحليل الصورة على الجهاز · $id $version · درجات تقديرية غير معايرة';
+  }
+
+  @override
+  String get runAnalysis => 'بدء التحليل';
+
+  @override
+  String get analyzing => 'جارٍ التحليل…';
+
+  @override
+  String get noDetection =>
+      'لم يتم رصد أي مؤشر تلقائيًا. هذا لا يعني عدم وجود شبكة.';
+
+  @override
+  String saveHypotheses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حفظ $count فرضيات',
+      one: 'حفظ فرضية واحدة',
+      zero: 'لم يتم اختيار أي فرضية',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hypothesesSaved => 'تم حفظ الفرضيات (الحالة: مشتبه به)';
+
+  @override
+  String alreadyAnalyzed(String id, String version) {
+    return 'تم تحليل هذه الصورة مسبقًا باستخدام $id $version.';
+  }
+
+  @override
+  String get analysisUnsupported =>
+      'تنسيق الصورة غير مدعوم في التحليل (مثل HEIC).';
+
+  @override
+  String get analysisTooSmall => 'الصورة صغيرة جدًا للتحليل.';
+
+  @override
+  String get addManualObservation => 'إضافة ملاحظة يدوية';
+
+  @override
+  String get drawBoxHint => 'ارسم مستطيلًا حول المؤشر المرئي.';
+
+  @override
+  String get indicatorLabel => 'نوع المؤشر';
+
+  @override
+  String get commentLabel => 'تعليق';
+
+  @override
+  String get manualObservation => 'ملاحظة يدوية';
+
+  @override
+  String get observationSaved => 'تم حفظ الملاحظة';
+
+  @override
+  String scoreLabel(int percent) {
+    return 'الدرجة $percent %';
+  }
+
+  @override
+  String get recommendedAction => 'الإجراء الموصى به';
+
+  @override
+  String get savedObservations => 'الملاحظات المحفوظة';
+
+  @override
+  String get candidates => 'نتائج التحليل (غير محفوظة)';
+
+  @override
+  String get reviewPending => 'قيد المراجعة';
+
+  @override
+  String get reviewConfirmed => 'تم تأكيد المؤشر المرئي';
+
+  @override
+  String get reviewDismissed => 'مستبعد';
+
+  @override
+  String get confirmVisual => 'تأكيد المؤشر';
+
+  @override
+  String get dismiss => 'استبعاد';
+
+  @override
+  String get confirmVisualNote => 'يؤكد المؤشر المرئي فقط، وليس الأنبوب.';
+
+  @override
+  String get allIndicators => 'كل المؤشرات';
+
+  @override
+  String get noObservations => 'لا توجد ملاحظات';
+
+  @override
+  String get noObservationsHint => 'حلل صور جلسة ما لاقتراح فرضيات.';
+
+  @override
+  String get openPhoto => 'عرض الصورة';
+
+  @override
+  String get analyzedAt => 'تاريخ التحليل';
 }

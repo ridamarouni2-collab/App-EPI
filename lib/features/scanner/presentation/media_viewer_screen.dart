@@ -98,6 +98,13 @@ class _MediaViewerScreenState extends ConsumerState<MediaViewerScreen> {
               icon: Icon(_showAnnotations ? Icons.layers : Icons.layers_clear),
               onPressed: () => setState(() => _showAnnotations = !_showAnnotations),
             ),
+          if (image != null && !image.isVideo)
+            IconButton(
+              key: const Key('media.analyze'),
+              tooltip: l10n.analyzeImage,
+              icon: const Icon(Icons.auto_awesome_outlined),
+              onPressed: () => context.push(AppRoutes.analysis(widget.siteId, widget.sessionId, widget.imageId)),
+            ),
           if (image != null && !image.isVideo && Permissions.canEditRecord(user, image))
             TextButton.icon(
               key: const Key('media.annotate'),

@@ -241,3 +241,50 @@ test('a session is opened for oneself and closed by its creator or HSE', async (
   await assertFails(updateRecord(other.fs, 'scan_sessions', ref.id, { status: 'closed' }, other.opts));
   await assertSucceeds(updateRecord(insp.fs, 'scan_sessions', ref.id, { status: 'closed', ended_at: new Date() }, insp.opts));
 });
+
+// ---------- Phase 4: visual hypotheses ----------
+const obs = (over = {}) => ({
+  image_id: 'img-1', session_id: 's', indicator: 'inspection_cover', origin: 'automatic',
+  box: { x: 0.2, y: 0.2, w: 0.3, h: 0.3 }, confidence: 0.42, method: 'surface-cv', method_version: '1.0.0',
+  details: {}, position: null, review_status: 'pending', reviewed_by: null, review_comment: null,
+  comment: null, source_type: 'ai_hypothesis', verification_status: 'suspected', ...over,
+});
+
+test('any member records hypotheses; they can only be suspected', async () => {
+  const insp = as('insp', 'inspector');
+  await assertSucceeds(createRecord(insp.fs, 'ai_observations', obs(), insp.opts));
+  for (const v of ['documented', 'physically_verified']) {
+    await assertFails(createRecord(insp.fs, 'ai_observations', obs({ verification_status: v }), insp.opts));
+  }
+  const adm = as('adm', 'administrator');
+  await assertFails(createRecord(adm.fs, 'ai_observations', obs({ verification_status: 'physically_verified' }), adm.opts));
+});
+
+test('automatic results need a score in 0..1; manual ones have none', async () => {
+  const insp = as('insp', 'inspector');
+  await assertFails(createRecord(insp.fs, 'ai_observations', obs({ confidence: null }), insp.opts));
+  await assertFails(createRecord(insp.fs, 'ai_observations', obs({ confidence: 1.4 }), insp.opts));
+  await assertFails(createRecord(insp.fs, 'ai_observations', obs({ source_type: 'field_verification' }), insp.opts));
+  await assertFails(createRecord(insp.fs, 'ai_observations',
+    obs({ origin: 'manual', source_type: 'visual_observation', confidence: 0.9 }), insp.opts));
+  await assertSucceeds(createRecord(insp.fs, 'ai_observations',
+    obs({ origin: 'manual', source_type: 'visual_observation', confidence: null, indicator: 'concrete_repair' }), insp.opts));
+  await assertFails(createRecord(insp.fs, 'ai_observations', obs({ box: { x: 0.8, y: 0, w: 0.5, h: 0.2 } }), insp.opts));
+  await assertFails(createRecord(insp.fs, 'ai_observations', obs({ review_status: 'confirmed_visual', reviewed_by: 'insp' }), insp.opts));
+});
+
+test('reviews are by maintenance / HSE / admin and only change review fields', async () => {
+  const insp = as('insp', 'inspector');
+  const ref = await createRecord(insp.fs, 'ai_observations', obs(), insp.opts);
+  await assertFails(updateRecord(insp.fs, 'ai_observations', ref.id,
+    { review_status: 'confirmed_visual', reviewed_by: 'insp' }, insp.opts));
+  const hse = as('hse', 'hse');
+  await assertFails(updateRecord(hse.fs, 'ai_observations', ref.id,
+    { review_status: 'confirmed_visual', reviewed_by: 'insp' }, hse.opts));
+  await assertFails(updateRecord(hse.fs, 'ai_observations', ref.id,
+    { review_status: 'confirmed_visual', reviewed_by: 'hse', confidence: 0.99 }, hse.opts));
+  await assertFails(updateRecord(hse.fs, 'ai_observations', ref.id,
+    { review_status: 'dismissed', reviewed_by: 'hse' }, hse.opts), 'dismissed must be rejected');
+  await assertSucceeds(updateRecord(hse.fs, 'ai_observations', ref.id,
+    { review_status: 'dismissed', reviewed_by: 'hse', verification_status: 'rejected' }, hse.opts));
+});

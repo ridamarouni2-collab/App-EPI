@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/ai_analysis/presentation/ai_analysis_screen.dart';
+import '../features/ai_analysis/presentation/image_analysis_screen.dart';
 import '../features/authentication/application/auth_providers.dart';
 import '../features/authentication/presentation/forgot_password_screen.dart';
 import '../features/authentication/presentation/login_screen.dart';
@@ -33,6 +35,9 @@ abstract final class AppRoutes {
       '${session(siteId, sessionId)}/media/$imageId';
   static String annotate(String siteId, String sessionId, String imageId) =>
       '${media(siteId, sessionId, imageId)}/annotate';
+  static String analysis(String siteId, String sessionId, String imageId) =>
+      '${media(siteId, sessionId, imageId)}/analysis';
+  static const ai = '/dashboard/ai';
 
   static const _public = {splash, login, forgotPassword};
 }
@@ -91,6 +96,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(path: 'users', builder: (_, _) => const UserManagementScreen()),
             ],
           ),
+          GoRoute(path: 'ai', builder: (_, _) => const AiAnalysisScreen()),
           GoRoute(
             path: 'sites',
             builder: (_, _) => const SitesScreen(),
@@ -118,6 +124,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                       imageId: st.pathParameters['imageId']!,
                     ),
                     routes: [
+                      GoRoute(
+                        path: 'analysis',
+                        builder: (_, st) => ImageAnalysisScreen(
+                          siteId: st.pathParameters['siteId']!,
+                          imageId: st.pathParameters['imageId']!,
+                        ),
+                      ),
                       GoRoute(
                         path: 'annotate',
                         builder: (_, st) => AnnotationEditorScreen(

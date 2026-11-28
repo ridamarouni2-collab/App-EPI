@@ -345,5 +345,105 @@
   "manageSites": "Gérer les sites",
   "sourceLabel": "Source",
   "filterClosed": "Clôturées",
-  "filterOpen": "En cours"
+  "filterOpen": "En cours",
+  "indicatorInspectionCover": "Tampon / regard circulaire",
+  "indicatorManhole": "Regard de visite",
+  "indicatorConcreteRepair": "Reprise de béton",
+  "indicatorSurfaceCrack": "Fissure ou joint",
+  "indicatorWaterStain": "Trace d'humidité possible",
+  "indicatorPipeAccessPoint": "Point d'accès visible à une canalisation",
+  "indicatorSurfaceMarking": "Marquage au sol",
+  "descInspectionCover": "Contour circulaire détecté : possible tampon ou regard rond.",
+  "descManhole": "Regard de visite visible en surface.",
+  "descConcreteRepair": "Zone de béton repris (texture ou teinte différente).",
+  "descSurfaceCrack": "Ligne sombre et fine : fissure ou joint possible.",
+  "descWaterStain": "Zone sombre diffuse : possible trace d'humidité.",
+  "descPipeAccessPoint": "Accès visible à une conduite (bouche, regard ouvert, sortie).",
+  "descSurfaceMarking": "Marquage peint au sol ({colour}).",
+  "@descSurfaceMarking": {
+    "placeholders": {
+      "colour": {
+        "type": "String"
+      }
+    }
+  },
+  "actionCover": "Vérifier sur les plans ; ouvrir uniquement avec autorisation et inspecter à la caméra pour identifier la canalisation et sa profondeur.",
+  "actionConcreteRepair": "Consulter l'historique des travaux : une reprise linéaire peut correspondre à une ancienne tranchée de canalisation.",
+  "actionCrack": "Mesurer et suivre la fissure, contrôler l'humidité. Ne pas percer à proximité sans vérification.",
+  "actionWaterStain": "Mesurer l'humidité (humidimètre), rechercher une fuite et comparer avec les plans du réseau.",
+  "actionAccessPoint": "Identifier la conduite (matériau, diamètre) et reporter sa position sur la carte réseau.",
+  "actionMarking": "Identifier la signification du marquage auprès de la maintenance ou sur les plans.",
+  "colourRed": "rouge",
+  "colourOrange": "orange",
+  "colourYellow": "jaune",
+  "colourGreen": "vert",
+  "colourBlue": "bleu",
+  "colourPurple": "violet",
+  "aiAnalysisTitle": "Analyse IA",
+  "analyzeImage": "Analyser",
+  "aiDisclaimer": "Hypothèses générées à partir d'indices visibles en surface. Elles ne confirment pas la présence, le tracé ni la profondeur d'une canalisation.",
+  "analyzerHeuristic": "Analyse d'image sur l'appareil · {id} {version} · scores heuristiques non calibrés",
+  "@analyzerHeuristic": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "runAnalysis": "Lancer l'analyse",
+  "analyzing": "Analyse en cours…",
+  "noDetection": "Aucun indice détecté automatiquement. Cela ne signifie pas l'absence de réseau.",
+  "saveHypotheses": "{count, plural, =0{Aucune hypothèse sélectionnée} =1{Enregistrer 1 hypothèse} other{Enregistrer {count} hypothèses}}",
+  "@saveHypotheses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hypothesesSaved": "Hypothèses enregistrées (statut : suspecté)",
+  "alreadyAnalyzed": "Cette photo a déjà été analysée avec {id} {version}.",
+  "@alreadyAnalyzed": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "analysisUnsupported": "Format d'image non pris en charge par l'analyse (ex. HEIC).",
+  "analysisTooSmall": "Image trop petite pour être analysée.",
+  "addManualObservation": "Ajouter une observation manuelle",
+  "drawBoxHint": "Tracez un rectangle autour de l'indice visible.",
+  "indicatorLabel": "Type d'indice",
+  "commentLabel": "Commentaire",
+  "manualObservation": "Observation manuelle",
+  "observationSaved": "Observation enregistrée",
+  "scoreLabel": "Score {percent} %",
+  "@scoreLabel": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "recommendedAction": "Action recommandée",
+  "savedObservations": "Observations enregistrées",
+  "candidates": "Résultats de l'analyse (non enregistrés)",
+  "reviewPending": "À examiner",
+  "reviewConfirmed": "Indice visuel confirmé",
+  "reviewDismissed": "Écarté",
+  "confirmVisual": "Confirmer l'indice",
+  "dismiss": "Écarter",
+  "confirmVisualNote": "Confirme l'indice visible uniquement, pas la canalisation.",
+  "allIndicators": "Tous les indices",
+  "noObservations": "Aucune observation",
+  "noObservationsHint": "Analysez les photos d'une session pour proposer des hypothèses.",
+  "openPhoto": "Voir la photo",
+  "analyzedAt": "Analysé le"
 }

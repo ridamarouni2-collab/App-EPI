@@ -109,7 +109,7 @@ service cloud.firestore {
         && request.resource.data.action in ['create', 'update', 'delete']
         && request.resource.data.collection in ['sites', 'scan_sessions', 'scan_images',
              'pipe_networks', 'pipe_segments', 'risk_zones', 'inspections',
-             'corrective_actions', 'reports']
+             'corrective_actions', 'reports', 'ai_observations']
         && (request.resource.data.action != 'delete'
             || auditId == 'delete_' + request.resource.data.collection + '_' + request.resource.data.document_id);
       allow update, delete: if false;
@@ -202,6 +202,38 @@ service cloud.firestore {
         && (!changed('status') || request.resource.data.status != 'validated'
             || request.resource.data.validated_by == request.auth.uid);
       allow delete: if isAdmin() && validDelete('corrective_actions', id);
+    }
+
+    // ---------- Visual hypotheses (Phase 4) ----------
+    function validObservation(d) {
+      let auto = d.origin == 'automatic';
+      return d.indicator in ['inspection_cover', 'manhole', 'concrete_repair', 'surface_crack',
+                             'water_stain', 'pipe_access_point', 'surface_marking']
+        && d.origin in ['automatic', 'manual']
+        && d.image_id is string && d.image_id.size() > 0
+        && d.box.x >= 0 && d.box.y >= 0 && d.box.w > 0 && d.box.h > 0
+        && d.box.x + d.box.w <= 1.0001 && d.box.y + d.box.h <= 1.0001
+        && (auto ? (d.confidence is number && d.confidence >= 0 && d.confidence <= 1
+                    && d.source_type == 'ai_hypothesis')
+                 : (d.confidence == null && d.source_type == 'visual_observation'))
+        // A surface sign is never a confirmed pipe.
+        && d.verification_status in ['suspected', 'rejected']
+        && (d.review_status == 'dismissed') == (d.verification_status == 'rejected');
+    }
+
+    match /ai_observations/{id} {
+      allow read: if isMember();
+      allow create: if isMember() && validCreate('ai_observations', id)
+        && validObservation(request.resource.data)
+        && request.resource.data.review_status == 'pending';
+      // Review only: who reviewed, the verdict and a comment.
+      allow update: if canConfirmNetworks() && validUpdate('ai_observations', id)
+        && validObservation(request.resource.data)
+        && request.resource.data.reviewed_by == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+             'review_status', 'reviewed_by', 'review_comment', 'verification_status',
+             'updated_at', 'updated_by', 'last_audit_id']);
+      allow delete: if isAdmin() && validDelete('ai_observations', id);
     }
 
     match /reports/{id} {

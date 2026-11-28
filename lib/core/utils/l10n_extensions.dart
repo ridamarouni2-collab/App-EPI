@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../models/ai_observation.dart';
 import '../../models/app_user.dart';
 import '../../models/verification_status.dart';
 import '../../repositories/auth_repository.dart';
@@ -80,3 +81,53 @@ String errorMessage(AppLocalizations l10n, Object error) => switch (error) {
       FirebaseException(code: 'unavailable') => l10n.errorNetwork,
       _ => l10n.errorUnknown,
     };
+
+extension VisualIndicatorL10n on VisualIndicator {
+  String label(AppLocalizations l10n) => switch (this) {
+        VisualIndicator.inspectionCover => l10n.indicatorInspectionCover,
+        VisualIndicator.manhole => l10n.indicatorManhole,
+        VisualIndicator.concreteRepair => l10n.indicatorConcreteRepair,
+        VisualIndicator.surfaceCrack => l10n.indicatorSurfaceCrack,
+        VisualIndicator.waterStain => l10n.indicatorWaterStain,
+        VisualIndicator.pipeAccessPoint => l10n.indicatorPipeAccessPoint,
+        VisualIndicator.surfaceMarking => l10n.indicatorSurfaceMarking,
+      };
+
+  String description(AppLocalizations l10n, Map<String, Object?> details) => switch (this) {
+        VisualIndicator.inspectionCover => l10n.descInspectionCover,
+        VisualIndicator.manhole => l10n.descManhole,
+        VisualIndicator.concreteRepair => l10n.descConcreteRepair,
+        VisualIndicator.surfaceCrack => l10n.descSurfaceCrack,
+        VisualIndicator.waterStain => l10n.descWaterStain,
+        VisualIndicator.pipeAccessPoint => l10n.descPipeAccessPoint,
+        VisualIndicator.surfaceMarking =>
+          l10n.descSurfaceMarking(colourLabel(l10n, details['colour'] as String?)),
+      };
+
+  String recommendedAction(AppLocalizations l10n) => switch (this) {
+        VisualIndicator.inspectionCover || VisualIndicator.manhole => l10n.actionCover,
+        VisualIndicator.concreteRepair => l10n.actionConcreteRepair,
+        VisualIndicator.surfaceCrack => l10n.actionCrack,
+        VisualIndicator.waterStain => l10n.actionWaterStain,
+        VisualIndicator.pipeAccessPoint => l10n.actionAccessPoint,
+        VisualIndicator.surfaceMarking => l10n.actionMarking,
+      };
+}
+
+String colourLabel(AppLocalizations l10n, String? colour) => switch (colour) {
+      'red' => l10n.colourRed,
+      'orange' => l10n.colourOrange,
+      'yellow' => l10n.colourYellow,
+      'green' => l10n.colourGreen,
+      'blue' => l10n.colourBlue,
+      'purple' => l10n.colourPurple,
+      _ => '—',
+    };
+
+extension ReviewStatusL10n on ReviewStatus {
+  String label(AppLocalizations l10n) => switch (this) {
+        ReviewStatus.pending => l10n.reviewPending,
+        ReviewStatus.confirmedVisual => l10n.reviewConfirmed,
+        ReviewStatus.dismissed => l10n.reviewDismissed,
+      };
+}
