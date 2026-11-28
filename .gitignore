@@ -63,3 +63,7 @@ storage-debug.log
 
 # Google Maps keys (see docs/GOOGLE_MAPS_SETUP.md)
 /ios/Flutter/Secrets.xcconfig
+
+# Android build outputs
+/android/build/
+/android/.kotlin/
