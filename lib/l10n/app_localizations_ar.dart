@@ -953,4 +953,296 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get analyzedAt => 'تاريخ التحليل';
+
+  @override
+  String get networkMapTitle => 'خريطة الشبكة';
+
+  @override
+  String get networksListTitle => 'الشبكات';
+
+  @override
+  String get newNetwork => 'شبكة جديدة';
+
+  @override
+  String get editNetwork => 'تعديل الشبكة';
+
+  @override
+  String get editRoute => 'تعديل المسار';
+
+  @override
+  String get pipeIdLabel => 'معرّف الأنبوب';
+
+  @override
+  String get materialLabel => 'المادة';
+
+  @override
+  String get materialOther => 'أخرى';
+
+  @override
+  String get materialUnknown => 'غير معروف';
+
+  @override
+  String get diameterLabel => 'القطر';
+
+  @override
+  String get evidenceSection => 'مستوى الدليل';
+
+  @override
+  String get sourceTypeLabel => 'مصدر المعلومة';
+
+  @override
+  String get verificationStatusLabel => 'حالة التحقق';
+
+  @override
+  String get sourceAiHypothesis => 'فرضية ذكاء اصطناعي';
+
+  @override
+  String get sourceVisualObservation => 'ملاحظة بصرية';
+
+  @override
+  String get sourceEngineeringDrawing => 'مخطط / وثائق';
+
+  @override
+  String get sourceFieldVerification => 'تحقق ميداني';
+
+  @override
+  String get sourceGprSurvey => 'مسح بالرادار GPR';
+
+  @override
+  String get knownDepthLabel => 'العمق المعروف';
+
+  @override
+  String get knownDepthHelp =>
+      'فقط قيمة مأخوذة من مخطط أو قياس ميداني أو مسح GPR.';
+
+  @override
+  String get depthNotAllowedHelp =>
+      'لا يمكن إدخال العمق: هذا المصدر لا يتيح معرفة العمق.';
+
+  @override
+  String get depthReferenceLabel => 'مرجع العمق';
+
+  @override
+  String get depthReferenceHint => 'رقم المخطط، تقرير الحفر، المسح…';
+
+  @override
+  String get inspectorStatusNotice =>
+      'بصفتك مفتشًا، تسجل فرضيات. يتم التأكيد من قبل الصيانة أو HSE أو المسؤول.';
+
+  @override
+  String get startPointLabel => 'نقطة البداية';
+
+  @override
+  String get startPointHint => 'مثال: الصمام V12';
+
+  @override
+  String get endPointLabel => 'نقطة النهاية';
+
+  @override
+  String get endPointHint => 'مثال: الفتحة R3';
+
+  @override
+  String get attachedPhotos => 'الصور المرتبطة';
+
+  @override
+  String get createAndDrawRoute => 'إنشاء ورسم المسار';
+
+  @override
+  String get modeLocal => 'محلي (داخلي)';
+
+  @override
+  String get modeGps => 'GPS (خارجي)';
+
+  @override
+  String get layers => 'الطبقات';
+
+  @override
+  String get layerDrawing => 'المخطط المستورد';
+
+  @override
+  String get layerReferences => 'النقاط المرجعية';
+
+  @override
+  String get layerRejected => 'المسارات المرفوضة';
+
+  @override
+  String get drawRouteHint => 'المس الخريطة لإضافة نقاط المسار (دقة 0.1 م).';
+
+  @override
+  String get addReferenceHint => 'المس موقع النقطة المرجعية.';
+
+  @override
+  String get routeSaved => 'تم حفظ المسار';
+
+  @override
+  String get saveRoute => 'حفظ المسار';
+
+  @override
+  String routePoints(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نقاط',
+      one: 'نقطة واحدة',
+      zero: 'لا نقاط',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lengthLabel => 'الطول';
+
+  @override
+  String get addMyPosition => 'إضافة موقعي GPS';
+
+  @override
+  String get newReferencePoint => 'نقطة مرجعية جديدة';
+
+  @override
+  String get referenceName => 'الاسم';
+
+  @override
+  String get referenceNameHint => 'مثال: العمود C4';
+
+  @override
+  String get referenceSaved => 'تم حفظ النقطة المرجعية';
+
+  @override
+  String get importDrawing => 'استيراد مخطط';
+
+  @override
+  String get drawingName => 'اسم المخطط';
+
+  @override
+  String get drawingNumber => 'رقم المخطط';
+
+  @override
+  String get drawingRevision => 'المراجعة';
+
+  @override
+  String drawingNotCalibrated(String name) {
+    return 'المخطط « $name » غير معاير: لا يتم عرضه.';
+  }
+
+  @override
+  String get calibrate => 'معايرة';
+
+  @override
+  String get calibrateDrawingTitle => 'معايرة المخطط';
+
+  @override
+  String get calibrationHelp =>
+      'المس نقطتين متباعدتين في المخطط تعرف إحداثياتهما المحلية (مثل عمودين)، ثم أدخل هذه الإحداثيات بالأمتار.';
+
+  @override
+  String calibrationPointN(int n) {
+    return 'نقطة المعايرة $n';
+  }
+
+  @override
+  String get calibrationPointHelp => 'الإحداثيات المحلية الحقيقية لهذه النقطة:';
+
+  @override
+  String calibrationResult(String pxPerMeter, String rotation) {
+    return 'المقياس: $pxPerMeter بكسل لكل متر · الدوران $rotation°';
+  }
+
+  @override
+  String get calibrationSaved => 'تم حفظ المعايرة';
+
+  @override
+  String get valCalibrationTooClose =>
+      'يجب أن تكون نقطتا المعايرة متباعدتين بمتر واحد على الأقل.';
+
+  @override
+  String get valCalibrationIdentical => 'نقطتا المعايرة متطابقتان.';
+
+  @override
+  String get gpsMapUnavailableTitle => 'خريطة GPS غير مهيأة';
+
+  @override
+  String get gpsMapUnavailableBody =>
+      'تستخدم الخريطة الخارجية Google Maps وتتطلب مفتاح API خاصًا بمشروعك (انظر docs/GOOGLE_MAPS_SETUP.md). يبقى الوضع المحلي متاحًا.';
+
+  @override
+  String get startShort => 'البداية';
+
+  @override
+  String get endShort => 'النهاية';
+
+  @override
+  String get add => 'إضافة';
+
+  @override
+  String get depthUnknown => 'العمق: غير موثق';
+
+  @override
+  String depthDocumented(String meters, String reference) {
+    return 'العمق: $meters م (مرجع $reference)';
+  }
+
+  @override
+  String depthShort(String meters) {
+    return 'عمق $meters م';
+  }
+
+  @override
+  String get noRouteYet => 'لا يوجد مسار: استخدم « تعديل المسار ».';
+
+  @override
+  String segmentN(int n) {
+    return 'المقطع $n';
+  }
+
+  @override
+  String get inheritedFromNetwork => 'موروث من الشبكة';
+
+  @override
+  String get setEvidence => 'دليل المقطع';
+
+  @override
+  String get segmentSaved => 'تم حفظ دليل المقطع';
+
+  @override
+  String detachedSegments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقاطع موثقة لم تعد تطابق المسار الحالي.',
+      one: 'مقطع موثق واحد لم يعد يطابق المسار الحالي.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noNetworks => 'لا توجد شبكات';
+
+  @override
+  String get valDepthRequiresSource =>
+      'لا يمكن أن يأتي العمق إلا من مخطط أو تحقق ميداني أو مسح GPR.';
+
+  @override
+  String get valDepthReferenceRequired => 'حدد مرجع العمق (مخطط، تقرير…).';
+
+  @override
+  String get valDepthOutOfRange => 'عمق غير صالح (0 إلى 50 م).';
+
+  @override
+  String get valAiCannotBeConfirmed =>
+      'لا يمكن توثيق فرضية الذكاء الاصطناعي أو التحقق منها: غيّر المصدر.';
+
+  @override
+  String get valDiameterOutOfRange => 'قطر غير صالح.';
+
+  @override
+  String get valRouteNeeds2Points => 'يتطلب المسار نقطتين على الأقل.';
+
+  @override
+  String get invalidNumber => 'رقم غير صالح';
+
+  @override
+  String get filterAllMasc => 'الكل';
+
+  @override
+  String get allMaterials => 'كل المواد';
 }

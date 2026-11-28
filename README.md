@@ -11,7 +11,21 @@ Flutter app (Android & iOS) that helps industrial maintenance and HSE teams **in
 > | `physically_verified` | confirmed on site (excavation, inspection camera, GPR…) | green |
 > | `rejected` | investigated and ruled out | grey |
 
-## Status: Phase 4 complete (on-device visual analysis)
+## Status: Phase 5 complete (network mapping)
+
+### Phase 5
+
+| Done in Phase 5 | Notes |
+|---|---|
+| Indoor local map | Grid in metres from the site's reference origin. Pan and zoom, metre labels. Status colours: **orange** suspected, **blue** documented, **green** physically verified, **grey dashed** rejected. The canvas stays fixed while you draw (it grows only when content goes past its edge), and panels float over it, so the map never moves under your finger. |
+| Pipe networks | Pipe id, material (PVC / PEHD / PPR / other / unknown), diameter, named start and end points, comments, attached site photos. Source and verification status with the evidence rules applied live: **depth only from a drawing, field verification or GPR, plus a mandatory reference**; AI hypotheses never confirmed. Inspectors can only choose suspected / rejected. |
+| Route drawing | Tap to add vertices (0.1 m snapping), undo, live length and coordinates. Routes can be redrawn later. |
+| Per-segment evidence | Select one run of a route and give it its own source, status and depth, e.g. one trench proves 6 m while the rest stays suspected. Segments no longer matching a redrawn route are flagged as detached, never silently lost. |
+| Reference points | Named landmarks (columns, valves…) placed on the grid by maintenance / HSE / admin. |
+| Engineering drawings | Import a JPEG/PNG plan (number, revision; size, SHA-256, write-once storage). **Calibrate** it from two points with known local coordinates: scale and rotation are solved exactly and shown before saving. The plan is drawn under the network at true scale. PDF plans must be exported to an image first. |
+| GPS (outdoor) mode | Google Maps polylines and tap-to-draw, plus "add my GPS position" as a vertex. Requires your own API key (**[docs/GOOGLE_MAPS_SETUP.md](docs/GOOGLE_MAPS_SETUP.md)**); without it the tab explains why it is unavailable. **Compiled but not run on a device here.** |
+| Network list | Filters by status and material; length, diameter, source and documented depth; opens the network on the map. |
+| Dashboard | "Suspected locations" = suspected networks + suspected segments; "Verified networks" = physically verified networks. |
 
 ### Phase 4
 
@@ -96,6 +110,12 @@ Phase 4, analysis of the browser's synthetic camera frame. The uniform green "fl
 
 ![](docs/screenshots/13_ai_analysis.png)
 
+Phase 5, recorded in Chromium. A route drawn by tapping with named start and end points, a reference point, run 2 selected; and the network form, with depth locked for a visual observation:
+
+| Network map | Network form |
+|---|---|
+| ![](docs/screenshots/14_network_map.png) | ![](docs/screenshots/15_network_form.png) |
+
 ## Architecture
 
 The code is organised by feature, with layers inside each feature: **presentation → application (Riverpod state) → repositories (interfaces) → models**. The UI never talks to a backend directly. It depends on repository interfaces, so Firebase (Phase 2) and later a GPR device integration can be plugged in without touching the screens.
@@ -128,6 +148,7 @@ firestore.rules, storage.rules # server-side security (tested in test_rules/)
     scanner/                   # session service, capture queue, camera, viewer, annotation editor
     history/                   # session history with search & filters
     ai_analysis/               # analysis service, per-photo analysis, observations list & review
+    network_map/               # network service, local map canvas, GPS map, forms, calibration, list
   core/vision/                 # VisualAnalyzer interface + surface-cv analyzer
     scanner/ ai_analysis/ network_map/ ar_visualization/
     hse_risk/ history/ reports/   # added in later phases
@@ -149,7 +170,7 @@ firestore.rules, storage.rules # server-side security (tested in test_rules/)
 | **2** ✅ | Firebase project setup (`flutterfire configure`), Firebase Auth + roles (custom claims), Firestore models for every collection (`users`, `sites`, `scan_sessions`, `scan_images`, `pipe_networks`, `pipe_segments`, `risk_zones`, `inspections`, `corrective_actions`, `reports`) with id / created_at / created_by / updated_at / site_id, security rules, Storage, audit trail |
 | **3** ✅ | Camera scanner (photo, video, flashlight), scan sessions, GPS + timestamp, manual image annotation, history, sites |
 | **4** ✅ | On-device visual analysis of surface evidence (heuristic analyzer + manual observations + review); results stored as `suspected` only. Trained-model plug-in documented. |
-| 5 | Network map: Google Maps outdoors, local coordinate system with reference points indoors, route drawing, material/diameter/documented depth, drawing import |
+| **5** ✅ | Local-grid network map with reference points and calibrated drawings, route drawing, per-segment evidence, GPS mode via Google Maps (key required) |
 | 6 | AR overlays (ARCore/ARKit) for markers and recorded routes, colour-coded by status; HSE module (no-drill zones, risk classes, corrective actions, deadlines, validation) |
 | 7 | PDF reports with signatures, tests, performance, store deployment |
 
@@ -158,18 +179,18 @@ firestore.rules, storage.rules # server-side security (tested in test_rules/)
 ```bash
 flutter pub get
 flutter analyze                     # expected: No issues found
-flutter test                        # 107 unit + widget tests
+flutter test                        # 127 unit + widget tests
 flutter run                         # demo mode
 flutter run --dart-define-from-file=config/firebase.json   # Firebase mode
 
 # Server side (Java 21 + Node 22, uses the Firebase emulators, no cloud project needed)
-(cd test_rules && npm ci && npm test)   # 32 Firestore + Storage security-rules tests
+(cd test_rules && npm ci && npm test)   # 36 Firestore + Storage security-rules tests
 (cd functions && npm ci && npm test)    # 7 Cloud Functions integration tests
 ```
 
 | Suite | What it covers |
 |---|---|
-| Flutter (107) | Phase 4: analyzer on synthetic photos (no false positives on plain or unevenly lit concrete; markings incl. on an epoxy floor, cracks, stains, circles; score caps; resolution independence; unreadable images), observation invariants, save/review service, analysis UI flow, manual observation, review permissions. Phase 3: full scan flow (site → session → capture screen → history → detail → viewer → annotation → close), capture queue (GPS / no GPS / gallery / rejected file / retry), file-type detection, history filters, sites, Arabic small screen. Models and evidence rules. A shared repository contract run against **both** Firestore (fake) and the in-memory demo store (metadata, audit, concurrency, validation, deletion). Firebase auth (claims, pending accounts, error mapping, no account enumeration). Dashboard counts. Media upload and cleanup. UI flows in demo and Firebase mode, RTL, small screens, deep links. |
-| Security rules (32) | Phase 4: hypotheses can never be documented or verified, score/manual consistency, review by allowed roles only. Phase 3: who may annotate and close sessions, annotation limits, fixed provenance. |
+| Flutter (127) | Phase 5: geometry (lengths, haversine, exact drawing calibration incl. rotation and the y-flip, canvas matrix = calibration ∘ frame), hit testing, segment evidence inheritance / override / detachment, drawing import, map UI flow (form rules, route drawing, segment proof, list), inspector limits, calibration UI, reference point by keyboard, GPS-mode notice, Arabic small screen. Phase 4: analyzer on synthetic photos (no false positives on plain or unevenly lit concrete; markings incl. on an epoxy floor, cracks, stains, circles; score caps; resolution independence; unreadable images), observation invariants, save/review service, analysis UI flow, manual observation, review permissions. Phase 3: full scan flow (site → session → capture screen → history → detail → viewer → annotation → close), capture queue (GPS / no GPS / gallery / rejected file / retry), file-type detection, history filters, sites, Arabic small screen. Models and evidence rules. A shared repository contract run against **both** Firestore (fake) and the in-memory demo store (metadata, audit, concurrency, validation, deletion). Firebase auth (claims, pending accounts, error mapping, no account enumeration). Dashboard counts. Media upload and cleanup. UI flows in demo and Firebase mode, RTL, small screens, deep links. |
+| Security rules (36) | Phase 5: reference points and drawings limited to documentation roles, drawing file immutable, drawing upload type and write-once. Phase 4: hypotheses can never be documented or verified, score/manual consistency, review by allowed roles only. Phase 3: who may annotate and close sessions, annotation limits, fixed provenance. |
 | (Phase 2) | Run on the real rules engine (emulator): role permissions, mandatory and immutable audit entries, metadata spoofing, evidence rules, write-once media, closed collections. |
 | Cloud Functions (7) | Role assignment and claims, non-admin refusal, input validation, self-lockout, enabling/disabling accounts, audit entries, profile created on sign-up. |

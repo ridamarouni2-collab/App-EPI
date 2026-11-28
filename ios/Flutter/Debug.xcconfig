@@ -1,1 +1,3 @@
 #include "Generated.xcconfig"
+// Optional, not committed: MAPS_API_KEY = ... (see docs/GOOGLE_MAPS_SETUP.md)
+#include? "Secrets.xcconfig"

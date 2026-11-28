@@ -85,8 +85,11 @@ class LocalDashboardSources {
         totalInspections: (await inspections.watchAll().first).length,
         totalScanSessions: (await sessions.watchAll().first).length,
         suspectedLocations: (await segments.watchAll().first)
-            .where((s) => s.verificationStatus == VerificationStatus.suspected)
-            .length,
+                .where((s) => s.verificationStatus == VerificationStatus.suspected)
+                .length +
+            (await networks.watchAll().first)
+                .where((n) => n.verificationStatus == VerificationStatus.suspected)
+                .length,
         verifiedNetworks: (await networks.watchAll().first)
             .where((n) => n.verificationStatus == VerificationStatus.physicallyVerified)
             .length,

@@ -37,10 +37,16 @@ class PipeNetwork implements SiteRecord {
     this.depthReference,
     this.comments,
     this.attachedImages = const [],
+    this.startLabel,
+    this.endLabel,
   });
 
   @override
   final RecordMeta meta;
+
+  /// Named start / end of the route (e.g. "Vanne V12", "Regard R3").
+  final String? startLabel;
+  final String? endLabel;
 
   /// Business identifier (e.g. "EF-PEHD-02").
   final String pipeId;
@@ -75,11 +81,17 @@ class PipeNetwork implements SiteRecord {
         ),
         if (knownDepthMeters != null && (depthReference ?? '').trim().isEmpty)
           'depth_reference_required',
+        if (routeCoordinates.length == 1) 'route_needs_2_points',
+        if (routeCoordinates.length > maxRoutePoints) 'route_too_long',
       ];
+
+  static const maxRoutePoints = 500;
 
   @override
   Map<String, Object?> toFields() => {
         'pipe_id': pipeId,
+        'start_label': startLabel,
+        'end_label': endLabel,
         'material': Fields.enumWire(material),
         'diameter_mm': diameterMm,
         'coordinate_system': Fields.enumWire(coordinateSystem),
@@ -107,6 +119,8 @@ class PipeNetwork implements SiteRecord {
             VerificationStatus.fromFirestore(Fields.string(m['verification_status'])),
         comments: Fields.stringOrNull(m['comments']),
         attachedImages: Fields.strings(m['attached_images']),
+        startLabel: Fields.stringOrNull(m['start_label']),
+        endLabel: Fields.stringOrNull(m['end_label']),
       );
 
   PipeNetwork copyWith({
@@ -132,5 +146,7 @@ class PipeNetwork implements SiteRecord {
         verificationStatus: verificationStatus ?? this.verificationStatus,
         comments: comments ?? this.comments,
         attachedImages: attachedImages ?? this.attachedImages,
+        startLabel: startLabel,
+        endLabel: endLabel,
       );
 }

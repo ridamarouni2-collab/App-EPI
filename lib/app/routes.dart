@@ -9,6 +9,10 @@ import '../features/authentication/presentation/login_screen.dart';
 import '../features/authentication/presentation/splash_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/history/presentation/history_screen.dart';
+import '../features/network_map/presentation/drawing_calibration_screen.dart';
+import '../features/network_map/presentation/network_form_screen.dart';
+import '../features/network_map/presentation/network_map_screen.dart';
+import '../features/network_map/presentation/networks_list_screen.dart';
 import '../features/scanner/presentation/annotation_editor_screen.dart';
 import '../features/scanner/presentation/capture_screen.dart';
 import '../features/scanner/presentation/media_viewer_screen.dart';
@@ -18,6 +22,7 @@ import '../features/sites/presentation/site_form_screen.dart';
 import '../features/sites/presentation/sites_screen.dart';
 import '../features/settings/presentation/user_management_screen.dart';
 import '../models/app_user.dart';
+import '../models/geo.dart';
 
 abstract final class AppRoutes {
   static const splash = '/splash';
@@ -38,6 +43,15 @@ abstract final class AppRoutes {
   static String analysis(String siteId, String sessionId, String imageId) =>
       '${media(siteId, sessionId, imageId)}/analysis';
   static const ai = '/dashboard/ai';
+  static const map = '/dashboard/map';
+  static const networks = '/dashboard/map/networks';
+  static String mapFor(String networkId) => '/dashboard/map?network=$networkId';
+  static String newNetwork(String siteId, CoordinateSystem system) =>
+      '/dashboard/map/networks/new?site=$siteId&system=${system.name}';
+  static String editNetwork(String siteId, String networkId) =>
+      '/dashboard/map/networks/$networkId/edit?site=$siteId';
+  static String calibrateDrawing(String siteId, String drawingId) =>
+      '/dashboard/map/drawings/$drawingId/calibrate?site=$siteId';
 
   static const _public = {splash, login, forgotPassword};
 }
@@ -97,6 +111,42 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           GoRoute(path: 'ai', builder: (_, _) => const AiAnalysisScreen()),
+          GoRoute(
+            path: 'map',
+            builder: (_, st) => NetworkMapScreen(initialNetworkId: st.uri.queryParameters['network']),
+            routes: [
+              GoRoute(
+                path: 'networks',
+                builder: (_, _) => const NetworksListScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'new',
+                    builder: (_, st) => NetworkFormScreen(
+                      siteId: st.uri.queryParameters['site']!,
+                      system: CoordinateSystem.values.firstWhere(
+                        (c) => c.name == st.uri.queryParameters['system'],
+                        orElse: () => CoordinateSystem.localSite,
+                      ),
+                    ),
+                  ),
+                  GoRoute(
+                    path: ':networkId/edit',
+                    builder: (_, st) => NetworkFormScreen(
+                      siteId: st.uri.queryParameters['site']!,
+                      networkId: st.pathParameters['networkId'],
+                    ),
+                  ),
+                ],
+              ),
+              GoRoute(
+                path: 'drawings/:drawingId/calibrate',
+                builder: (_, st) => DrawingCalibrationScreen(
+                  siteId: st.uri.queryParameters['site']!,
+                  drawingId: st.pathParameters['drawingId']!,
+                ),
+              ),
+            ],
+          ),
           GoRoute(
             path: 'sites',
             builder: (_, _) => const SitesScreen(),

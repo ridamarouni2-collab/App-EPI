@@ -89,4 +89,28 @@ class PipeSegment implements SiteRecord {
         comments: Fields.stringOrNull(m['comments']),
         attachedImages: Fields.strings(m['attached_images']),
       );
+
+  /// Evidence of this run of the route; replaces the network default.
+  PipeSegment withEvidence({
+    required SourceType sourceType,
+    required VerificationStatus verificationStatus,
+    double? knownDepthMeters,
+    String? depthReference,
+    String? comments,
+  }) =>
+      PipeSegment(
+        meta: meta,
+        networkId: networkId,
+        startPoint: startPoint,
+        endPoint: endPoint,
+        coordinateSystem: coordinateSystem,
+        material: material,
+        diameterMm: diameterMm,
+        knownDepthMeters: knownDepthMeters,
+        depthReference: depthReference,
+        sourceType: sourceType,
+        verificationStatus: verificationStatus,
+        comments: comments,
+        attachedImages: attachedImages,
+      );
 }

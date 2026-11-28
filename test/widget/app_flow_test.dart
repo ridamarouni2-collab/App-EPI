@@ -71,8 +71,8 @@ void main() {
     final tiles = tester.widgetList<ModuleTile>(find.byType(ModuleTile)).toList();
     expect(tiles.length, 7);
     final enabled = tiles.where((t) => t.onTap != null).map((t) => t.plannedPhase).toList();
-    expect(enabled, [3, 4, 3], reason: 'scanner, AI analysis, history');
-    expect(tiles.where((t) => t.onTap == null).length, 4);
+    expect(enabled, [3, 4, 5, 3], reason: 'scanner, AI analysis, network map, history');
+    expect(tiles.where((t) => t.onTap == null).length, 3);
   });
 
   testWidgets('enabling demo data shows clearly labelled demo content', (tester) async {

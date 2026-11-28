@@ -54,3 +54,12 @@ test('uploader may remove a fresh orphan; others cannot delete', async () => {
   await assertFails(deleteObject(ref(storage('mnt', 'maintenance'), path)));
   await assertSucceeds(deleteObject(ref(s, path)));
 });
+
+test('drawings are uploaded by documentation roles only, as images', async () => {
+  const p = `sites/site-1/drawings/d${Date.now()}.png`;
+  const m = (uid) => ({ contentType: 'image/png', customMetadata: { uploaded_by: uid, site_id: 'site-1', sha256: 'a'.repeat(64) } });
+  await assertFails(uploadBytes(ref(storage('insp', 'inspector'), p), bytes, m('insp')));
+  await assertFails(uploadBytes(ref(storage('hse', 'hse'), p.replace('.png', '.pdf')), bytes, { ...m('hse'), contentType: 'application/pdf' }));
+  await assertSucceeds(uploadBytes(ref(storage('hse', 'hse'), p), bytes, m('hse')));
+  await assertFails(uploadBytes(ref(storage('hse', 'hse'), p), bytes, m('hse')), 'write-once');
+});

@@ -1771,6 +1771,516 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Analysé le'**
   String get analyzedAt;
+
+  /// No description provided for @networkMapTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte réseau'**
+  String get networkMapTitle;
+
+  /// No description provided for @networksListTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réseaux'**
+  String get networksListTitle;
+
+  /// No description provided for @newNetwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau réseau'**
+  String get newNetwork;
+
+  /// No description provided for @editNetwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le réseau'**
+  String get editNetwork;
+
+  /// No description provided for @editRoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le tracé'**
+  String get editRoute;
+
+  /// No description provided for @pipeIdLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Identifiant de la conduite'**
+  String get pipeIdLabel;
+
+  /// No description provided for @materialLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Matériau'**
+  String get materialLabel;
+
+  /// No description provided for @materialOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get materialOther;
+
+  /// No description provided for @materialUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inconnu'**
+  String get materialUnknown;
+
+  /// No description provided for @diameterLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Diamètre'**
+  String get diameterLabel;
+
+  /// No description provided for @evidenceSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Niveau de preuve'**
+  String get evidenceSection;
+
+  /// No description provided for @sourceTypeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Source de l\'information'**
+  String get sourceTypeLabel;
+
+  /// No description provided for @verificationStatusLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut de vérification'**
+  String get verificationStatusLabel;
+
+  /// No description provided for @sourceAiHypothesis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hypothèse IA'**
+  String get sourceAiHypothesis;
+
+  /// No description provided for @sourceVisualObservation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Observation visuelle'**
+  String get sourceVisualObservation;
+
+  /// No description provided for @sourceEngineeringDrawing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan / documentation'**
+  String get sourceEngineeringDrawing;
+
+  /// No description provided for @sourceFieldVerification.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérification terrain'**
+  String get sourceFieldVerification;
+
+  /// No description provided for @sourceGprSurvey.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relevé GPR'**
+  String get sourceGprSurvey;
+
+  /// No description provided for @knownDepthLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profondeur connue'**
+  String get knownDepthLabel;
+
+  /// No description provided for @knownDepthHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Uniquement une valeur issue d\'un plan, d\'une mesure terrain ou d\'un relevé GPR.'**
+  String get knownDepthHelp;
+
+  /// No description provided for @depthNotAllowedHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profondeur non saisissable : cette source ne permet pas de connaître la profondeur.'**
+  String get depthNotAllowedHelp;
+
+  /// No description provided for @depthReferenceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Référence de la profondeur'**
+  String get depthReferenceLabel;
+
+  /// No description provided for @depthReferenceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° de plan, rapport de fouille, relevé…'**
+  String get depthReferenceHint;
+
+  /// No description provided for @inspectorStatusNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'En tant qu\'inspecteur, vous enregistrez des hypothèses. La confirmation est faite par la maintenance, le HSE ou un administrateur.'**
+  String get inspectorStatusNotice;
+
+  /// No description provided for @startPointLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Point de départ'**
+  String get startPointLabel;
+
+  /// No description provided for @startPointHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : Vanne V12'**
+  String get startPointHint;
+
+  /// No description provided for @endPointLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Point d\'arrivée'**
+  String get endPointLabel;
+
+  /// No description provided for @endPointHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : Regard R3'**
+  String get endPointHint;
+
+  /// No description provided for @attachedPhotos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos associées'**
+  String get attachedPhotos;
+
+  /// No description provided for @createAndDrawRoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer et tracer le parcours'**
+  String get createAndDrawRoute;
+
+  /// No description provided for @modeLocal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Local (intérieur)'**
+  String get modeLocal;
+
+  /// No description provided for @modeGps.
+  ///
+  /// In fr, this message translates to:
+  /// **'GPS (extérieur)'**
+  String get modeGps;
+
+  /// No description provided for @layers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calques'**
+  String get layers;
+
+  /// No description provided for @layerDrawing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan importé'**
+  String get layerDrawing;
+
+  /// No description provided for @layerReferences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Points de référence'**
+  String get layerReferences;
+
+  /// No description provided for @layerRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tracés rejetés'**
+  String get layerRejected;
+
+  /// No description provided for @drawRouteHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez la carte pour ajouter les points du tracé (précision 0,1 m).'**
+  String get drawRouteHint;
+
+  /// No description provided for @addReferenceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez l\'emplacement du point de référence.'**
+  String get addReferenceHint;
+
+  /// No description provided for @routeSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tracé enregistré'**
+  String get routeSaved;
+
+  /// No description provided for @saveRoute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le tracé'**
+  String get saveRoute;
+
+  /// No description provided for @routePoints.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun point} =1{1 point} other{{count} points}}'**
+  String routePoints(int count);
+
+  /// No description provided for @lengthLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Longueur'**
+  String get lengthLabel;
+
+  /// No description provided for @addMyPosition.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter ma position GPS'**
+  String get addMyPosition;
+
+  /// No description provided for @newReferencePoint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau point de référence'**
+  String get newReferencePoint;
+
+  /// No description provided for @referenceName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get referenceName;
+
+  /// No description provided for @referenceNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : Poteau C4'**
+  String get referenceNameHint;
+
+  /// No description provided for @referenceSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Point de référence enregistré'**
+  String get referenceSaved;
+
+  /// No description provided for @importDrawing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importer un plan'**
+  String get importDrawing;
+
+  /// No description provided for @drawingName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du plan'**
+  String get drawingName;
+
+  /// No description provided for @drawingNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° de plan'**
+  String get drawingNumber;
+
+  /// No description provided for @drawingRevision.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indice / révision'**
+  String get drawingRevision;
+
+  /// No description provided for @drawingNotCalibrated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plan « {name} » non calé : il n\'est pas affiché.'**
+  String drawingNotCalibrated(String name);
+
+  /// No description provided for @calibrate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caler'**
+  String get calibrate;
+
+  /// No description provided for @calibrateDrawingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calage du plan'**
+  String get calibrateDrawingTitle;
+
+  /// No description provided for @calibrationHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez deux points éloignés du plan dont vous connaissez les coordonnées locales (ex. deux poteaux), puis saisissez ces coordonnées en mètres.'**
+  String get calibrationHelp;
+
+  /// No description provided for @calibrationPointN.
+  ///
+  /// In fr, this message translates to:
+  /// **'Point de calage {n}'**
+  String calibrationPointN(int n);
+
+  /// No description provided for @calibrationPointHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coordonnées locales réelles de ce point :'**
+  String get calibrationPointHelp;
+
+  /// No description provided for @calibrationResult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échelle : {pxPerMeter} px par mètre · rotation {rotation}°'**
+  String calibrationResult(String pxPerMeter, String rotation);
+
+  /// No description provided for @calibrationSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calage enregistré'**
+  String get calibrationSaved;
+
+  /// No description provided for @valCalibrationTooClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les deux points de calage doivent être distants d\'au moins 1 m.'**
+  String get valCalibrationTooClose;
+
+  /// No description provided for @valCalibrationIdentical.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les deux points de calage sont identiques.'**
+  String get valCalibrationIdentical;
+
+  /// No description provided for @gpsMapUnavailableTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte GPS non configurée'**
+  String get gpsMapUnavailableTitle;
+
+  /// No description provided for @gpsMapUnavailableBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'La carte extérieure utilise Google Maps et nécessite une clé d\'API propre à votre projet (voir docs/GOOGLE_MAPS_SETUP.md). Le mode local reste disponible.'**
+  String get gpsMapUnavailableBody;
+
+  /// No description provided for @startShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Départ'**
+  String get startShort;
+
+  /// No description provided for @endShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivée'**
+  String get endShort;
+
+  /// No description provided for @add.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get add;
+
+  /// No description provided for @depthUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profondeur : non documentée'**
+  String get depthUnknown;
+
+  /// No description provided for @depthDocumented.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profondeur : {meters} m (réf. {reference})'**
+  String depthDocumented(String meters, String reference);
+
+  /// No description provided for @depthShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'prof. {meters} m'**
+  String depthShort(String meters);
+
+  /// No description provided for @noRouteYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun tracé : utilisez « Modifier le tracé ».'**
+  String get noRouteYet;
+
+  /// No description provided for @segmentN.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tronçon {n}'**
+  String segmentN(int n);
+
+  /// No description provided for @inheritedFromNetwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'hérité du réseau'**
+  String get inheritedFromNetwork;
+
+  /// No description provided for @setEvidence.
+  ///
+  /// In fr, this message translates to:
+  /// **'Preuve du tronçon'**
+  String get setEvidence;
+
+  /// No description provided for @segmentSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Preuve du tronçon enregistrée'**
+  String get segmentSaved;
+
+  /// No description provided for @detachedSegments.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 tronçon documenté ne correspond plus au tracé actuel.} other{{count} tronçons documentés ne correspondent plus au tracé actuel.}}'**
+  String detachedSegments(int count);
+
+  /// No description provided for @noNetworks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun réseau'**
+  String get noNetworks;
+
+  /// No description provided for @valDepthRequiresSource.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une profondeur ne peut provenir que d\'un plan, d\'une vérification terrain ou d\'un relevé GPR.'**
+  String get valDepthRequiresSource;
+
+  /// No description provided for @valDepthReferenceRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez la référence de la profondeur (plan, rapport…).'**
+  String get valDepthReferenceRequired;
+
+  /// No description provided for @valDepthOutOfRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profondeur invalide (0 à 50 m).'**
+  String get valDepthOutOfRange;
+
+  /// No description provided for @valAiCannotBeConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une hypothèse IA ne peut pas être documentée ni vérifiée : changez la source.'**
+  String get valAiCannotBeConfirmed;
+
+  /// No description provided for @valDiameterOutOfRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Diamètre invalide.'**
+  String get valDiameterOutOfRange;
+
+  /// No description provided for @valRouteNeeds2Points.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un tracé nécessite au moins 2 points.'**
+  String get valRouteNeeds2Points;
+
+  /// No description provided for @invalidNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre invalide'**
+  String get invalidNumber;
+
+  /// No description provided for @filterAllMasc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get filterAllMasc;
+
+  /// No description provided for @allMaterials.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les matériaux'**
+  String get allMaterials;
 }
 
 class _AppLocalizationsDelegate

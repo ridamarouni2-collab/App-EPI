@@ -1,6 +1,7 @@
 import '../models/ai_observation.dart';
 import '../models/corrective_action.dart';
 import '../models/inspection.dart';
+import '../models/map_reference.dart';
 import '../models/pipe_network.dart';
 import '../models/pipe_segment.dart';
 import '../models/record_meta.dart';
@@ -9,6 +10,7 @@ import '../models/risk_zone.dart';
 import '../models/scan_image.dart';
 import '../models/scan_session.dart';
 import '../models/site.dart';
+import '../models/site_drawing.dart';
 
 /// Who is performing a write; recorded in metadata and the audit trail.
 class AuditActor {
@@ -67,6 +69,8 @@ abstract final class Codecs {
   static const correctiveActions =
       RecordCodec<CorrectiveAction>('corrective_actions', CorrectiveAction.fromMap);
   static const reports = RecordCodec<Report>('reports', Report.fromMap);
+  static const mapReferences = RecordCodec<MapReference>('map_references', MapReference.fromMap);
+  static const siteDrawings = RecordCodec<SiteDrawing>('site_drawings', SiteDrawing.fromMap);
   static const aiObservations =
       RecordCodec<AiObservation>('ai_observations', AiObservation.fromMap);
 }

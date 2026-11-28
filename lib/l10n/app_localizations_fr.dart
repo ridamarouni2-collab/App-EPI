@@ -964,4 +964,302 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get analyzedAt => 'Analysé le';
+
+  @override
+  String get networkMapTitle => 'Carte réseau';
+
+  @override
+  String get networksListTitle => 'Réseaux';
+
+  @override
+  String get newNetwork => 'Nouveau réseau';
+
+  @override
+  String get editNetwork => 'Modifier le réseau';
+
+  @override
+  String get editRoute => 'Modifier le tracé';
+
+  @override
+  String get pipeIdLabel => 'Identifiant de la conduite';
+
+  @override
+  String get materialLabel => 'Matériau';
+
+  @override
+  String get materialOther => 'Autre';
+
+  @override
+  String get materialUnknown => 'Inconnu';
+
+  @override
+  String get diameterLabel => 'Diamètre';
+
+  @override
+  String get evidenceSection => 'Niveau de preuve';
+
+  @override
+  String get sourceTypeLabel => 'Source de l\'information';
+
+  @override
+  String get verificationStatusLabel => 'Statut de vérification';
+
+  @override
+  String get sourceAiHypothesis => 'Hypothèse IA';
+
+  @override
+  String get sourceVisualObservation => 'Observation visuelle';
+
+  @override
+  String get sourceEngineeringDrawing => 'Plan / documentation';
+
+  @override
+  String get sourceFieldVerification => 'Vérification terrain';
+
+  @override
+  String get sourceGprSurvey => 'Relevé GPR';
+
+  @override
+  String get knownDepthLabel => 'Profondeur connue';
+
+  @override
+  String get knownDepthHelp =>
+      'Uniquement une valeur issue d\'un plan, d\'une mesure terrain ou d\'un relevé GPR.';
+
+  @override
+  String get depthNotAllowedHelp =>
+      'Profondeur non saisissable : cette source ne permet pas de connaître la profondeur.';
+
+  @override
+  String get depthReferenceLabel => 'Référence de la profondeur';
+
+  @override
+  String get depthReferenceHint => 'N° de plan, rapport de fouille, relevé…';
+
+  @override
+  String get inspectorStatusNotice =>
+      'En tant qu\'inspecteur, vous enregistrez des hypothèses. La confirmation est faite par la maintenance, le HSE ou un administrateur.';
+
+  @override
+  String get startPointLabel => 'Point de départ';
+
+  @override
+  String get startPointHint => 'Ex. : Vanne V12';
+
+  @override
+  String get endPointLabel => 'Point d\'arrivée';
+
+  @override
+  String get endPointHint => 'Ex. : Regard R3';
+
+  @override
+  String get attachedPhotos => 'Photos associées';
+
+  @override
+  String get createAndDrawRoute => 'Créer et tracer le parcours';
+
+  @override
+  String get modeLocal => 'Local (intérieur)';
+
+  @override
+  String get modeGps => 'GPS (extérieur)';
+
+  @override
+  String get layers => 'Calques';
+
+  @override
+  String get layerDrawing => 'Plan importé';
+
+  @override
+  String get layerReferences => 'Points de référence';
+
+  @override
+  String get layerRejected => 'Tracés rejetés';
+
+  @override
+  String get drawRouteHint =>
+      'Touchez la carte pour ajouter les points du tracé (précision 0,1 m).';
+
+  @override
+  String get addReferenceHint =>
+      'Touchez l\'emplacement du point de référence.';
+
+  @override
+  String get routeSaved => 'Tracé enregistré';
+
+  @override
+  String get saveRoute => 'Enregistrer le tracé';
+
+  @override
+  String routePoints(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points',
+      one: '1 point',
+      zero: 'Aucun point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lengthLabel => 'Longueur';
+
+  @override
+  String get addMyPosition => 'Ajouter ma position GPS';
+
+  @override
+  String get newReferencePoint => 'Nouveau point de référence';
+
+  @override
+  String get referenceName => 'Nom';
+
+  @override
+  String get referenceNameHint => 'Ex. : Poteau C4';
+
+  @override
+  String get referenceSaved => 'Point de référence enregistré';
+
+  @override
+  String get importDrawing => 'Importer un plan';
+
+  @override
+  String get drawingName => 'Nom du plan';
+
+  @override
+  String get drawingNumber => 'N° de plan';
+
+  @override
+  String get drawingRevision => 'Indice / révision';
+
+  @override
+  String drawingNotCalibrated(String name) {
+    return 'Plan « $name » non calé : il n\'est pas affiché.';
+  }
+
+  @override
+  String get calibrate => 'Caler';
+
+  @override
+  String get calibrateDrawingTitle => 'Calage du plan';
+
+  @override
+  String get calibrationHelp =>
+      'Touchez deux points éloignés du plan dont vous connaissez les coordonnées locales (ex. deux poteaux), puis saisissez ces coordonnées en mètres.';
+
+  @override
+  String calibrationPointN(int n) {
+    return 'Point de calage $n';
+  }
+
+  @override
+  String get calibrationPointHelp =>
+      'Coordonnées locales réelles de ce point :';
+
+  @override
+  String calibrationResult(String pxPerMeter, String rotation) {
+    return 'Échelle : $pxPerMeter px par mètre · rotation $rotation°';
+  }
+
+  @override
+  String get calibrationSaved => 'Calage enregistré';
+
+  @override
+  String get valCalibrationTooClose =>
+      'Les deux points de calage doivent être distants d\'au moins 1 m.';
+
+  @override
+  String get valCalibrationIdentical =>
+      'Les deux points de calage sont identiques.';
+
+  @override
+  String get gpsMapUnavailableTitle => 'Carte GPS non configurée';
+
+  @override
+  String get gpsMapUnavailableBody =>
+      'La carte extérieure utilise Google Maps et nécessite une clé d\'API propre à votre projet (voir docs/GOOGLE_MAPS_SETUP.md). Le mode local reste disponible.';
+
+  @override
+  String get startShort => 'Départ';
+
+  @override
+  String get endShort => 'Arrivée';
+
+  @override
+  String get add => 'Ajouter';
+
+  @override
+  String get depthUnknown => 'Profondeur : non documentée';
+
+  @override
+  String depthDocumented(String meters, String reference) {
+    return 'Profondeur : $meters m (réf. $reference)';
+  }
+
+  @override
+  String depthShort(String meters) {
+    return 'prof. $meters m';
+  }
+
+  @override
+  String get noRouteYet => 'Aucun tracé : utilisez « Modifier le tracé ».';
+
+  @override
+  String segmentN(int n) {
+    return 'Tronçon $n';
+  }
+
+  @override
+  String get inheritedFromNetwork => 'hérité du réseau';
+
+  @override
+  String get setEvidence => 'Preuve du tronçon';
+
+  @override
+  String get segmentSaved => 'Preuve du tronçon enregistrée';
+
+  @override
+  String detachedSegments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count tronçons documentés ne correspondent plus au tracé actuel.',
+      one: '1 tronçon documenté ne correspond plus au tracé actuel.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noNetworks => 'Aucun réseau';
+
+  @override
+  String get valDepthRequiresSource =>
+      'Une profondeur ne peut provenir que d\'un plan, d\'une vérification terrain ou d\'un relevé GPR.';
+
+  @override
+  String get valDepthReferenceRequired =>
+      'Indiquez la référence de la profondeur (plan, rapport…).';
+
+  @override
+  String get valDepthOutOfRange => 'Profondeur invalide (0 à 50 m).';
+
+  @override
+  String get valAiCannotBeConfirmed =>
+      'Une hypothèse IA ne peut pas être documentée ni vérifiée : changez la source.';
+
+  @override
+  String get valDiameterOutOfRange => 'Diamètre invalide.';
+
+  @override
+  String get valRouteNeeds2Points => 'Un tracé nécessite au moins 2 points.';
+
+  @override
+  String get invalidNumber => 'Nombre invalide';
+
+  @override
+  String get filterAllMasc => 'Tous';
+
+  @override
+  String get allMaterials => 'Tous les matériaux';
 }

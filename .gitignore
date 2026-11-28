@@ -60,3 +60,6 @@ firestore-debug.log
 ui-debug.log
 storage-debug.log
 .firebase/
+
+# Google Maps keys (see docs/GOOGLE_MAPS_SETUP.md)
+/ios/Flutter/Secrets.xcconfig

@@ -33,6 +33,18 @@ service firebase.storage {
             && request.time < resource.timeCreated + duration.value(10, 'm'));
     }
 
+    match /sites/{siteId}/drawings/{fileName} {
+      allow read: if isMember();
+      allow create: if request.auth != null
+        && request.auth.token.role in ['maintenance', 'hse', 'administrator']
+        && uploadedBySelf() && resource == null
+        && request.resource.metadata.site_id == siteId
+        && request.resource.contentType in ['image/jpeg', 'image/png']
+        && request.resource.size <= 30 * 1024 * 1024;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
     match /sites/{siteId}/reports/{fileName} {
       allow read: if isMember();
       allow create: if isMember() && uploadedBySelf() && resource == null

@@ -445,5 +445,152 @@
   "noObservations": "Aucune observation",
   "noObservationsHint": "Analysez les photos d'une session pour proposer des hypothèses.",
   "openPhoto": "Voir la photo",
-  "analyzedAt": "Analysé le"
+  "analyzedAt": "Analysé le",
+  "networkMapTitle": "Carte réseau",
+  "networksListTitle": "Réseaux",
+  "newNetwork": "Nouveau réseau",
+  "editNetwork": "Modifier le réseau",
+  "editRoute": "Modifier le tracé",
+  "pipeIdLabel": "Identifiant de la conduite",
+  "materialLabel": "Matériau",
+  "materialOther": "Autre",
+  "materialUnknown": "Inconnu",
+  "diameterLabel": "Diamètre",
+  "evidenceSection": "Niveau de preuve",
+  "sourceTypeLabel": "Source de l'information",
+  "verificationStatusLabel": "Statut de vérification",
+  "sourceAiHypothesis": "Hypothèse IA",
+  "sourceVisualObservation": "Observation visuelle",
+  "sourceEngineeringDrawing": "Plan / documentation",
+  "sourceFieldVerification": "Vérification terrain",
+  "sourceGprSurvey": "Relevé GPR",
+  "knownDepthLabel": "Profondeur connue",
+  "knownDepthHelp": "Uniquement une valeur issue d'un plan, d'une mesure terrain ou d'un relevé GPR.",
+  "depthNotAllowedHelp": "Profondeur non saisissable : cette source ne permet pas de connaître la profondeur.",
+  "depthReferenceLabel": "Référence de la profondeur",
+  "depthReferenceHint": "N° de plan, rapport de fouille, relevé…",
+  "inspectorStatusNotice": "En tant qu'inspecteur, vous enregistrez des hypothèses. La confirmation est faite par la maintenance, le HSE ou un administrateur.",
+  "startPointLabel": "Point de départ",
+  "startPointHint": "Ex. : Vanne V12",
+  "endPointLabel": "Point d'arrivée",
+  "endPointHint": "Ex. : Regard R3",
+  "attachedPhotos": "Photos associées",
+  "createAndDrawRoute": "Créer et tracer le parcours",
+  "modeLocal": "Local (intérieur)",
+  "modeGps": "GPS (extérieur)",
+  "layers": "Calques",
+  "layerDrawing": "Plan importé",
+  "layerReferences": "Points de référence",
+  "layerRejected": "Tracés rejetés",
+  "drawRouteHint": "Touchez la carte pour ajouter les points du tracé (précision 0,1 m).",
+  "addReferenceHint": "Touchez l'emplacement du point de référence.",
+  "routeSaved": "Tracé enregistré",
+  "saveRoute": "Enregistrer le tracé",
+  "routePoints": "{count, plural, =0{Aucun point} =1{1 point} other{{count} points}}",
+  "@routePoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lengthLabel": "Longueur",
+  "addMyPosition": "Ajouter ma position GPS",
+  "newReferencePoint": "Nouveau point de référence",
+  "referenceName": "Nom",
+  "referenceNameHint": "Ex. : Poteau C4",
+  "referenceSaved": "Point de référence enregistré",
+  "importDrawing": "Importer un plan",
+  "drawingName": "Nom du plan",
+  "drawingNumber": "N° de plan",
+  "drawingRevision": "Indice / révision",
+  "drawingNotCalibrated": "Plan « {name} » non calé : il n'est pas affiché.",
+  "@drawingNotCalibrated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "calibrate": "Caler",
+  "calibrateDrawingTitle": "Calage du plan",
+  "calibrationHelp": "Touchez deux points éloignés du plan dont vous connaissez les coordonnées locales (ex. deux poteaux), puis saisissez ces coordonnées en mètres.",
+  "calibrationPointN": "Point de calage {n}",
+  "@calibrationPointN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "calibrationPointHelp": "Coordonnées locales réelles de ce point :",
+  "calibrationResult": "Échelle : {pxPerMeter} px par mètre · rotation {rotation}°",
+  "@calibrationResult": {
+    "placeholders": {
+      "pxPerMeter": {
+        "type": "String"
+      },
+      "rotation": {
+        "type": "String"
+      }
+    }
+  },
+  "calibrationSaved": "Calage enregistré",
+  "valCalibrationTooClose": "Les deux points de calage doivent être distants d'au moins 1 m.",
+  "valCalibrationIdentical": "Les deux points de calage sont identiques.",
+  "gpsMapUnavailableTitle": "Carte GPS non configurée",
+  "gpsMapUnavailableBody": "La carte extérieure utilise Google Maps et nécessite une clé d'API propre à votre projet (voir docs/GOOGLE_MAPS_SETUP.md). Le mode local reste disponible.",
+  "startShort": "Départ",
+  "endShort": "Arrivée",
+  "add": "Ajouter",
+  "depthUnknown": "Profondeur : non documentée",
+  "depthDocumented": "Profondeur : {meters} m (réf. {reference})",
+  "@depthDocumented": {
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      },
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "depthShort": "prof. {meters} m",
+  "@depthShort": {
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "noRouteYet": "Aucun tracé : utilisez « Modifier le tracé ».",
+  "segmentN": "Tronçon {n}",
+  "@segmentN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "inheritedFromNetwork": "hérité du réseau",
+  "setEvidence": "Preuve du tronçon",
+  "segmentSaved": "Preuve du tronçon enregistrée",
+  "detachedSegments": "{count, plural, =1{1 tronçon documenté ne correspond plus au tracé actuel.} other{{count} tronçons documentés ne correspondent plus au tracé actuel.}}",
+  "@detachedSegments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noNetworks": "Aucun réseau",
+  "valDepthRequiresSource": "Une profondeur ne peut provenir que d'un plan, d'une vérification terrain ou d'un relevé GPR.",
+  "valDepthReferenceRequired": "Indiquez la référence de la profondeur (plan, rapport…).",
+  "valDepthOutOfRange": "Profondeur invalide (0 à 50 m).",
+  "valAiCannotBeConfirmed": "Une hypothèse IA ne peut pas être documentée ni vérifiée : changez la source.",
+  "valDiameterOutOfRange": "Diamètre invalide.",
+  "valRouteNeeds2Points": "Un tracé nécessite au moins 2 points.",
+  "invalidNumber": "Nombre invalide",
+  "filterAllMasc": "Tous",
+  "allMaterials": "Tous les matériaux"
 }

@@ -117,7 +117,7 @@ void main() {
       expect(snap.containsDemoData, isFalse, reason: 'demo data is never mixed with real data');
       expect(snap.stats.totalInspections, 1);
       expect(snap.stats.totalScanSessions, 2);
-      expect(snap.stats.suspectedLocations, 1);
+      expect(snap.stats.suspectedLocations, 1, reason: 'one suspected segment, no suspected network');
       expect(snap.stats.verifiedNetworks, 1);
       expect(snap.stats.openRiskZones, 1);
       expect(snap.recentActivities, hasLength(1), reason: 'user-admin entries are not site activity');

@@ -36,6 +36,9 @@ class FirestoreDashboardRepository implements DashboardRepository {
           .where('verification_status', isEqualTo: 'suspected')),
       _count(_db
           .collection(Codecs.pipeNetworks.collection)
+          .where('verification_status', isEqualTo: 'suspected')),
+      _count(_db
+          .collection(Codecs.pipeNetworks.collection)
           .where('verification_status', isEqualTo: 'physically_verified')),
       _count(_db.collection(Codecs.riskZones.collection).where('status', isEqualTo: 'open')),
     ]);
@@ -71,9 +74,10 @@ class FirestoreDashboardRepository implements DashboardRepository {
       stats: DashboardStats(
         totalInspections: results[0],
         totalScanSessions: results[1],
-        suspectedLocations: results[2],
-        verifiedNetworks: results[3],
-        openRiskZones: results[4],
+        // Suspected networks plus suspected segments of other networks.
+        suspectedLocations: results[2] + results[3],
+        verifiedNetworks: results[4],
+        openRiskZones: results[5],
       ),
       recentActivities: activities,
       containsDemoData: false,

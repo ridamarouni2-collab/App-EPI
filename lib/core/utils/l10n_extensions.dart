@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/ai_observation.dart';
 import '../../models/app_user.dart';
+import '../../models/pipe_enums.dart';
 import '../../models/verification_status.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/media_storage_repository.dart';
@@ -74,7 +75,8 @@ String mediaErrorMessage(AppLocalizations l10n, String code) => switch (code) {
 
 /// User-facing message for errors raised by repositories / services.
 String errorMessage(AppLocalizations l10n, Object error) => switch (error) {
-      RecordValidationException(:final errors) => l10n.errorValidation(errors.join(', ')),
+      RecordValidationException(:final errors) =>
+        l10n.errorValidation(errors.map((c) => validationMessage(l10n, c)).join(' · ')),
       ConcurrentModificationException() => l10n.errorConcurrent,
       MediaRejectedException(:final reason) => mediaErrorMessage(l10n, reason),
       FirebaseException(code: 'permission-denied') => l10n.errorPermission,
@@ -131,3 +133,37 @@ extension ReviewStatusL10n on ReviewStatus {
         ReviewStatus.dismissed => l10n.reviewDismissed,
       };
 }
+
+extension PipeMaterialL10n on PipeMaterial {
+  String label(AppLocalizations l10n) => switch (this) {
+        PipeMaterial.pvc => 'PVC',
+        PipeMaterial.pehd => 'PEHD',
+        PipeMaterial.ppr => 'PPR',
+        PipeMaterial.other => l10n.materialOther,
+        PipeMaterial.unknown => l10n.materialUnknown,
+      };
+}
+
+extension SourceTypeL10n on SourceType {
+  String label(AppLocalizations l10n) => switch (this) {
+        SourceType.aiHypothesis => l10n.sourceAiHypothesis,
+        SourceType.visualObservation => l10n.sourceVisualObservation,
+        SourceType.engineeringDrawing => l10n.sourceEngineeringDrawing,
+        SourceType.fieldVerification => l10n.sourceFieldVerification,
+        SourceType.gprSurvey => l10n.sourceGprSurvey,
+      };
+}
+
+/// Human-readable text for validation codes raised by the models.
+String validationMessage(AppLocalizations l10n, String code) => switch (code) {
+      'depth_requires_validated_source' => l10n.valDepthRequiresSource,
+      'depth_reference_required' => l10n.valDepthReferenceRequired,
+      'depth_out_of_range' => l10n.valDepthOutOfRange,
+      'ai_hypothesis_cannot_be_confirmed' => l10n.valAiCannotBeConfirmed,
+      'diameter_out_of_range' => l10n.valDiameterOutOfRange,
+      'pipe_id_required' || 'name_required' || 'reference_required' || 'title_required' || 'code_required' =>
+        l10n.fieldRequired,
+      'route_needs_2_points' => l10n.valRouteNeeds2Points,
+      'calibration_points_identical' => l10n.valCalibrationIdentical,
+      _ => code,
+    };

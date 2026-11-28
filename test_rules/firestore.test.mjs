@@ -288,3 +288,40 @@ test('reviews are by maintenance / HSE / admin and only change review fields', a
   await assertSucceeds(updateRecord(hse.fs, 'ai_observations', ref.id,
     { review_status: 'dismissed', reviewed_by: 'hse', verification_status: 'rejected' }, hse.opts));
 });
+
+// ---------- Phase 5: mapping documentation ----------
+test('reference points are managed by maintenance / HSE / admin', async () => {
+  const pt = { name: 'Poteau C4', point: { x: 12.5, y: 8 }, description: null, position: null };
+  const insp = as('insp', 'inspector');
+  await assertFails(createRecord(insp.fs, 'map_references', pt, insp.opts));
+  const mnt = as('mnt', 'maintenance');
+  await assertSucceeds(createRecord(mnt.fs, 'map_references', pt, mnt.opts));
+  await assertFails(createRecord(mnt.fs, 'map_references', { ...pt, name: '' }, mnt.opts));
+});
+
+test('drawings: documentation roles only, file is immutable, calibration may change', async () => {
+  const drawing = {
+    name: 'Plan RDC', drawing_number: 'P-104', revision: 'C', storage_path: 'sites/site-1/drawings/d1.png',
+    content_type: 'image/png', sha256: 'c'.repeat(64), width_px: 640, height_px: 480, calibration: null,
+  };
+  const insp = as('insp', 'inspector');
+  await assertFails(createRecord(insp.fs, 'site_drawings', drawing, insp.opts));
+  const hse = as('hse', 'hse');
+  await assertFails(createRecord(hse.fs, 'site_drawings', { ...drawing, storage_path: 'sites/other/drawings/d1.png' }, hse.opts));
+  const ref = await createRecord(hse.fs, 'site_drawings', drawing, hse.opts);
+  await assertSucceeds(updateRecord(hse.fs, 'site_drawings', ref.id, {
+    calibration: { image_a: { x: 0, y: 480 }, local_a: { x: 0, y: 0 }, image_b: { x: 640, y: 480 }, local_b: { x: 32, y: 0 } },
+  }, hse.opts));
+  await assertFails(updateRecord(hse.fs, 'site_drawings', ref.id, { sha256: 'd'.repeat(64) }, hse.opts));
+  await assertFails(updateRecord(hse.fs, 'site_drawings', ref.id, { width_px: 10 }, hse.opts));
+});
+
+test('network depth / status rules still hold for routes drawn on the map', async () => {
+  const insp = as('insp', 'inspector');
+  await assertFails(createRecord(insp.fs, 'pipe_networks',
+    network({ route_coordinates: [{ x: 0, y: 0 }, { x: 5, y: 0 }], source_type: 'engineering_drawing', verification_status: 'documented' }), insp.opts));
+  const mnt = as('mnt', 'maintenance');
+  await assertSucceeds(createRecord(mnt.fs, 'pipe_networks',
+    network({ route_coordinates: [{ x: 0, y: 0 }, { x: 5, y: 0 }], start_label: 'V12', end_label: 'R3',
+      source_type: 'engineering_drawing', verification_status: 'documented', known_depth: 0.8, depth_reference: 'P-104' }), mnt.opts));
+});

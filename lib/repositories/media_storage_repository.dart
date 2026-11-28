@@ -79,6 +79,18 @@ String randomId([Random? random]) {
   return List.generate(20, (_) => chars[r.nextInt(chars.length)]).join();
 }
 
+const drawingTypes = {'image/jpeg': 'jpg', 'image/png': 'png'};
+const maxDrawingBytes = 30 * 1024 * 1024;
+
+String? drawingRejectReason(String contentType, int size) {
+  if (size <= 0) return 'empty_file';
+  if (!drawingTypes.containsKey(contentType)) return 'unsupported_content_type';
+  return size > maxDrawingBytes ? 'file_too_large' : null;
+}
+
+String drawingPath(String siteId, String drawingId, String contentType) =>
+    'sites/$siteId/drawings/$drawingId.${drawingTypes[contentType]}';
+
 String scanMediaPath({
   required String siteId,
   required String sessionId,
@@ -93,6 +105,15 @@ abstract class MediaStorageRepository {
     required String siteId,
     required String sessionId,
     required String mediaId,
+    required Uint8List bytes,
+    required String contentType,
+    required String uploadedBy,
+  });
+
+  /// Uploads an engineering drawing image (JPEG / PNG).
+  Future<StoredMedia> uploadDrawing({
+    required String siteId,
+    required String drawingId,
     required Uint8List bytes,
     required String contentType,
     required String uploadedBy,
@@ -124,6 +145,28 @@ class FirebaseMediaStorageRepository implements MediaStorageRepository {
     if (reason != null) throw MediaRejectedException(reason);
     final path = scanMediaPath(
         siteId: siteId, sessionId: sessionId, mediaId: mediaId, contentType: contentType);
+    final hash = sha256Hex(bytes);
+    await _storage.ref(path).putData(
+          bytes,
+          SettableMetadata(
+            contentType: contentType,
+            customMetadata: {'uploaded_by': uploadedBy, 'sha256': hash, 'site_id': siteId},
+          ),
+        );
+    return StoredMedia(path: path, contentType: contentType, sizeBytes: bytes.length, sha256: hash);
+  }
+
+  @override
+  Future<StoredMedia> uploadDrawing({
+    required String siteId,
+    required String drawingId,
+    required Uint8List bytes,
+    required String contentType,
+    required String uploadedBy,
+  }) async {
+    final reason = drawingRejectReason(contentType, bytes.length);
+    if (reason != null) throw MediaRejectedException(reason);
+    final path = drawingPath(siteId, drawingId, contentType);
     final hash = sha256Hex(bytes);
     await _storage.ref(path).putData(
           bytes,
@@ -169,6 +212,21 @@ class InMemoryMediaStorageRepository implements MediaStorageRepository {
     objects[path] = Uint8List.fromList(bytes);
     return StoredMedia(
         path: path, contentType: contentType, sizeBytes: bytes.length, sha256: sha256Hex(bytes));
+  }
+
+  @override
+  Future<StoredMedia> uploadDrawing({
+    required String siteId,
+    required String drawingId,
+    required Uint8List bytes,
+    required String contentType,
+    required String uploadedBy,
+  }) async {
+    final reason = drawingRejectReason(contentType, bytes.length);
+    if (reason != null) throw MediaRejectedException(reason);
+    final path = drawingPath(siteId, drawingId, contentType);
+    objects[path] = Uint8List.fromList(bytes);
+    return StoredMedia(path: path, contentType: contentType, sizeBytes: bytes.length, sha256: sha256Hex(bytes));
   }
 
   @override

@@ -5,6 +5,7 @@ import '../../models/ai_observation.dart';
 import '../../models/corrective_action.dart';
 import '../../models/firestore_fields.dart';
 import '../../models/inspection.dart';
+import '../../models/map_reference.dart';
 import '../../models/pipe_network.dart';
 import '../../models/pipe_segment.dart';
 import '../../models/record_meta.dart';
@@ -13,6 +14,7 @@ import '../../models/risk_zone.dart';
 import '../../models/scan_image.dart';
 import '../../models/scan_session.dart';
 import '../../models/site.dart';
+import '../../models/site_drawing.dart';
 import '../../repositories/firestore_record_repository.dart';
 import '../../repositories/local_record_repository.dart';
 import '../../repositories/media_service.dart';
@@ -65,6 +67,11 @@ final correctiveActionsRepositoryProvider = Provider<RecordRepository<Corrective
     (ref) => _repository(ref, Codecs.correctiveActions));
 final reportsRepositoryProvider =
     Provider<RecordRepository<Report>>((ref) => _repository(ref, Codecs.reports));
+
+final mapReferencesRepositoryProvider =
+    Provider<RecordRepository<MapReference>>((ref) => _repository(ref, Codecs.mapReferences));
+final siteDrawingsRepositoryProvider =
+    Provider<RecordRepository<SiteDrawing>>((ref) => _repository(ref, Codecs.siteDrawings));
 
 final aiObservationsRepositoryProvider =
     Provider<RecordRepository<AiObservation>>((ref) => _repository(ref, Codecs.aiObservations));

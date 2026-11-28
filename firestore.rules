@@ -109,7 +109,7 @@ service cloud.firestore {
         && request.resource.data.action in ['create', 'update', 'delete']
         && request.resource.data.collection in ['sites', 'scan_sessions', 'scan_images',
              'pipe_networks', 'pipe_segments', 'risk_zones', 'inspections',
-             'corrective_actions', 'reports', 'ai_observations']
+             'corrective_actions', 'reports', 'ai_observations', 'map_references', 'site_drawings']
         && (request.resource.data.action != 'delete'
             || auditId == 'delete_' + request.resource.data.collection + '_' + request.resource.data.document_id);
       allow update, delete: if false;
@@ -202,6 +202,29 @@ service cloud.firestore {
         && (!changed('status') || request.resource.data.status != 'validated'
             || request.resource.data.validated_by == request.auth.uid);
       allow delete: if isAdmin() && validDelete('corrective_actions', id);
+    }
+
+    // ---------- Mapping references (Phase 5) ----------
+    // Reference points and engineering drawings are documentation: managed
+    // by maintenance / HSE / administrators.
+    match /map_references/{id} {
+      allow read: if isMember();
+      allow create: if canConfirmNetworks() && validCreate('map_references', id)
+        && request.resource.data.name is string && request.resource.data.name.size() > 0
+        && request.resource.data.point.x is number && request.resource.data.point.y is number;
+      allow update: if canConfirmNetworks() && validUpdate('map_references', id);
+      allow delete: if canConfirmNetworks() && validDelete('map_references', id);
+    }
+
+    match /site_drawings/{id} {
+      allow read: if isMember();
+      allow create: if canConfirmNetworks() && validCreate('site_drawings', id)
+        && request.resource.data.storage_path.matches('sites/' + request.resource.data.site_id + '/drawings/.*')
+        && request.resource.data.sha256.matches('^[a-f0-9]{64}$');
+      // Calibration and labels may change; the file itself never does.
+      allow update: if canConfirmNetworks() && validUpdate('site_drawings', id)
+        && !changed('storage_path') && !changed('sha256') && !changed('width_px') && !changed('height_px');
+      allow delete: if isAdmin() && validDelete('site_drawings', id);
     }
 
     // ---------- Visual hypotheses (Phase 4) ----------
