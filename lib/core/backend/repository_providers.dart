@@ -18,6 +18,8 @@ import '../../repositories/media_service.dart';
 import '../../repositories/media_storage_repository.dart';
 import '../../repositories/record_repository.dart';
 import '../../repositories/user_admin_repository.dart';
+import '../demo/demo_data.dart';
+import '../services/location_service.dart';
 import 'backend.dart';
 
 /// The signed-in user as an audit actor, read at write time.
@@ -37,8 +39,15 @@ RecordRepository<T> _repository<T extends SiteRecord>(Ref ref, RecordCodec<T> co
       : InMemoryRecordRepository<T>(codec, actor, ref.watch(inMemoryAuditStoreProvider));
 }
 
-final sitesRepositoryProvider =
-    Provider<RecordRepository<Site>>((ref) => _repository(ref, Codecs.sites));
+final sitesRepositoryProvider = Provider<RecordRepository<Site>>((ref) {
+  final repo = _repository(ref, Codecs.sites);
+  // Demo mode starts with one clearly-labelled sandbox site so every role
+  // can try the scanner. Nothing is sent anywhere.
+  if (repo is InMemoryRecordRepository<Site>) {
+    repo.seed(DemoData.siteId, DemoData.siteFields);
+  }
+  return repo;
+});
 final scanSessionsRepositoryProvider =
     Provider<RecordRepository<ScanSession>>((ref) => _repository(ref, Codecs.scanSessions));
 final scanImagesRepositoryProvider =
@@ -60,6 +69,9 @@ final mediaStorageRepositoryProvider = Provider<MediaStorageRepository>((ref) =>
     ref.watch(backendProvider).isFirebase
         ? FirebaseMediaStorageRepository(ref.watch(firebaseStorageProvider))
         : InMemoryMediaStorageRepository());
+
+final locationServiceProvider =
+    Provider<LocationService>((ref) => const GeolocatorLocationService());
 
 final mediaServiceProvider = Provider<MediaService>((ref) => MediaService(
       ref.watch(mediaStorageRepositoryProvider),

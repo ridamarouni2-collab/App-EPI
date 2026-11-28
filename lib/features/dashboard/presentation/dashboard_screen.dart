@@ -11,6 +11,8 @@ import '../../../core/widgets/status_chip.dart';
 import '../../../models/app_user.dart';
 import '../../../models/dashboard_snapshot.dart';
 import '../../../models/verification_status.dart';
+import '../../scanner/presentation/new_session_sheet.dart';
+import '../../sites/application/site_providers.dart';
 import '../../authentication/application/auth_providers.dart';
 import '../application/dashboard_providers.dart';
 import 'widgets/activity_tile.dart';
@@ -56,11 +58,13 @@ class DashboardScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               children: [
                 if (user != null) _HeaderCard(user: user),
+                const SizedBox(height: 10),
+                const _SiteChip(),
                 const SizedBox(height: 14),
                 NoticeBanner(kind: NoticeKind.danger, message: l10n.hseWarning),
                 const SizedBox(height: 14),
                 ...snapshot.when(
-                  data: (data) => _content(context, data, statColumns, moduleColumns),
+                  data: (data) => _content(context, ref, data, statColumns, moduleColumns),
                   loading: () => const [
                     Padding(
                       padding: EdgeInsets.all(48),
@@ -85,6 +89,7 @@ class DashboardScreen extends ConsumerWidget {
 
   List<Widget> _content(
     BuildContext context,
+    WidgetRef ref,
     DashboardSnapshot data,
     int statColumns,
     int moduleColumns,
@@ -160,12 +165,24 @@ class DashboardScreen extends ConsumerWidget {
           mainAxisExtent: 136,
         ),
         children: [
-          ModuleTile(label: l10n.moduleScanner, icon: Icons.document_scanner_outlined, plannedPhase: 3),
+          ModuleTile(
+            key: const Key('module.scanner'),
+            label: l10n.moduleScanner,
+            icon: Icons.document_scanner_outlined,
+            plannedPhase: 3,
+            onTap: () => startNewScanSession(context, ref),
+          ),
           ModuleTile(label: l10n.moduleAiAnalysis, icon: Icons.auto_awesome_outlined, plannedPhase: 4),
           ModuleTile(label: l10n.moduleNetworkMap, icon: Icons.map_outlined, plannedPhase: 5),
           ModuleTile(label: l10n.moduleAr, icon: Icons.view_in_ar_outlined, plannedPhase: 6),
           ModuleTile(label: l10n.moduleHse, icon: Icons.health_and_safety_outlined, plannedPhase: 6),
-          ModuleTile(label: l10n.moduleHistory, icon: Icons.history, plannedPhase: 3),
+          ModuleTile(
+            key: const Key('module.history'),
+            label: l10n.moduleHistory,
+            icon: Icons.history,
+            plannedPhase: 3,
+            onTap: () => context.push(AppRoutes.history),
+          ),
           ModuleTile(label: l10n.moduleReports, icon: Icons.picture_as_pdf_outlined, plannedPhase: 7),
         ],
       ),
@@ -305,6 +322,26 @@ class _SectionTitle extends StatelessWidget {
           Expanded(child: Text(text, style: Theme.of(context).textTheme.titleMedium)),
           ?trailing,
         ],
+      ),
+    );
+  }
+}
+
+class _SiteChip extends ConsumerWidget {
+  const _SiteChip();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final site = ref.watch(currentSiteProvider).value;
+    return Card(
+      child: ListTile(
+        key: const Key('dashboard.site'),
+        leading: const Icon(Icons.factory_outlined, color: AppColors.green),
+        title: Text(site?.name ?? l10n.noSiteSelected),
+        subtitle: Text(site == null ? l10n.selectSite : l10n.activeSite),
+        trailing: const Icon(Icons.unfold_more),
+        onTap: () => context.push(AppRoutes.sites),
       ),
     );
   }

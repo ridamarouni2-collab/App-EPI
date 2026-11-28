@@ -763,6 +763,660 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous ne pouvez pas retirer vos propres droits d\'administrateur ni désactiver votre compte.'**
   String get userAdminSelfLockout;
+
+  /// No description provided for @sitesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sites'**
+  String get sitesTitle;
+
+  /// No description provided for @selectSite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un site'**
+  String get selectSite;
+
+  /// No description provided for @noSiteSelected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun site sélectionné'**
+  String get noSiteSelected;
+
+  /// No description provided for @activeSite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Site actif'**
+  String get activeSite;
+
+  /// No description provided for @newSite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau site'**
+  String get newSite;
+
+  /// No description provided for @siteName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du site'**
+  String get siteName;
+
+  /// No description provided for @companyName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entreprise'**
+  String get companyName;
+
+  /// No description provided for @siteAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse'**
+  String get siteAddress;
+
+  /// No description provided for @siteLocalOrigin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Origine des coordonnées locales'**
+  String get siteLocalOrigin;
+
+  /// No description provided for @siteLocalOriginHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : angle NE du poteau C4, niveau du sol'**
+  String get siteLocalOriginHint;
+
+  /// No description provided for @recordGpsPosition.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer ma position GPS'**
+  String get recordGpsPosition;
+
+  /// No description provided for @gpsRecorded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position GPS enregistrée (±{meters} m)'**
+  String gpsRecorded(String meters);
+
+  /// No description provided for @create.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer'**
+  String get create;
+
+  /// No description provided for @save.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get save;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Champ obligatoire'**
+  String get fieldRequired;
+
+  /// No description provided for @noSites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun site'**
+  String get noSites;
+
+  /// No description provided for @noSitesAdminHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créez le premier site de l\'usine.'**
+  String get noSitesAdminHint;
+
+  /// No description provided for @noSitesUserHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun site n\'existe encore. Un administrateur doit en créer un.'**
+  String get noSitesUserHint;
+
+  /// No description provided for @siteCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Site créé'**
+  String get siteCreated;
+
+  /// No description provided for @demoSiteNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Site de démonstration : les données restent en mémoire et disparaissent à la fermeture de l\'application.'**
+  String get demoSiteNotice;
+
+  /// No description provided for @gpsUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'GPS indisponible'**
+  String get gpsUnavailable;
+
+  /// No description provided for @gpsServiceDisabled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Localisation désactivée sur l\'appareil'**
+  String get gpsServiceDisabled;
+
+  /// No description provided for @gpsPermissionDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisation de localisation refusée'**
+  String get gpsPermissionDenied;
+
+  /// No description provided for @gpsPermissionDeniedForever.
+  ///
+  /// In fr, this message translates to:
+  /// **'Localisation refusée (à autoriser dans les réglages)'**
+  String get gpsPermissionDeniedForever;
+
+  /// No description provided for @gpsTimeout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune position GPS obtenue (fréquent en intérieur)'**
+  String get gpsTimeout;
+
+  /// No description provided for @gpsAccuracy.
+  ///
+  /// In fr, this message translates to:
+  /// **'±{meters} m'**
+  String gpsAccuracy(String meters);
+
+  /// No description provided for @newScanSession.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle session de scan'**
+  String get newScanSession;
+
+  /// No description provided for @areaDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zone inspectée'**
+  String get areaDescription;
+
+  /// No description provided for @areaDescriptionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : Entrepôt B, travée 3'**
+  String get areaDescriptionHint;
+
+  /// No description provided for @notesLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notes'**
+  String get notesLabel;
+
+  /// No description provided for @startSession.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démarrer la session'**
+  String get startSession;
+
+  /// No description provided for @sessionStartedNoGps.
+  ///
+  /// In fr, this message translates to:
+  /// **'Session créée sans position : {reason}'**
+  String sessionStartedNoGps(String reason);
+
+  /// No description provided for @capturePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get capturePhoto;
+
+  /// No description provided for @startVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démarrer la vidéo'**
+  String get startVideo;
+
+  /// No description provided for @stopVideo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêter la vidéo'**
+  String get stopVideo;
+
+  /// No description provided for @flash.
+  ///
+  /// In fr, this message translates to:
+  /// **'Flash'**
+  String get flash;
+
+  /// No description provided for @flashOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Flash désactivé'**
+  String get flashOff;
+
+  /// No description provided for @flashAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Flash automatique'**
+  String get flashAuto;
+
+  /// No description provided for @flashOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Flash activé'**
+  String get flashOn;
+
+  /// No description provided for @torch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lampe torche'**
+  String get torch;
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune caméra disponible sur cet appareil.'**
+  String get cameraUnavailable;
+
+  /// No description provided for @cameraPermissionDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès à la caméra refusé. Autorisez-le dans les réglages.'**
+  String get cameraPermissionDenied;
+
+  /// No description provided for @cameraError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur caméra : {code}'**
+  String cameraError(String code);
+
+  /// No description provided for @importFromGallery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importer depuis la galerie'**
+  String get importFromGallery;
+
+  /// No description provided for @uploading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi…'**
+  String get uploading;
+
+  /// No description provided for @uploadFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échec de l\'envoi'**
+  String get uploadFailed;
+
+  /// No description provided for @savedMediaCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun média enregistré} =1{1 média enregistré} other{{count} médias enregistrés}}'**
+  String savedMediaCount(int count);
+
+  /// No description provided for @finish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer'**
+  String get finish;
+
+  /// No description provided for @videoLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vidéo limitée à {seconds} s'**
+  String videoLimit(int seconds);
+
+  /// No description provided for @cameraNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'La caméra documente la surface visible. Elle ne détecte pas les canalisations sous le béton.'**
+  String get cameraNotice;
+
+  /// No description provided for @errorFileTooLarge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier trop volumineux'**
+  String get errorFileTooLarge;
+
+  /// No description provided for @errorUnsupportedType.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de fichier non pris en charge'**
+  String get errorUnsupportedType;
+
+  /// No description provided for @errorEmptyFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fichier vide'**
+  String get errorEmptyFile;
+
+  /// No description provided for @sessionOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get sessionOpen;
+
+  /// No description provided for @sessionClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôturée'**
+  String get sessionClosed;
+
+  /// No description provided for @closeSession.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôturer la session'**
+  String get closeSession;
+
+  /// No description provided for @closeSessionConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôturer cette session ? Aucun média ne pourra plus y être ajouté.'**
+  String get closeSessionConfirm;
+
+  /// No description provided for @resumeCapture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre la capture'**
+  String get resumeCapture;
+
+  /// No description provided for @startedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Début'**
+  String get startedAt;
+
+  /// No description provided for @endedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin'**
+  String get endedAt;
+
+  /// No description provided for @inspector.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inspecteur'**
+  String get inspector;
+
+  /// No description provided for @positionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position'**
+  String get positionLabel;
+
+  /// No description provided for @notAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non disponible'**
+  String get notAvailable;
+
+  /// No description provided for @mediaTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Médias'**
+  String get mediaTitle;
+
+  /// No description provided for @noMedia.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun média'**
+  String get noMedia;
+
+  /// No description provided for @sourceGallery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importé (galerie)'**
+  String get sourceGallery;
+
+  /// No description provided for @sourceCamera.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caméra de l\'application'**
+  String get sourceCamera;
+
+  /// No description provided for @sha256Label.
+  ///
+  /// In fr, this message translates to:
+  /// **'Empreinte SHA-256'**
+  String get sha256Label;
+
+  /// No description provided for @sizeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille'**
+  String get sizeLabel;
+
+  /// No description provided for @capturedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capturé le'**
+  String get capturedAt;
+
+  /// No description provided for @importedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importé le'**
+  String get importedAt;
+
+  /// No description provided for @annotate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annoter'**
+  String get annotate;
+
+  /// No description provided for @annotationCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune annotation} =1{1 annotation} other{{count} annotations}}'**
+  String annotationCount(int count);
+
+  /// No description provided for @videoPlaybackUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture vidéo indisponible ici (démonstration sur navigateur).'**
+  String get videoPlaybackUnavailable;
+
+  /// No description provided for @showAnnotations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher les annotations'**
+  String get showAnnotations;
+
+  /// No description provided for @annotationTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annotation'**
+  String get annotationTitle;
+
+  /// No description provided for @toolFreehand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Main levée'**
+  String get toolFreehand;
+
+  /// No description provided for @toolArrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Flèche'**
+  String get toolArrow;
+
+  /// No description provided for @toolCircle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cercle'**
+  String get toolCircle;
+
+  /// No description provided for @toolLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Texte'**
+  String get toolLabel;
+
+  /// No description provided for @undo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la dernière'**
+  String get undo;
+
+  /// No description provided for @clearAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout effacer'**
+  String get clearAll;
+
+  /// No description provided for @labelText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Texte de l\'étiquette'**
+  String get labelText;
+
+  /// No description provided for @annotationNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les annotations sont enregistrées à part : la photo originale n\'est jamais modifiée.'**
+  String get annotationNotice;
+
+  /// No description provided for @annotationsSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annotations enregistrées'**
+  String get annotationsSaved;
+
+  /// No description provided for @color.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur'**
+  String get color;
+
+  /// No description provided for @discardChangesQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abandonner les modifications non enregistrées ?'**
+  String get discardChangesQuestion;
+
+  /// No description provided for @discard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abandonner'**
+  String get discard;
+
+  /// No description provided for @ok.
+  ///
+  /// In fr, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique des scans'**
+  String get historyTitle;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher (référence, zone, notes, inspecteur)'**
+  String get searchHint;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes'**
+  String get filterAll;
+
+  /// No description provided for @filterMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes sessions'**
+  String get filterMine;
+
+  /// No description provided for @period7.
+  ///
+  /// In fr, this message translates to:
+  /// **'7 jours'**
+  String get period7;
+
+  /// No description provided for @period30.
+  ///
+  /// In fr, this message translates to:
+  /// **'30 jours'**
+  String get period30;
+
+  /// No description provided for @periodAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute période'**
+  String get periodAll;
+
+  /// No description provided for @noSessions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune session'**
+  String get noSessions;
+
+  /// No description provided for @noSessionsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les sessions de scan de ce site apparaîtront ici.'**
+  String get noSessionsHint;
+
+  /// No description provided for @noSessionsMatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune session ne correspond aux filtres.'**
+  String get noSessionsMatch;
+
+  /// No description provided for @mediaCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun média} =1{1 média} other{{count} médias}}'**
+  String mediaCount(int count);
+
+  /// No description provided for @errorConcurrent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet élément a été modifié entre-temps. Les données ont été rechargées, réessayez.'**
+  String get errorConcurrent;
+
+  /// No description provided for @errorPermission.
+  ///
+  /// In fr, this message translates to:
+  /// **'Action non autorisée pour votre rôle.'**
+  String get errorPermission;
+
+  /// No description provided for @errorValidation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Données invalides : {details}'**
+  String errorValidation(String details);
+
+  /// No description provided for @sessionNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Session introuvable'**
+  String get sessionNotFound;
+
+  /// No description provided for @selectSiteFirst.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez d\'abord un site.'**
+  String get selectSiteFirst;
+
+  /// No description provided for @manageSites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérer les sites'**
+  String get manageSites;
+
+  /// No description provided for @sourceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Source'**
+  String get sourceLabel;
+
+  /// No description provided for @filterClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôturées'**
+  String get filterClosed;
+
+  /// No description provided for @filterOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get filterOpen;
 }
 
 class _AppLocalizationsDelegate

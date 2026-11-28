@@ -173,5 +173,177 @@
   "noUsers": "Aucun utilisateur",
   "userAdminPermissionDenied": "Action refusée : réservée aux administrateurs.",
   "userAdminInvalid": "Requête invalide.",
-  "userAdminSelfLockout": "Vous ne pouvez pas retirer vos propres droits d'administrateur ni désactiver votre compte."
+  "userAdminSelfLockout": "Vous ne pouvez pas retirer vos propres droits d'administrateur ni désactiver votre compte.",
+  "sitesTitle": "Sites",
+  "selectSite": "Choisir un site",
+  "noSiteSelected": "Aucun site sélectionné",
+  "activeSite": "Site actif",
+  "newSite": "Nouveau site",
+  "siteName": "Nom du site",
+  "companyName": "Entreprise",
+  "siteAddress": "Adresse",
+  "siteLocalOrigin": "Origine des coordonnées locales",
+  "siteLocalOriginHint": "Ex. : angle NE du poteau C4, niveau du sol",
+  "recordGpsPosition": "Enregistrer ma position GPS",
+  "gpsRecorded": "Position GPS enregistrée (±{meters} m)",
+  "@gpsRecorded": {
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "create": "Créer",
+  "save": "Enregistrer",
+  "fieldRequired": "Champ obligatoire",
+  "noSites": "Aucun site",
+  "noSitesAdminHint": "Créez le premier site de l'usine.",
+  "noSitesUserHint": "Aucun site n'existe encore. Un administrateur doit en créer un.",
+  "siteCreated": "Site créé",
+  "demoSiteNotice": "Site de démonstration : les données restent en mémoire et disparaissent à la fermeture de l'application.",
+  "gpsUnavailable": "GPS indisponible",
+  "gpsServiceDisabled": "Localisation désactivée sur l'appareil",
+  "gpsPermissionDenied": "Autorisation de localisation refusée",
+  "gpsPermissionDeniedForever": "Localisation refusée (à autoriser dans les réglages)",
+  "gpsTimeout": "Aucune position GPS obtenue (fréquent en intérieur)",
+  "gpsAccuracy": "±{meters} m",
+  "@gpsAccuracy": {
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "newScanSession": "Nouvelle session de scan",
+  "areaDescription": "Zone inspectée",
+  "areaDescriptionHint": "Ex. : Entrepôt B, travée 3",
+  "notesLabel": "Notes",
+  "startSession": "Démarrer la session",
+  "sessionStartedNoGps": "Session créée sans position : {reason}",
+  "@sessionStartedNoGps": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "capturePhoto": "Prendre une photo",
+  "startVideo": "Démarrer la vidéo",
+  "stopVideo": "Arrêter la vidéo",
+  "flash": "Flash",
+  "flashOff": "Flash désactivé",
+  "flashAuto": "Flash automatique",
+  "flashOn": "Flash activé",
+  "torch": "Lampe torche",
+  "cameraUnavailable": "Aucune caméra disponible sur cet appareil.",
+  "cameraPermissionDenied": "Accès à la caméra refusé. Autorisez-le dans les réglages.",
+  "cameraError": "Erreur caméra : {code}",
+  "@cameraError": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "importFromGallery": "Importer depuis la galerie",
+  "uploading": "Envoi…",
+  "uploadFailed": "Échec de l'envoi",
+  "savedMediaCount": "{count, plural, =0{Aucun média enregistré} =1{1 média enregistré} other{{count} médias enregistrés}}",
+  "@savedMediaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finish": "Terminer",
+  "videoLimit": "Vidéo limitée à {seconds} s",
+  "@videoLimit": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "cameraNotice": "La caméra documente la surface visible. Elle ne détecte pas les canalisations sous le béton.",
+  "errorFileTooLarge": "Fichier trop volumineux",
+  "errorUnsupportedType": "Type de fichier non pris en charge",
+  "errorEmptyFile": "Fichier vide",
+  "sessionOpen": "En cours",
+  "sessionClosed": "Clôturée",
+  "closeSession": "Clôturer la session",
+  "closeSessionConfirm": "Clôturer cette session ? Aucun média ne pourra plus y être ajouté.",
+  "resumeCapture": "Reprendre la capture",
+  "startedAt": "Début",
+  "endedAt": "Fin",
+  "inspector": "Inspecteur",
+  "positionLabel": "Position",
+  "notAvailable": "Non disponible",
+  "mediaTitle": "Médias",
+  "noMedia": "Aucun média",
+  "sourceGallery": "Importé (galerie)",
+  "sourceCamera": "Caméra de l'application",
+  "sha256Label": "Empreinte SHA-256",
+  "sizeLabel": "Taille",
+  "capturedAt": "Capturé le",
+  "importedAt": "Importé le",
+  "annotate": "Annoter",
+  "annotationCount": "{count, plural, =0{Aucune annotation} =1{1 annotation} other{{count} annotations}}",
+  "@annotationCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "videoPlaybackUnavailable": "Lecture vidéo indisponible ici (démonstration sur navigateur).",
+  "showAnnotations": "Afficher les annotations",
+  "annotationTitle": "Annotation",
+  "toolFreehand": "Main levée",
+  "toolArrow": "Flèche",
+  "toolCircle": "Cercle",
+  "toolLabel": "Texte",
+  "undo": "Annuler la dernière",
+  "clearAll": "Tout effacer",
+  "labelText": "Texte de l'étiquette",
+  "annotationNotice": "Les annotations sont enregistrées à part : la photo originale n'est jamais modifiée.",
+  "annotationsSaved": "Annotations enregistrées",
+  "color": "Couleur",
+  "discardChangesQuestion": "Abandonner les modifications non enregistrées ?",
+  "discard": "Abandonner",
+  "ok": "OK",
+  "historyTitle": "Historique des scans",
+  "searchHint": "Rechercher (référence, zone, notes, inspecteur)",
+  "filterAll": "Toutes",
+  "filterMine": "Mes sessions",
+  "period7": "7 jours",
+  "period30": "30 jours",
+  "periodAll": "Toute période",
+  "noSessions": "Aucune session",
+  "noSessionsHint": "Les sessions de scan de ce site apparaîtront ici.",
+  "noSessionsMatch": "Aucune session ne correspond aux filtres.",
+  "mediaCount": "{count, plural, =0{Aucun média} =1{1 média} other{{count} médias}}",
+  "@mediaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorConcurrent": "Cet élément a été modifié entre-temps. Les données ont été rechargées, réessayez.",
+  "errorPermission": "Action non autorisée pour votre rôle.",
+  "errorValidation": "Données invalides : {details}",
+  "@errorValidation": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionNotFound": "Session introuvable",
+  "selectSiteFirst": "Choisissez d'abord un site.",
+  "manageSites": "Gérer les sites",
+  "sourceLabel": "Source",
+  "filterClosed": "Clôturées",
+  "filterOpen": "En cours"
 }

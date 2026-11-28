@@ -200,3 +200,44 @@ test('administrators list users; others cannot', async () => {
 test('unknown collections are closed', async () => {
   await assertFails(setDoc(doc(db(env, 'adm', 'administrator'), 'anything/x'), { a: 1 }));
 });
+
+// ---------- Phase 3: scan sessions & annotations ----------
+const photo = (over = {}) => ({
+  session_id: 's', storage_path: 'sites/site-1/scan_sessions/s/a.jpg', content_type: 'image/jpeg',
+  size_bytes: 10, sha256: 'a'.repeat(64), media_type: 'photo', caption: null,
+  capture_source: 'camera', annotations: [], captured_at: new Date(2026, 10, 28), position: null, ...over,
+});
+const arrow = { kind: 'arrow', points: [{ x: 0.1, y: 0.1 }, { x: 0.5, y: 0.5 }], color: 4294090770 };
+
+test('creator and HSE annotate a photo; other inspectors cannot', async () => {
+  const insp = as('insp', 'inspector');
+  const ref = await createRecord(insp.fs, 'scan_images', photo(), insp.opts);
+  await assertSucceeds(updateRecord(insp.fs, 'scan_images', ref.id, { annotations: [arrow] }, insp.opts));
+  const other = as('insp2', 'inspector');
+  await assertFails(updateRecord(other.fs, 'scan_images', ref.id, { annotations: [] }, other.opts));
+  const hse = as('hse', 'hse');
+  await assertSucceeds(updateRecord(hse.fs, 'scan_images', ref.id, { annotations: [arrow, arrow] }, hse.opts));
+});
+
+test('annotations are bounded and only on photos; provenance is immutable', async () => {
+  const insp = as('insp', 'inspector');
+  const ref = await createRecord(insp.fs, 'scan_images', photo(), insp.opts);
+  await assertFails(updateRecord(insp.fs, 'scan_images', ref.id,
+    { annotations: Array.from({ length: 101 }, () => arrow) }, insp.opts));
+  await assertFails(updateRecord(insp.fs, 'scan_images', ref.id, { capture_source: 'gallery' }, insp.opts));
+  await assertFails(updateRecord(insp.fs, 'scan_images', ref.id, { captured_at: new Date(2020, 1, 1) }, insp.opts));
+  await assertFails(createRecord(insp.fs, 'scan_images',
+    photo({ media_type: 'video', content_type: 'video/mp4', annotations: [arrow] }), insp.opts));
+  await assertFails(createRecord(insp.fs, 'scan_images', photo({ capture_source: 'internet' }), insp.opts));
+});
+
+test('a session is opened for oneself and closed by its creator or HSE', async () => {
+  const insp = as('insp', 'inspector');
+  await assertFails(createRecord(insp.fs, 'scan_sessions',
+    { reference: 'S', inspector_id: 'someone-else', status: 'open' }, insp.opts));
+  const ref = await createRecord(insp.fs, 'scan_sessions',
+    { reference: 'S', inspector_id: 'insp', inspector_name: 'Inès', status: 'open', ended_at: null }, insp.opts);
+  const other = as('mnt', 'maintenance');
+  await assertFails(updateRecord(other.fs, 'scan_sessions', ref.id, { status: 'closed' }, other.opts));
+  await assertSucceeds(updateRecord(insp.fs, 'scan_sessions', ref.id, { status: 'closed', ended_at: new Date() }, insp.opts));
+});

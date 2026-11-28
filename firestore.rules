@@ -80,6 +80,14 @@ service cloud.firestore {
       return d.verification_status in ['suspected', 'rejected'] || canConfirmNetworks();
     }
 
+    // Manual annotations are a bounded vector layer; the binary never changes.
+    function validMediaFields(d) {
+      return d.get('capture_source', 'camera') in ['camera', 'gallery']
+        && d.get('annotations', []) is list
+        && d.get('annotations', []).size() <= 100
+        && (d.get('annotations', []).size() == 0 || d.get('media_type', 'photo') == 'photo');
+    }
+
     // ---------- Collections ----------
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
@@ -127,10 +135,14 @@ service cloud.firestore {
       allow read: if isMember();
       allow create: if isMember() && validCreate('scan_images', id)
         && request.resource.data.storage_path.matches('sites/' + request.resource.data.site_id + '/scan_sessions/.*')
-        && request.resource.data.sha256.matches('^[a-f0-9]{64}$');
+        && request.resource.data.sha256.matches('^[a-f0-9]{64}$')
+        && validMediaFields(request.resource.data);
       // The binary is immutable: path, hash, size and type can never change.
       allow update: if isMember() && (isCreator() || isHseOrAdmin()) && validUpdate('scan_images', id)
-        && !changed('storage_path') && !changed('sha256') && !changed('size_bytes') && !changed('content_type');
+        && !changed('storage_path') && !changed('sha256') && !changed('size_bytes') && !changed('content_type')
+        // Provenance is fixed at capture time.
+        && !changed('captured_at') && !changed('capture_source') && !changed('position')
+        && validMediaFields(request.resource.data);
       allow delete: if isAdmin() && validDelete('scan_images', id);
     }
 

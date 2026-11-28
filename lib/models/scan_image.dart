@@ -1,8 +1,13 @@
+import 'annotation.dart';
 import 'firestore_fields.dart';
 import 'geo.dart';
 import 'record_meta.dart';
 
 enum MediaType { photo, video }
+
+/// How the media entered the app. Gallery imports have no trusted capture
+/// time or position from this app.
+enum CaptureSource { camera, gallery }
 
 /// Metadata of a photo / video stored in Firebase Storage.
 /// The binary lives at [storagePath]; [sha256] lets reports prove integrity.
@@ -18,6 +23,8 @@ class ScanImage implements SiteRecord {
     this.mediaType = MediaType.photo,
     this.position,
     this.caption,
+    this.captureSource = CaptureSource.camera,
+    this.annotations = const [],
   });
 
   @override
@@ -31,6 +38,10 @@ class ScanImage implements SiteRecord {
   final MediaType mediaType;
   final GeoPosition? position;
   final String? caption;
+  final CaptureSource captureSource;
+
+  /// Manual vector marks drawn over the image (never baked into the file).
+  final List<Annotation> annotations;
 
   @override
   String get auditLabel => storagePath.split('/').last;
@@ -43,6 +54,9 @@ class ScanImage implements SiteRecord {
         if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(sha256)) 'invalid_sha256',
         if (mediaType == MediaType.photo && !contentType.startsWith('image/')) 'content_type_mismatch',
         if (mediaType == MediaType.video && !contentType.startsWith('video/')) 'content_type_mismatch',
+        if (annotations.length > Annotation.maxPerImage) 'too_many_annotations',
+        if (annotations.isNotEmpty && mediaType != MediaType.photo) 'annotations_only_on_photos',
+        for (final a in annotations) ...a.validate(),
       ];
 
   @override
@@ -56,6 +70,8 @@ class ScanImage implements SiteRecord {
         'media_type': Fields.enumWire(mediaType),
         'position': position?.toMap(),
         'caption': caption,
+        'capture_source': Fields.enumWire(captureSource),
+        'annotations': [for (final a in annotations) a.toMap()],
       };
 
   factory ScanImage.fromMap(String id, Map<String, Object?> m) => ScanImage(
@@ -69,5 +85,25 @@ class ScanImage implements SiteRecord {
         mediaType: Fields.enumFrom(MediaType.values, m['media_type'], MediaType.photo),
         position: GeoPosition.fromMap(m['position']),
         caption: Fields.stringOrNull(m['caption']),
+        captureSource:
+            Fields.enumFrom(CaptureSource.values, m['capture_source'], CaptureSource.camera),
+        annotations: Annotation.listFrom(m['annotations']),
+      );
+
+  bool get isVideo => mediaType == MediaType.video;
+
+  ScanImage copyWith({List<Annotation>? annotations, String? caption}) => ScanImage(
+        meta: meta,
+        sessionId: sessionId,
+        storagePath: storagePath,
+        contentType: contentType,
+        sizeBytes: sizeBytes,
+        sha256: sha256,
+        capturedAt: capturedAt,
+        mediaType: mediaType,
+        position: position,
+        caption: caption ?? this.caption,
+        captureSource: captureSource,
+        annotations: annotations ?? this.annotations,
       );
 }

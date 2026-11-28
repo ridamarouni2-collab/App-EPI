@@ -374,4 +374,383 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get userAdminSelfLockout =>
       'Vous ne pouvez pas retirer vos propres droits d\'administrateur ni désactiver votre compte.';
+
+  @override
+  String get sitesTitle => 'Sites';
+
+  @override
+  String get selectSite => 'Choisir un site';
+
+  @override
+  String get noSiteSelected => 'Aucun site sélectionné';
+
+  @override
+  String get activeSite => 'Site actif';
+
+  @override
+  String get newSite => 'Nouveau site';
+
+  @override
+  String get siteName => 'Nom du site';
+
+  @override
+  String get companyName => 'Entreprise';
+
+  @override
+  String get siteAddress => 'Adresse';
+
+  @override
+  String get siteLocalOrigin => 'Origine des coordonnées locales';
+
+  @override
+  String get siteLocalOriginHint =>
+      'Ex. : angle NE du poteau C4, niveau du sol';
+
+  @override
+  String get recordGpsPosition => 'Enregistrer ma position GPS';
+
+  @override
+  String gpsRecorded(String meters) {
+    return 'Position GPS enregistrée (±$meters m)';
+  }
+
+  @override
+  String get create => 'Créer';
+
+  @override
+  String get save => 'Enregistrer';
+
+  @override
+  String get fieldRequired => 'Champ obligatoire';
+
+  @override
+  String get noSites => 'Aucun site';
+
+  @override
+  String get noSitesAdminHint => 'Créez le premier site de l\'usine.';
+
+  @override
+  String get noSitesUserHint =>
+      'Aucun site n\'existe encore. Un administrateur doit en créer un.';
+
+  @override
+  String get siteCreated => 'Site créé';
+
+  @override
+  String get demoSiteNotice =>
+      'Site de démonstration : les données restent en mémoire et disparaissent à la fermeture de l\'application.';
+
+  @override
+  String get gpsUnavailable => 'GPS indisponible';
+
+  @override
+  String get gpsServiceDisabled => 'Localisation désactivée sur l\'appareil';
+
+  @override
+  String get gpsPermissionDenied => 'Autorisation de localisation refusée';
+
+  @override
+  String get gpsPermissionDeniedForever =>
+      'Localisation refusée (à autoriser dans les réglages)';
+
+  @override
+  String get gpsTimeout =>
+      'Aucune position GPS obtenue (fréquent en intérieur)';
+
+  @override
+  String gpsAccuracy(String meters) {
+    return '±$meters m';
+  }
+
+  @override
+  String get newScanSession => 'Nouvelle session de scan';
+
+  @override
+  String get areaDescription => 'Zone inspectée';
+
+  @override
+  String get areaDescriptionHint => 'Ex. : Entrepôt B, travée 3';
+
+  @override
+  String get notesLabel => 'Notes';
+
+  @override
+  String get startSession => 'Démarrer la session';
+
+  @override
+  String sessionStartedNoGps(String reason) {
+    return 'Session créée sans position : $reason';
+  }
+
+  @override
+  String get capturePhoto => 'Prendre une photo';
+
+  @override
+  String get startVideo => 'Démarrer la vidéo';
+
+  @override
+  String get stopVideo => 'Arrêter la vidéo';
+
+  @override
+  String get flash => 'Flash';
+
+  @override
+  String get flashOff => 'Flash désactivé';
+
+  @override
+  String get flashAuto => 'Flash automatique';
+
+  @override
+  String get flashOn => 'Flash activé';
+
+  @override
+  String get torch => 'Lampe torche';
+
+  @override
+  String get cameraUnavailable => 'Aucune caméra disponible sur cet appareil.';
+
+  @override
+  String get cameraPermissionDenied =>
+      'Accès à la caméra refusé. Autorisez-le dans les réglages.';
+
+  @override
+  String cameraError(String code) {
+    return 'Erreur caméra : $code';
+  }
+
+  @override
+  String get importFromGallery => 'Importer depuis la galerie';
+
+  @override
+  String get uploading => 'Envoi…';
+
+  @override
+  String get uploadFailed => 'Échec de l\'envoi';
+
+  @override
+  String savedMediaCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count médias enregistrés',
+      one: '1 média enregistré',
+      zero: 'Aucun média enregistré',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finish => 'Terminer';
+
+  @override
+  String videoLimit(int seconds) {
+    return 'Vidéo limitée à $seconds s';
+  }
+
+  @override
+  String get cameraNotice =>
+      'La caméra documente la surface visible. Elle ne détecte pas les canalisations sous le béton.';
+
+  @override
+  String get errorFileTooLarge => 'Fichier trop volumineux';
+
+  @override
+  String get errorUnsupportedType => 'Type de fichier non pris en charge';
+
+  @override
+  String get errorEmptyFile => 'Fichier vide';
+
+  @override
+  String get sessionOpen => 'En cours';
+
+  @override
+  String get sessionClosed => 'Clôturée';
+
+  @override
+  String get closeSession => 'Clôturer la session';
+
+  @override
+  String get closeSessionConfirm =>
+      'Clôturer cette session ? Aucun média ne pourra plus y être ajouté.';
+
+  @override
+  String get resumeCapture => 'Reprendre la capture';
+
+  @override
+  String get startedAt => 'Début';
+
+  @override
+  String get endedAt => 'Fin';
+
+  @override
+  String get inspector => 'Inspecteur';
+
+  @override
+  String get positionLabel => 'Position';
+
+  @override
+  String get notAvailable => 'Non disponible';
+
+  @override
+  String get mediaTitle => 'Médias';
+
+  @override
+  String get noMedia => 'Aucun média';
+
+  @override
+  String get sourceGallery => 'Importé (galerie)';
+
+  @override
+  String get sourceCamera => 'Caméra de l\'application';
+
+  @override
+  String get sha256Label => 'Empreinte SHA-256';
+
+  @override
+  String get sizeLabel => 'Taille';
+
+  @override
+  String get capturedAt => 'Capturé le';
+
+  @override
+  String get importedAt => 'Importé le';
+
+  @override
+  String get annotate => 'Annoter';
+
+  @override
+  String annotationCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count annotations',
+      one: '1 annotation',
+      zero: 'Aucune annotation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videoPlaybackUnavailable =>
+      'Lecture vidéo indisponible ici (démonstration sur navigateur).';
+
+  @override
+  String get showAnnotations => 'Afficher les annotations';
+
+  @override
+  String get annotationTitle => 'Annotation';
+
+  @override
+  String get toolFreehand => 'Main levée';
+
+  @override
+  String get toolArrow => 'Flèche';
+
+  @override
+  String get toolCircle => 'Cercle';
+
+  @override
+  String get toolLabel => 'Texte';
+
+  @override
+  String get undo => 'Annuler la dernière';
+
+  @override
+  String get clearAll => 'Tout effacer';
+
+  @override
+  String get labelText => 'Texte de l\'étiquette';
+
+  @override
+  String get annotationNotice =>
+      'Les annotations sont enregistrées à part : la photo originale n\'est jamais modifiée.';
+
+  @override
+  String get annotationsSaved => 'Annotations enregistrées';
+
+  @override
+  String get color => 'Couleur';
+
+  @override
+  String get discardChangesQuestion =>
+      'Abandonner les modifications non enregistrées ?';
+
+  @override
+  String get discard => 'Abandonner';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get historyTitle => 'Historique des scans';
+
+  @override
+  String get searchHint => 'Rechercher (référence, zone, notes, inspecteur)';
+
+  @override
+  String get filterAll => 'Toutes';
+
+  @override
+  String get filterMine => 'Mes sessions';
+
+  @override
+  String get period7 => '7 jours';
+
+  @override
+  String get period30 => '30 jours';
+
+  @override
+  String get periodAll => 'Toute période';
+
+  @override
+  String get noSessions => 'Aucune session';
+
+  @override
+  String get noSessionsHint =>
+      'Les sessions de scan de ce site apparaîtront ici.';
+
+  @override
+  String get noSessionsMatch => 'Aucune session ne correspond aux filtres.';
+
+  @override
+  String mediaCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count médias',
+      one: '1 média',
+      zero: 'Aucun média',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorConcurrent =>
+      'Cet élément a été modifié entre-temps. Les données ont été rechargées, réessayez.';
+
+  @override
+  String get errorPermission => 'Action non autorisée pour votre rôle.';
+
+  @override
+  String errorValidation(String details) {
+    return 'Données invalides : $details';
+  }
+
+  @override
+  String get sessionNotFound => 'Session introuvable';
+
+  @override
+  String get selectSiteFirst => 'Choisissez d\'abord un site.';
+
+  @override
+  String get manageSites => 'Gérer les sites';
+
+  @override
+  String get sourceLabel => 'Source';
+
+  @override
+  String get filterClosed => 'Clôturées';
+
+  @override
+  String get filterOpen => 'En cours';
 }

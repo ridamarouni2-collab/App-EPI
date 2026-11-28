@@ -67,10 +67,12 @@ void main() {
     // No demo banner unless explicitly enabled.
     expect(find.textContaining('Données de démonstration affichées'), findsNothing);
 
-    // Not-yet-implemented modules are disabled, not fake buttons.
-    final tiles = tester.widgetList<ModuleTile>(find.byType(ModuleTile));
+    // Implemented modules are live; the others are disabled, not fake buttons.
+    final tiles = tester.widgetList<ModuleTile>(find.byType(ModuleTile)).toList();
     expect(tiles.length, 7);
-    expect(tiles.every((t) => t.onTap == null), isTrue);
+    final enabled = tiles.where((t) => t.onTap != null).map((t) => t.plannedPhase).toList();
+    expect(enabled, [3, 3], reason: 'scanner and history (phase 3)');
+    expect(tiles.where((t) => t.onTap == null).length, 5);
   });
 
   testWidgets('enabling demo data shows clearly labelled demo content', (tester) async {

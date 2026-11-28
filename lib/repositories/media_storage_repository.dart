@@ -1,17 +1,38 @@
+import 'dart:io' show File;
 import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:path_provider/path_provider.dart';
 
 /// Accepted media types and their size limits (mirrored in storage.rules).
 abstract final class MediaPolicy {
   static const imageTypes = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/heic': 'heic'};
-  static const videoTypes = {'video/mp4': 'mp4', 'video/quicktime': 'mov'};
+  static const videoTypes = {'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm'};
   static const maxImageBytes = 25 * 1024 * 1024;
   static const maxVideoBytes = 500 * 1024 * 1024;
   static const reportType = 'application/pdf';
   static const maxReportBytes = 50 * 1024 * 1024;
+
+  /// Content type from the file signature ("magic bytes"), or null when
+  /// unrecognised. More reliable than names, which platforms may omit.
+  static String? sniff(Uint8List b) {
+    bool at(int offset, List<int> sig) =>
+        b.length >= offset + sig.length &&
+        [for (var i = 0; i < sig.length; i++) b[offset + i] == sig[i]].every((x) => x);
+    if (at(0, const [0xFF, 0xD8, 0xFF])) return 'image/jpeg';
+    if (at(0, const [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) return 'image/png';
+    if (at(0, const [0x1A, 0x45, 0xDF, 0xA3])) return 'video/webm';
+    if (at(4, 'ftyp'.codeUnits) && b.length >= 12) {
+      final brand = String.fromCharCodes(b.sublist(8, 12));
+      if (const {'heic', 'heix', 'mif1', 'msf1', 'hevc'}.contains(brand)) return 'image/heic';
+      if (brand == 'qt  ') return 'video/quicktime';
+      return 'video/mp4';
+    }
+    return null;
+  }
 
   static String? extensionFor(String contentType) =>
       imageTypes[contentType] ?? videoTypes[contentType];
@@ -79,6 +100,9 @@ abstract class MediaStorageRepository {
 
   Future<Uint8List> download(String path);
 
+  /// A URI a video player can stream from, or null when unsupported.
+  Future<Uri?> playbackUri(String path);
+
   Future<void> delete(String path);
 }
 
@@ -119,6 +143,9 @@ class FirebaseMediaStorageRepository implements MediaStorageRepository {
   }
 
   @override
+  Future<Uri?> playbackUri(String path) async => Uri.parse(await _storage.ref(path).getDownloadURL());
+
+  @override
   Future<void> delete(String path) => _storage.ref(path).delete();
 }
 
@@ -147,6 +174,16 @@ class InMemoryMediaStorageRepository implements MediaStorageRepository {
   @override
   Future<Uint8List> download(String path) async =>
       objects[path] ?? (throw StateError('No object at $path'));
+
+  @override
+  Future<Uri?> playbackUri(String path) async {
+    final bytes = objects[path];
+    if (bytes == null || kIsWeb) return null;
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/${path.replaceAll('/', '_')}');
+    if (!await file.exists()) await file.writeAsBytes(bytes, flush: true);
+    return file.uri;
+  }
 
   @override
   Future<void> delete(String path) async => objects.remove(path);

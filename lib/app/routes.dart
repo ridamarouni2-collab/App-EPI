@@ -6,7 +6,14 @@ import '../features/authentication/presentation/forgot_password_screen.dart';
 import '../features/authentication/presentation/login_screen.dart';
 import '../features/authentication/presentation/splash_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
+import '../features/history/presentation/history_screen.dart';
+import '../features/scanner/presentation/annotation_editor_screen.dart';
+import '../features/scanner/presentation/capture_screen.dart';
+import '../features/scanner/presentation/media_viewer_screen.dart';
+import '../features/scanner/presentation/session_detail_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/sites/presentation/site_form_screen.dart';
+import '../features/sites/presentation/sites_screen.dart';
 import '../features/settings/presentation/user_management_screen.dart';
 import '../models/app_user.dart';
 
@@ -17,6 +24,15 @@ abstract final class AppRoutes {
   static const dashboard = '/dashboard';
   static const settings = '/dashboard/settings';
   static const users = '/dashboard/settings/users';
+  static const sites = '/dashboard/sites';
+  static const newSite = '/dashboard/sites/new';
+  static const history = '/dashboard/history';
+  static String session(String siteId, String sessionId) => '/dashboard/history/$siteId/$sessionId';
+  static String capture(String siteId, String sessionId) => '${session(siteId, sessionId)}/capture';
+  static String media(String siteId, String sessionId, String imageId) =>
+      '${session(siteId, sessionId)}/media/$imageId';
+  static String annotate(String siteId, String sessionId, String imageId) =>
+      '${media(siteId, sessionId, imageId)}/annotate';
 
   static const _public = {splash, login, forgotPassword};
 }
@@ -46,6 +62,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (location == AppRoutes.users && auth.currentUser?.role != UserRole.administrator) {
         return AppRoutes.dashboard;
       }
+      if (location == AppRoutes.newSite && auth.currentUser?.role != UserRole.administrator) {
+        return AppRoutes.sites;
+      }
       return null;
     },
     routes: [
@@ -70,6 +89,46 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, _) => const SettingsScreen(),
             routes: [
               GoRoute(path: 'users', builder: (_, _) => const UserManagementScreen()),
+            ],
+          ),
+          GoRoute(
+            path: 'sites',
+            builder: (_, _) => const SitesScreen(),
+            routes: [GoRoute(path: 'new', builder: (_, _) => const SiteFormScreen())],
+          ),
+          GoRoute(
+            path: 'history',
+            builder: (_, _) => const HistoryScreen(),
+            routes: [
+              GoRoute(
+                path: ':siteId/:sessionId',
+                builder: (_, st) => SessionDetailScreen(
+                    siteId: st.pathParameters['siteId']!, sessionId: st.pathParameters['sessionId']!),
+                routes: [
+                  GoRoute(
+                    path: 'capture',
+                    builder: (_, st) => CaptureScreen(
+                        siteId: st.pathParameters['siteId']!, sessionId: st.pathParameters['sessionId']!),
+                  ),
+                  GoRoute(
+                    path: 'media/:imageId',
+                    builder: (_, st) => MediaViewerScreen(
+                      siteId: st.pathParameters['siteId']!,
+                      sessionId: st.pathParameters['sessionId']!,
+                      imageId: st.pathParameters['imageId']!,
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'annotate',
+                        builder: (_, st) => AnnotationEditorScreen(
+                          siteId: st.pathParameters['siteId']!,
+                          imageId: st.pathParameters['imageId']!,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ],
           ),
         ],

@@ -11,6 +11,7 @@ class ScanSession implements SiteRecord {
     required this.reference,
     required this.inspectorId,
     required this.startedAt,
+    this.inspectorName = '',
     this.status = ScanSessionStatus.open,
     this.endedAt,
     this.areaDescription,
@@ -23,6 +24,9 @@ class ScanSession implements SiteRecord {
   final RecordMeta meta;
   final String reference;
   final String inspectorId;
+
+  /// Display name at creation time (other users' profiles are not readable).
+  final String inspectorName;
   final DateTime startedAt;
   final ScanSessionStatus status;
   final DateTime? endedAt;
@@ -47,6 +51,7 @@ class ScanSession implements SiteRecord {
   Map<String, Object?> toFields() => {
         'reference': reference,
         'inspector_id': inspectorId,
+        'inspector_name': inspectorName,
         'started_at': Fields.timestamp(startedAt),
         'status': Fields.enumWire(status),
         'ended_at': Fields.timestamp(endedAt),
@@ -60,6 +65,7 @@ class ScanSession implements SiteRecord {
         meta: RecordMeta.fromMap(id, m),
         reference: Fields.string(m['reference']),
         inspectorId: Fields.string(m['inspector_id']),
+        inspectorName: Fields.string(m['inspector_name']),
         startedAt: Fields.date(m['started_at']) ?? DateTime.fromMillisecondsSinceEpoch(0),
         status: Fields.enumFrom(ScanSessionStatus.values, m['status'], ScanSessionStatus.open),
         endedAt: Fields.date(m['ended_at']),
@@ -68,6 +74,8 @@ class ScanSession implements SiteRecord {
         notes: Fields.stringOrNull(m['notes']),
         inspectionId: Fields.stringOrNull(m['inspection_id']),
       );
+
+  bool get isOpen => status == ScanSessionStatus.open;
 
   ScanSession copyWith({
     RecordMeta? meta,
@@ -80,6 +88,7 @@ class ScanSession implements SiteRecord {
         meta: meta ?? this.meta,
         reference: reference,
         inspectorId: inspectorId,
+        inspectorName: inspectorName,
         startedAt: startedAt,
         status: status ?? this.status,
         endedAt: endedAt ?? this.endedAt,

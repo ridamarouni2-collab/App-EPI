@@ -7,6 +7,16 @@ import '../../models/dashboard_snapshot.dart';
 abstract final class DemoData {
   static const siteName = 'Site DÉMO – Atelier A';
 
+  /// Sandbox site available in demo mode (data kept in memory only).
+  static const siteId = 'demo-site';
+  static const siteFields = <String, Object?>{
+    'name': 'Site DÉMO – Usine (local)',
+    'company_name': 'Entreprise DÉMO',
+    'address': null,
+    'location': null,
+    'local_origin_description': 'Origine fictive (démonstration)',
+  };
+
   static const stats = DashboardStats(
     totalInspections: 12,
     totalScanSessions: 27,

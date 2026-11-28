@@ -2,6 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>La caméra sert à photographier et filmer les indices visibles en surface (regards, fissures, réparations, marquages).</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Le micro enregistre le son des vidéos d'inspection.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>La position GPS, lorsqu'elle est disponible, est enregistrée avec les sessions et les photos d'inspection.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Permet d'importer des photos et vidéos existantes dans une session d'inspection.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

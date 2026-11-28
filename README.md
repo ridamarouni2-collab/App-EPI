@@ -11,7 +11,20 @@ Flutter app (Android & iOS) that helps industrial maintenance and HSE teams **in
 > | `physically_verified` | confirmed on site (excavation, inspection camera, GPR…) | green |
 > | `rejected` | investigated and ruled out | grey |
 
-## Status: Phase 2 complete (Firebase, data model, security)
+## Status: Phase 3 complete (scanner, sessions, history, annotations)
+
+### Phase 3
+
+| Done in Phase 3 | Notes |
+|---|---|
+| Sites | Admin creates sites (name, company, address, local-coordinate origin, optional GPS). The active site is remembered on the device. Demo mode has one sandbox site, labelled DEMO. |
+| Scan sessions | Started from the Scanner module. Each has a reference `SCAN-yyyyMMdd-HHmmss`, the inspected area, notes, and a GPS position *only if a fix is obtained*. Otherwise the reason is shown (permission, service off, indoor timeout). The creator or HSE/admin closes it. |
+| Camera scanner | Rear camera, photo, video (capped at 60 s), flash/torch when the hardware has one (no torch never blocks capture), gallery import. On-screen reminder that the camera documents the **visible surface** only. |
+| Uploads | A background queue with status per item. Bytes stay in memory until stored, so failed uploads can be retried. Each photo or video is stamped with its timestamp, GPS (if available) and SHA-256. The file type is detected from the file's own bytes, not its name. |
+| Provenance | Camera captures and gallery imports are labelled. Imports never get the phone's *current* position. Capture time, source and position cannot be changed afterwards (enforced by the server rules). |
+| Manual annotations | Freehand, arrow, circle and text label in 5 colors, with undo and clear. Stored as a separate vector layer with normalized coordinates, so **the original photo and its hash never change**. Limited to 100 per photo; asks before discarding unsaved edits. |
+| History | Per site: search (reference, area, notes, inspector), status / period / "my sessions" filters, media count and GPS presence. Session detail with media grid, photo viewer (zoom, annotation layer on/off, metadata, SHA-256) and video playback. |
+| Platform permissions | Camera, microphone, location and photo library, with explanations in French for iOS. |
 
 ### Phase 2
 
@@ -61,6 +74,12 @@ Flutter app (Android & iOS) that helps industrial maintenance and HSE teams **in
 
 User management (demo mode, read-only): ![](docs/screenshots/8_user_management.png)
 
+Phase 3, recorded in Chromium with a fake camera feed and a simulated GPS position:
+
+| Capture | History | Session | Photo + annotations |
+|---|---|---|---|
+| ![](docs/screenshots/9_capture.png) | ![](docs/screenshots/10_history.png) | ![](docs/screenshots/11_session.png) | ![](docs/screenshots/12_viewer_annotations.png) |
+
 ## Architecture
 
 The code is organised by feature, with layers inside each feature: **presentation → application (Riverpod state) → repositories (interfaces) → models**. The UI never talks to a backend directly. It depends on repository interfaces, so Firebase (Phase 2) and later a GPR device integration can be plugged in without touching the screens.
@@ -89,6 +108,9 @@ firestore.rules, storage.rules # server-side security (tested in test_rules/)
     authentication/            # splash, login, forgot password, auth providers
     dashboard/                 # dashboard screen + widgets, providers
     settings/                  # settings, user management (admin)
+    sites/                     # site list / creation, active-site selection
+    scanner/                   # session service, capture queue, camera, viewer, annotation editor
+    history/                   # session history with search & filters
     scanner/ ai_analysis/ network_map/ ar_visualization/
     hse_risk/ history/ reports/   # added in later phases
   l10n/                        # app_fr.arb (template), app_ar.arb + generated code
@@ -107,7 +129,7 @@ firestore.rules, storage.rules # server-side security (tested in test_rules/)
 |---|---|
 | **1** ✅ | Project setup, theme, splash, login, dashboard, FR/AR, settings |
 | **2** ✅ | Firebase project setup (`flutterfire configure`), Firebase Auth + roles (custom claims), Firestore models for every collection (`users`, `sites`, `scan_sessions`, `scan_images`, `pipe_networks`, `pipe_segments`, `risk_zones`, `inspections`, `corrective_actions`, `reports`) with id / created_at / created_by / updated_at / site_id, security rules, Storage, audit trail |
-| 3 | Camera scanner (photo, video, flashlight), scan sessions, GPS + timestamp, manual image annotation, history |
+| **3** ✅ | Camera scanner (photo, video, flashlight), scan sessions, GPS + timestamp, manual image annotation, history, sites |
 | 4 | AI visual analysis (on-device model for visible surface evidence: covers, manholes, repairs, cracks, stains, markings) with confidence scores. Results are stored as `suspected` hypotheses only. |
 | 5 | Network map: Google Maps outdoors, local coordinate system with reference points indoors, route drawing, material/diameter/documented depth, drawing import |
 | 6 | AR overlays (ARCore/ARKit) for markers and recorded routes, colour-coded by status; HSE module (no-drill zones, risk classes, corrective actions, deadlines, validation) |
@@ -118,17 +140,18 @@ firestore.rules, storage.rules # server-side security (tested in test_rules/)
 ```bash
 flutter pub get
 flutter analyze                     # expected: No issues found
-flutter test                        # 66 unit + widget tests
+flutter test                        # 87 unit + widget tests
 flutter run                         # demo mode
 flutter run --dart-define-from-file=config/firebase.json   # Firebase mode
 
 # Server side (Java 21 + Node 22, uses the Firebase emulators, no cloud project needed)
-(cd test_rules && npm ci && npm test)   # 26 Firestore + Storage security-rules tests
+(cd test_rules && npm ci && npm test)   # 29 Firestore + Storage security-rules tests
 (cd functions && npm ci && npm test)    # 7 Cloud Functions integration tests
 ```
 
 | Suite | What it covers |
 |---|---|
-| Flutter (66) | Models and evidence rules. A shared repository contract run against **both** Firestore (fake) and the in-memory demo store (metadata, audit, concurrency, validation, deletion). Firebase auth (claims, pending accounts, error mapping, no account enumeration). Dashboard counts. Media upload and cleanup. UI flows in demo and Firebase mode, RTL, small screens, deep links. |
-| Security rules (26) | Run on the real rules engine (emulator): role permissions, mandatory and immutable audit entries, metadata spoofing, evidence rules, write-once media, closed collections. |
+| Flutter (87) | Phase 3: full scan flow (site → session → capture screen → history → detail → viewer → annotation → close), capture queue (GPS / no GPS / gallery / rejected file / retry), file-type detection, history filters, sites, Arabic small screen. Models and evidence rules. A shared repository contract run against **both** Firestore (fake) and the in-memory demo store (metadata, audit, concurrency, validation, deletion). Firebase auth (claims, pending accounts, error mapping, no account enumeration). Dashboard counts. Media upload and cleanup. UI flows in demo and Firebase mode, RTL, small screens, deep links. |
+| Security rules (29) | Phase 3: who may annotate and close sessions, annotation limits, fixed provenance. |
+| (Phase 2) | Run on the real rules engine (emulator): role permissions, mandatory and immutable audit entries, metadata spoofing, evidence rules, write-once media, closed collections. |
 | Cloud Functions (7) | Role assignment and claims, non-admin refusal, input validation, self-lockout, enabling/disabling accounts, audit entries, profile created on sign-up. |

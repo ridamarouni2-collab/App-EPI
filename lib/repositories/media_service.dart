@@ -24,6 +24,7 @@ class MediaService {
     required DateTime capturedAt,
     GeoPosition? position,
     String? caption,
+    CaptureSource captureSource = CaptureSource.camera,
   }) async {
     final actor = _actor() ?? (throw const NotSignedInException());
     final stored = await _storage.uploadScanMedia(
@@ -46,6 +47,7 @@ class MediaService {
         mediaType: contentType.startsWith('video/') ? MediaType.video : MediaType.photo,
         position: position,
         caption: caption,
+        captureSource: captureSource,
       ));
     } catch (_) {
       try {

@@ -372,4 +372,380 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get userAdminSelfLockout =>
       'لا يمكنك إزالة صلاحيات المسؤول الخاصة بك أو تعطيل حسابك.';
+
+  @override
+  String get sitesTitle => 'المواقع';
+
+  @override
+  String get selectSite => 'اختيار موقع';
+
+  @override
+  String get noSiteSelected => 'لم يتم اختيار أي موقع';
+
+  @override
+  String get activeSite => 'الموقع النشط';
+
+  @override
+  String get newSite => 'موقع جديد';
+
+  @override
+  String get siteName => 'اسم الموقع';
+
+  @override
+  String get companyName => 'الشركة';
+
+  @override
+  String get siteAddress => 'العنوان';
+
+  @override
+  String get siteLocalOrigin => 'مرجع الإحداثيات المحلية';
+
+  @override
+  String get siteLocalOriginHint =>
+      'مثال: الزاوية الشمالية الشرقية للعمود C4، مستوى الأرض';
+
+  @override
+  String get recordGpsPosition => 'تسجيل موقعي GPS';
+
+  @override
+  String gpsRecorded(String meters) {
+    return 'تم تسجيل موقع GPS (±$meters م)';
+  }
+
+  @override
+  String get create => 'إنشاء';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get fieldRequired => 'حقل مطلوب';
+
+  @override
+  String get noSites => 'لا توجد مواقع';
+
+  @override
+  String get noSitesAdminHint => 'أنشئ أول موقع للمصنع.';
+
+  @override
+  String get noSitesUserHint =>
+      'لا يوجد أي موقع بعد. يجب على المسؤول إنشاء موقع.';
+
+  @override
+  String get siteCreated => 'تم إنشاء الموقع';
+
+  @override
+  String get demoSiteNotice =>
+      'موقع تجريبي: تبقى البيانات في الذاكرة وتختفي عند إغلاق التطبيق.';
+
+  @override
+  String get gpsUnavailable => 'GPS غير متاح';
+
+  @override
+  String get gpsServiceDisabled => 'خدمة الموقع معطلة على الجهاز';
+
+  @override
+  String get gpsPermissionDenied => 'تم رفض إذن الموقع';
+
+  @override
+  String get gpsPermissionDeniedForever =>
+      'تم رفض الموقع (يجب السماح به من الإعدادات)';
+
+  @override
+  String get gpsTimeout => 'لم يتم الحصول على موقع GPS (شائع داخل المباني)';
+
+  @override
+  String gpsAccuracy(String meters) {
+    return '±$meters م';
+  }
+
+  @override
+  String get newScanSession => 'جلسة مسح جديدة';
+
+  @override
+  String get areaDescription => 'المنطقة المفحوصة';
+
+  @override
+  String get areaDescriptionHint => 'مثال: المستودع B، الممر 3';
+
+  @override
+  String get notesLabel => 'ملاحظات';
+
+  @override
+  String get startSession => 'بدء الجلسة';
+
+  @override
+  String sessionStartedNoGps(String reason) {
+    return 'تم إنشاء الجلسة بدون موقع: $reason';
+  }
+
+  @override
+  String get capturePhoto => 'التقاط صورة';
+
+  @override
+  String get startVideo => 'بدء الفيديو';
+
+  @override
+  String get stopVideo => 'إيقاف الفيديو';
+
+  @override
+  String get flash => 'الفلاش';
+
+  @override
+  String get flashOff => 'الفلاش معطل';
+
+  @override
+  String get flashAuto => 'فلاش تلقائي';
+
+  @override
+  String get flashOn => 'الفلاش مفعل';
+
+  @override
+  String get torch => 'مصباح يدوي';
+
+  @override
+  String get cameraUnavailable => 'لا توجد كاميرا متاحة على هذا الجهاز.';
+
+  @override
+  String get cameraPermissionDenied =>
+      'تم رفض الوصول إلى الكاميرا. اسمح به من الإعدادات.';
+
+  @override
+  String cameraError(String code) {
+    return 'خطأ في الكاميرا: $code';
+  }
+
+  @override
+  String get importFromGallery => 'استيراد من المعرض';
+
+  @override
+  String get uploading => 'جارٍ الإرسال…';
+
+  @override
+  String get uploadFailed => 'فشل الإرسال';
+
+  @override
+  String savedMediaCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم حفظ $count وسائط',
+      one: 'تم حفظ وسيط واحد',
+      zero: 'لم يتم حفظ أي وسائط',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finish => 'إنهاء';
+
+  @override
+  String videoLimit(int seconds) {
+    return 'الفيديو محدود بـ $seconds ث';
+  }
+
+  @override
+  String get cameraNotice =>
+      'الكاميرا توثق السطح المرئي فقط. لا تكشف الأنابيب تحت الخرسانة.';
+
+  @override
+  String get errorFileTooLarge => 'الملف كبير جدًا';
+
+  @override
+  String get errorUnsupportedType => 'نوع ملف غير مدعوم';
+
+  @override
+  String get errorEmptyFile => 'ملف فارغ';
+
+  @override
+  String get sessionOpen => 'جارية';
+
+  @override
+  String get sessionClosed => 'مغلقة';
+
+  @override
+  String get closeSession => 'إغلاق الجلسة';
+
+  @override
+  String get closeSessionConfirm =>
+      'هل تريد إغلاق هذه الجلسة؟ لن يمكن إضافة وسائط إليها بعد ذلك.';
+
+  @override
+  String get resumeCapture => 'استئناف الالتقاط';
+
+  @override
+  String get startedAt => 'البداية';
+
+  @override
+  String get endedAt => 'النهاية';
+
+  @override
+  String get inspector => 'المفتش';
+
+  @override
+  String get positionLabel => 'الموقع';
+
+  @override
+  String get notAvailable => 'غير متاح';
+
+  @override
+  String get mediaTitle => 'الوسائط';
+
+  @override
+  String get noMedia => 'لا توجد وسائط';
+
+  @override
+  String get sourceGallery => 'مستورد (المعرض)';
+
+  @override
+  String get sourceCamera => 'كاميرا التطبيق';
+
+  @override
+  String get sha256Label => 'بصمة SHA-256';
+
+  @override
+  String get sizeLabel => 'الحجم';
+
+  @override
+  String get capturedAt => 'تاريخ الالتقاط';
+
+  @override
+  String get importedAt => 'تاريخ الاستيراد';
+
+  @override
+  String get annotate => 'إضافة تعليقات';
+
+  @override
+  String annotationCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تعليقات',
+      one: 'تعليق واحد',
+      zero: 'لا توجد تعليقات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videoPlaybackUnavailable =>
+      'تشغيل الفيديو غير متاح هنا (عرض تجريبي في المتصفح).';
+
+  @override
+  String get showAnnotations => 'إظهار التعليقات';
+
+  @override
+  String get annotationTitle => 'التعليقات التوضيحية';
+
+  @override
+  String get toolFreehand => 'رسم حر';
+
+  @override
+  String get toolArrow => 'سهم';
+
+  @override
+  String get toolCircle => 'دائرة';
+
+  @override
+  String get toolLabel => 'نص';
+
+  @override
+  String get undo => 'تراجع';
+
+  @override
+  String get clearAll => 'مسح الكل';
+
+  @override
+  String get labelText => 'نص التسمية';
+
+  @override
+  String get annotationNotice =>
+      'تُحفظ التعليقات بشكل منفصل: لا يتم تعديل الصورة الأصلية أبدًا.';
+
+  @override
+  String get annotationsSaved => 'تم حفظ التعليقات';
+
+  @override
+  String get color => 'اللون';
+
+  @override
+  String get discardChangesQuestion => 'هل تريد تجاهل التغييرات غير المحفوظة؟';
+
+  @override
+  String get discard => 'تجاهل';
+
+  @override
+  String get ok => 'موافق';
+
+  @override
+  String get historyTitle => 'سجل عمليات المسح';
+
+  @override
+  String get searchHint => 'بحث (المرجع، المنطقة، الملاحظات، المفتش)';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get filterMine => 'جلساتي';
+
+  @override
+  String get period7 => '7 أيام';
+
+  @override
+  String get period30 => '30 يومًا';
+
+  @override
+  String get periodAll => 'كل الفترات';
+
+  @override
+  String get noSessions => 'لا توجد جلسات';
+
+  @override
+  String get noSessionsHint => 'ستظهر هنا جلسات المسح لهذا الموقع.';
+
+  @override
+  String get noSessionsMatch => 'لا توجد جلسات مطابقة للمرشحات.';
+
+  @override
+  String mediaCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وسائط',
+      one: 'وسيط واحد',
+      zero: 'لا وسائط',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorConcurrent =>
+      'تم تعديل هذا العنصر في الأثناء. أعيد تحميل البيانات، حاول مجددًا.';
+
+  @override
+  String get errorPermission => 'إجراء غير مسموح به لدورك.';
+
+  @override
+  String errorValidation(String details) {
+    return 'بيانات غير صالحة: $details';
+  }
+
+  @override
+  String get sessionNotFound => 'الجلسة غير موجودة';
+
+  @override
+  String get selectSiteFirst => 'اختر موقعًا أولاً.';
+
+  @override
+  String get manageSites => 'إدارة المواقع';
+
+  @override
+  String get sourceLabel => 'المصدر';
+
+  @override
+  String get filterClosed => 'المغلقة';
+
+  @override
+  String get filterOpen => 'الجارية';
 }

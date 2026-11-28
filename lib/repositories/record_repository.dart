@@ -80,6 +80,9 @@ abstract class RecordRepository<T extends SiteRecord> {
 
   Stream<List<T>> watchBySite(String siteId);
 
+  /// All records, newest first (used for small collections such as sites).
+  Stream<List<T>> watchAll({int limit = 500});
+
   Future<T?> getById(String id);
 
   /// [draft.meta] must carry the site id; other meta fields are ignored.

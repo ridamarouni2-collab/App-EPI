@@ -43,13 +43,32 @@ class InMemoryRecordRepository<T extends SiteRecord> implements RecordRepository
 
   T _decode(String id) => codec.fromMap(id, _docs[id]!);
 
-  List<T> _forSite(String siteId) {
-    final list = _docs.entries
-        .where((e) => codec.selfSited ? e.key == siteId : e.value['site_id'] == siteId)
-        .map((e) => _decode(e.key))
-        .toList()
-      ..sort((a, b) => (b.meta.createdAt ?? DateTime(0)).compareTo(a.meta.createdAt ?? DateTime(0)));
-    return list;
+  List<T> _sorted(Iterable<String> ids) => ids.map(_decode).toList()
+    ..sort((a, b) => (b.meta.createdAt ?? DateTime(0)).compareTo(a.meta.createdAt ?? DateTime(0)));
+
+  List<T> _forSite(String siteId) => _sorted(_docs.entries
+      .where((e) => codec.selfSited ? e.key == siteId : e.value['site_id'] == siteId)
+      .map((e) => e.key));
+
+  @override
+  Stream<List<T>> watchAll({int limit = 500}) async* {
+    yield _sorted(_docs.keys).take(limit).toList();
+    yield* _changes.stream.map((_) => _sorted(_docs.keys).take(limit).toList());
+  }
+
+  /// Demo bootstrap only: inserts a record without an audit entry.
+  void seed(String id, Map<String, Object?> fields) {
+    final now = _clock();
+    _docs[id] = {
+      ...fields,
+      'site_id': codec.selfSited ? id : fields['site_id'],
+      'created_by': 'demo-seed',
+      'created_at': now,
+      'updated_by': 'demo-seed',
+      'updated_at': now,
+      'last_audit_id': 'demo-seed',
+    };
+    _changes.add(null);
   }
 
   @override

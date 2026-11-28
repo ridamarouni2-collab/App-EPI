@@ -31,6 +31,13 @@ class FirestoreRecordRepository<T extends SiteRecord> implements RecordRepositor
   }
 
   @override
+  Stream<List<T>> watchAll({int limit = 500}) => _col
+      .orderBy('created_at', descending: true)
+      .limit(limit)
+      .snapshots()
+      .map((q) => q.docs.map(_decode).toList(growable: false));
+
+  @override
   Future<T?> getById(String id) async {
     final s = await _col.doc(id).get();
     return s.exists ? _decode(s) : null;

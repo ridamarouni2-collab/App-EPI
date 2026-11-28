@@ -15,6 +15,7 @@ Future<void> pumpApp(
   Map<String, Object> prefs = const {},
   Size size = const Size(900, 2600),
   List<Override>? backendOverrides,
+  List<Override> extraOverrides = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -27,6 +28,7 @@ Future<void> pumpApp(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(sp),
         ...?backendOverrides,
+        ...extraOverrides,
         if (backendOverrides == null)
           authRepositoryProvider.overrideWith((ref) {
             final repo = LocalDemoAuthRepository(
