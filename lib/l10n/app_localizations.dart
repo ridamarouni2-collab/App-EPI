@@ -625,6 +625,144 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Annuler'**
   String get cancel;
+
+  /// No description provided for @errorAccountNotActivated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte en attente d\'activation : un administrateur doit vous attribuer un rôle.'**
+  String get errorAccountNotActivated;
+
+  /// No description provided for @errorAccountDisabled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce compte a été désactivé. Contactez un administrateur.'**
+  String get errorAccountDisabled;
+
+  /// No description provided for @errorTooManyRequests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de tentatives. Réessayez dans quelques minutes.'**
+  String get errorTooManyRequests;
+
+  /// No description provided for @backend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveur de données'**
+  String get backend;
+
+  /// No description provided for @backendFirebase.
+  ///
+  /// In fr, this message translates to:
+  /// **'Firebase — projet {projectId}'**
+  String backendFirebase(String projectId);
+
+  /// No description provided for @backendFirebaseEmulator.
+  ///
+  /// In fr, this message translates to:
+  /// **'Émulateur Firebase local — projet {projectId}'**
+  String backendFirebaseEmulator(String projectId);
+
+  /// No description provided for @backendDemo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode démonstration local (aucune donnée envoyée)'**
+  String get backendDemo;
+
+  /// No description provided for @administration.
+  ///
+  /// In fr, this message translates to:
+  /// **'Administration'**
+  String get administration;
+
+  /// No description provided for @manageUsers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gestion des utilisateurs'**
+  String get manageUsers;
+
+  /// No description provided for @manageUsersSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rôles et accès des comptes'**
+  String get manageUsersSubtitle;
+
+  /// No description provided for @usersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisateurs'**
+  String get usersTitle;
+
+  /// No description provided for @userAdminDemoNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode démonstration : la liste des comptes de démonstration est en lecture seule. La gestion des rôles nécessite Firebase.'**
+  String get userAdminDemoNotice;
+
+  /// No description provided for @roleNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun rôle (en attente)'**
+  String get roleNone;
+
+  /// No description provided for @roleLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rôle'**
+  String get roleLabel;
+
+  /// No description provided for @accountActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte actif'**
+  String get accountActive;
+
+  /// No description provided for @accountInactive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte désactivé'**
+  String get accountInactive;
+
+  /// No description provided for @you.
+  ///
+  /// In fr, this message translates to:
+  /// **'vous'**
+  String get you;
+
+  /// No description provided for @roleUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rôle mis à jour. Il s\'appliquera à la prochaine connexion de l\'utilisateur.'**
+  String get roleUpdated;
+
+  /// No description provided for @accountStatusUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut du compte mis à jour.'**
+  String get accountStatusUpdated;
+
+  /// No description provided for @noUsers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun utilisateur'**
+  String get noUsers;
+
+  /// No description provided for @userAdminPermissionDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Action refusée : réservée aux administrateurs.'**
+  String get userAdminPermissionDenied;
+
+  /// No description provided for @userAdminInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Requête invalide.'**
+  String get userAdminInvalid;
+
+  /// No description provided for @userAdminSelfLockout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas retirer vos propres droits d\'administrateur ni désactiver votre compte.'**
+  String get userAdminSelfLockout;
 }
 
 class _AppLocalizationsDelegate

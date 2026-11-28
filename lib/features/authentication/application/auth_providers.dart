@@ -1,13 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/backend/backend.dart';
 import '../../../core/services/preferences_service.dart';
 import '../../../models/app_user.dart';
 import '../../../repositories/auth_repository.dart';
+import '../../../repositories/firebase_auth_repository.dart';
 import '../../../repositories/local_demo_auth_repository.dart';
 
-/// Active authentication backend. Phase 2 swaps in the Firebase implementation.
+/// Active authentication backend: Firebase when configured, otherwise the
+/// clearly-labelled local demo directory.
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  final repo = LocalDemoAuthRepository(ref.watch(preferencesServiceProvider));
+  final AuthRepository repo = ref.watch(backendProvider).isFirebase
+      ? FirebaseAuthRepository(ref.watch(firebaseAuthProvider), ref.watch(firestoreProvider))
+      : LocalDemoAuthRepository(ref.watch(preferencesServiceProvider));
   ref.onDispose(repo.dispose);
   return repo;
 });

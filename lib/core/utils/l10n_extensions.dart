@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/app_user.dart';
 import '../../models/verification_status.dart';
 import '../../repositories/auth_repository.dart';
+import '../../repositories/user_admin_repository.dart';
 
 extension L10nContext on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
@@ -33,5 +34,18 @@ extension AuthErrorL10n on AuthErrorCode {
         AuthErrorCode.unavailableInDemoMode => l10n.errorUnavailableInDemo,
         AuthErrorCode.network => l10n.errorNetwork,
         AuthErrorCode.unknown => l10n.errorUnknown,
+        AuthErrorCode.accountNotActivated => l10n.errorAccountNotActivated,
+        AuthErrorCode.accountDisabled => l10n.errorAccountDisabled,
+        AuthErrorCode.tooManyRequests => l10n.errorTooManyRequests,
+      };
+}
+
+extension UserAdminErrorL10n on UserAdminErrorCode {
+  String message(AppLocalizations l10n) => switch (this) {
+        UserAdminErrorCode.unavailableInDemoMode => l10n.errorUnavailableInDemo,
+        UserAdminErrorCode.permissionDenied => l10n.userAdminPermissionDenied,
+        UserAdminErrorCode.invalidArgument => l10n.userAdminInvalid,
+        UserAdminErrorCode.selfLockout => l10n.userAdminSelfLockout,
+        UserAdminErrorCode.unknown => l10n.errorUnknown,
       };
 }

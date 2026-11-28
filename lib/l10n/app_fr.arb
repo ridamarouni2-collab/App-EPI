@@ -3,7 +3,6 @@
   "appName": "UNDERGROUND SCAN AI",
   "appTagline": "Investigation des réseaux enterrés & gestion HSE",
   "splashLoading": "Initialisation…",
-
   "loginTitle": "Connexion",
   "loginSubtitle": "Accédez à votre espace d'inspection",
   "emailLabel": "Adresse e-mail",
@@ -16,32 +15,53 @@
   "emailInvalid": "Adresse e-mail invalide",
   "passwordRequired": "Le mot de passe est obligatoire",
   "passwordTooShort": "Au moins {count} caractères",
-  "@passwordTooShort": { "placeholders": { "count": { "type": "int" } } },
+  "@passwordTooShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "errorInvalidCredentials": "E-mail ou mot de passe incorrect",
   "errorUnavailableInDemo": "Fonction indisponible en mode démonstration : elle nécessite Firebase (phase 2).",
   "errorNetwork": "Erreur réseau. Vérifiez votre connexion.",
   "errorUnknown": "Une erreur inattendue s'est produite.",
   "demoModeTitle": "Mode démonstration local",
   "demoModeBody": "Firebase n'est pas encore configuré (phase 2). La connexion utilise des comptes de démonstration stockés localement. Mot de passe commun : {password}",
-  "@demoModeBody": { "placeholders": { "password": { "type": "String" } } },
+  "@demoModeBody": {
+    "placeholders": {
+      "password": {
+        "type": "String"
+      }
+    }
+  },
   "demoAccountsTitle": "Comptes de démonstration",
   "useThisAccount": "Utiliser ce compte",
-
   "forgotPasswordTitle": "Réinitialiser le mot de passe",
   "forgotPasswordBody": "Saisissez votre adresse e-mail. Un lien de réinitialisation vous sera envoyé.",
   "sendResetLink": "Envoyer le lien",
   "resetLinkSent": "Si un compte existe pour {email}, un lien de réinitialisation a été envoyé.",
-  "@resetLinkSent": { "placeholders": { "email": { "type": "String" } } },
+  "@resetLinkSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "backToLogin": "Retour à la connexion",
-
   "roleAdministrator": "Administrateur",
   "roleMaintenance": "Maintenance",
   "roleHse": "HSE",
   "roleInspector": "Inspecteur",
-
   "dashboardTitle": "Tableau de bord",
   "greeting": "Bonjour, {name}",
-  "@greeting": { "placeholders": { "name": { "type": "String" } } },
+  "@greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardSubtitle": "Synthèse des inspections de réseaux enterrés",
   "hseWarning": "AVERTISSEMENT : Réseau enterré possible. Ne pas percer avant vérification et autorisation.",
   "demoDataBanner": "Données de démonstration affichées : elles ne correspondent à aucune inspection réelle.",
@@ -69,9 +89,21 @@
   "moduleHistory": "Historique",
   "moduleReports": "Rapports PDF",
   "availableInPhase": "Phase {phase}",
-  "@availableInPhase": { "placeholders": { "phase": { "type": "int" } } },
+  "@availableInPhase": {
+    "placeholders": {
+      "phase": {
+        "type": "int"
+      }
+    }
+  },
   "moduleNotYetAvailable": "Module prévu en phase {phase} — pas encore disponible",
-  "@moduleNotYetAvailable": { "placeholders": { "phase": { "type": "int" } } },
+  "@moduleNotYetAvailable": {
+    "placeholders": {
+      "phase": {
+        "type": "int"
+      }
+    }
+  },
   "recentActivities": "Activités récentes",
   "noActivities": "Aucune activité enregistrée",
   "noActivitiesHint": "Les inspections et sessions de scan apparaîtront ici.",
@@ -82,7 +114,6 @@
   "activityReport": "Rapport",
   "loadError": "Impossible de charger les données.",
   "retry": "Réessayer",
-
   "settingsTitle": "Paramètres",
   "account": "Compte",
   "language": "Langue",
@@ -96,8 +127,51 @@
   "demoDataDescription": "Afficher un jeu de données fictif, clairement marqué DÉMO, pour présenter l'application.",
   "about": "À propos",
   "version": "Version {version}",
-  "@version": { "placeholders": { "version": { "type": "String" } } },
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "signOut": "Se déconnecter",
   "signOutConfirm": "Voulez-vous vraiment vous déconnecter ?",
-  "cancel": "Annuler"
+  "cancel": "Annuler",
+  "errorAccountNotActivated": "Compte en attente d'activation : un administrateur doit vous attribuer un rôle.",
+  "errorAccountDisabled": "Ce compte a été désactivé. Contactez un administrateur.",
+  "errorTooManyRequests": "Trop de tentatives. Réessayez dans quelques minutes.",
+  "backend": "Serveur de données",
+  "backendFirebase": "Firebase — projet {projectId}",
+  "@backendFirebase": {
+    "placeholders": {
+      "projectId": {
+        "type": "String"
+      }
+    }
+  },
+  "backendFirebaseEmulator": "Émulateur Firebase local — projet {projectId}",
+  "@backendFirebaseEmulator": {
+    "placeholders": {
+      "projectId": {
+        "type": "String"
+      }
+    }
+  },
+  "backendDemo": "Mode démonstration local (aucune donnée envoyée)",
+  "administration": "Administration",
+  "manageUsers": "Gestion des utilisateurs",
+  "manageUsersSubtitle": "Rôles et accès des comptes",
+  "usersTitle": "Utilisateurs",
+  "userAdminDemoNotice": "Mode démonstration : la liste des comptes de démonstration est en lecture seule. La gestion des rôles nécessite Firebase.",
+  "roleNone": "Aucun rôle (en attente)",
+  "roleLabel": "Rôle",
+  "accountActive": "Compte actif",
+  "accountInactive": "Compte désactivé",
+  "you": "vous",
+  "roleUpdated": "Rôle mis à jour. Il s'appliquera à la prochaine connexion de l'utilisateur.",
+  "accountStatusUpdated": "Statut du compte mis à jour.",
+  "noUsers": "Aucun utilisateur",
+  "userAdminPermissionDenied": "Action refusée : réservée aux administrateurs.",
+  "userAdminInvalid": "Requête invalide.",
+  "userAdminSelfLockout": "Vous ne pouvez pas retirer vos propres droits d'administrateur ni désactiver votre compte."
 }

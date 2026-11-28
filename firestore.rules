@@ -1,0 +1,208 @@
+rules_version = '2';
+
+// UNDERGROUND SCAN AI — Firestore security rules.
+//
+// Principles:
+//  * Roles come from the `role` custom claim, set only by Cloud Functions.
+//  * Every site-scoped write carries server-stamped metadata and must be
+//    accompanied, in the same batch, by a NEW audit_logs entry. Audit
+//    entries can never be modified or deleted by clients.
+//  * Evidence rules: a known depth requires a validated source, and an AI
+//    hypothesis can never be marked documented / physically verified.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Identity & roles ----------
+    function signedIn() { return request.auth != null; }
+    function role() { return request.auth.token.role; }
+    function hasAnyRole(roles) { return signedIn() && request.auth.token.role in roles; }
+    function isMember() { return hasAnyRole(['administrator', 'maintenance', 'hse', 'inspector']); }
+    function isAdmin() { return hasAnyRole(['administrator']); }
+    function isHseOrAdmin() { return hasAnyRole(['hse', 'administrator']); }
+    function canConfirmNetworks() { return hasAnyRole(['maintenance', 'hse', 'administrator']); }
+
+    // ---------- Audit trail ----------
+    function auditPath(id) { return /databases/$(database)/documents/audit_logs/$(id); }
+
+    // The referenced audit entry is created by this very request and
+    // describes this document.
+    function freshAudit(auditId, collection, docId, action) {
+      let after = getAfter(auditPath(auditId));
+      return auditId is string
+        && !exists(auditPath(auditId))
+        && existsAfter(auditPath(auditId))
+        && after.data.collection == collection
+        && after.data.document_id == docId
+        && after.data.action == action;
+    }
+
+    // ---------- Record metadata ----------
+    function validCreate(collection, docId) {
+      let d = request.resource.data;
+      return d.site_id is string && d.site_id.size() > 0
+        && d.created_by == request.auth.uid
+        && d.updated_by == request.auth.uid
+        && d.created_at == request.time
+        && d.updated_at == request.time
+        && freshAudit(d.last_audit_id, collection, docId, 'create');
+    }
+
+    function validUpdate(collection, docId) {
+      let d = request.resource.data;
+      return d.site_id == resource.data.site_id
+        && d.created_by == resource.data.created_by
+        && d.created_at == resource.data.created_at
+        && d.updated_by == request.auth.uid
+        && d.updated_at == request.time
+        && d.last_audit_id != resource.data.last_audit_id
+        && freshAudit(d.last_audit_id, collection, docId, 'update');
+    }
+
+    function validDelete(collection, docId) {
+      return freshAudit('delete_' + collection + '_' + docId, collection, docId, 'delete');
+    }
+
+    function isCreator() { return resource.data.created_by == request.auth.uid; }
+    function changed(field) { return request.resource.data.get(field, null) != resource.data.get(field, null); }
+
+    // ---------- Evidence rules ----------
+    function validEvidence(d) {
+      let depth = d.get('known_depth', null);
+      return d.verification_status in ['suspected', 'documented', 'physically_verified', 'rejected']
+        && d.source_type in ['ai_hypothesis', 'visual_observation', 'engineering_drawing', 'field_verification', 'gpr_survey']
+        && (depth == null || (depth is number && depth >= 0 && depth <= 50
+              && d.source_type in ['engineering_drawing', 'field_verification', 'gpr_survey']))
+        && (d.source_type != 'ai_hypothesis' || d.verification_status in ['suspected', 'rejected']);
+    }
+
+    // Inspectors may only record hypotheses; confirming needs maintenance / HSE / admin.
+    function statusAllowedForRole(d) {
+      return d.verification_status in ['suspected', 'rejected'] || canConfirmNetworks();
+    }
+
+    // ---------- Collections ----------
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // Profiles are created / role-managed by Cloud Functions only. A user
+      // may edit their display preferences, never role, email or status.
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['display_name', 'preferred_language', 'updated_at'])
+        && request.resource.data.updated_at == request.time;
+      allow create, delete: if false;
+    }
+
+    match /audit_logs/{auditId} {
+      allow read: if isMember();
+      allow create: if isMember()
+        && request.resource.data.actor_id == request.auth.uid
+        && request.resource.data.actor_role == role()
+        && request.resource.data.at == request.time
+        && request.resource.data.action in ['create', 'update', 'delete']
+        && request.resource.data.collection in ['sites', 'scan_sessions', 'scan_images',
+             'pipe_networks', 'pipe_segments', 'risk_zones', 'inspections',
+             'corrective_actions', 'reports']
+        && (request.resource.data.action != 'delete'
+            || auditId == 'delete_' + request.resource.data.collection + '_' + request.resource.data.document_id);
+      allow update, delete: if false;
+    }
+
+    match /sites/{siteId} {
+      allow read: if isMember();
+      allow create: if isAdmin() && validCreate('sites', siteId)
+        && request.resource.data.site_id == siteId;
+      allow update: if isAdmin() && validUpdate('sites', siteId);
+      allow delete: if isAdmin() && validDelete('sites', siteId);
+    }
+
+    match /scan_sessions/{id} {
+      allow read: if isMember();
+      allow create: if isMember() && validCreate('scan_sessions', id)
+        && request.resource.data.inspector_id == request.auth.uid;
+      allow update: if isMember() && (isCreator() || isHseOrAdmin()) && validUpdate('scan_sessions', id);
+      allow delete: if isAdmin() && validDelete('scan_sessions', id);
+    }
+
+    match /scan_images/{id} {
+      allow read: if isMember();
+      allow create: if isMember() && validCreate('scan_images', id)
+        && request.resource.data.storage_path.matches('sites/' + request.resource.data.site_id + '/scan_sessions/.*')
+        && request.resource.data.sha256.matches('^[a-f0-9]{64}$');
+      // The binary is immutable: path, hash, size and type can never change.
+      allow update: if isMember() && (isCreator() || isHseOrAdmin()) && validUpdate('scan_images', id)
+        && !changed('storage_path') && !changed('sha256') && !changed('size_bytes') && !changed('content_type');
+      allow delete: if isAdmin() && validDelete('scan_images', id);
+    }
+
+    match /pipe_networks/{id} {
+      allow read: if isMember();
+      allow create: if isMember() && validCreate('pipe_networks', id)
+        && validEvidence(request.resource.data) && statusAllowedForRole(request.resource.data);
+      allow update: if isMember() && validUpdate('pipe_networks', id)
+        && validEvidence(request.resource.data) && statusAllowedForRole(request.resource.data)
+        && (canConfirmNetworks() || isCreator());
+      allow delete: if isAdmin() && validDelete('pipe_networks', id);
+    }
+
+    match /pipe_segments/{id} {
+      allow read: if isMember();
+      allow create: if isMember() && validCreate('pipe_segments', id)
+        && validEvidence(request.resource.data) && statusAllowedForRole(request.resource.data);
+      allow update: if isMember() && validUpdate('pipe_segments', id)
+        && validEvidence(request.resource.data) && statusAllowedForRole(request.resource.data)
+        && (canConfirmNetworks() || isCreator());
+      allow delete: if isAdmin() && validDelete('pipe_segments', id);
+    }
+
+    match /risk_zones/{id} {
+      allow read: if isMember();
+      allow create: if isHseOrAdmin() && validCreate('risk_zones', id)
+        && request.resource.data.risk_level in ['low', 'medium', 'high', 'critical'];
+      allow update: if isHseOrAdmin() && validUpdate('risk_zones', id)
+        && request.resource.data.risk_level in ['low', 'medium', 'high', 'critical'];
+      allow delete: if isAdmin() && validDelete('risk_zones', id);
+    }
+
+    match /inspections/{id} {
+      allow read: if isMember();
+      allow create: if isMember() && validCreate('inspections', id)
+        && request.resource.data.status != 'validated';
+      allow update: if isMember() && validUpdate('inspections', id)
+        && (isCreator() || isHseOrAdmin())
+        // Only HSE / administrators validate an inspection.
+        && (request.resource.data.status != 'validated' || !changed('status') || isHseOrAdmin());
+      allow delete: if isAdmin() && validDelete('inspections', id);
+    }
+
+    match /corrective_actions/{id} {
+      allow read: if isMember();
+      allow create: if isHseOrAdmin() && validCreate('corrective_actions', id)
+        && request.resource.data.status != 'validated';
+      // HSE / admin manage actions; the responsible person may update
+      // progress but can never validate their own action.
+      allow update: if isMember() && validUpdate('corrective_actions', id)
+        && (isHseOrAdmin()
+            || (resource.data.responsible_uid == request.auth.uid
+                && request.resource.data.status in ['open', 'in_progress', 'done']
+                && request.resource.data.diff(resource.data).affectedKeys()
+                     .hasOnly(['status', 'description', 'updated_at', 'updated_by', 'last_audit_id'])))
+        // Whoever moves an action to "validated" must sign it as validator.
+        && (!changed('status') || request.resource.data.status != 'validated'
+            || request.resource.data.validated_by == request.auth.uid);
+      allow delete: if isAdmin() && validDelete('corrective_actions', id);
+    }
+
+    match /reports/{id} {
+      allow read: if isMember();
+      allow create: if isMember() && validCreate('reports', id);
+      allow update: if isMember() && (isCreator() || isAdmin()) && validUpdate('reports', id)
+        && !changed('storage_path') && !changed('sha256');
+      allow delete: if isAdmin() && validDelete('reports', id);
+    }
+
+    // Anything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

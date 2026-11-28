@@ -166,4 +166,20 @@ void main() {
     expect(find.text('لوحة التحكم'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('deep link waits for session restore, then opens the requested page', (tester) async {
+    // Simulates the platform opening /settings directly at startup.
+    tester.binding.platformDispatcher.defaultRouteNameTestValue = '/dashboard/settings';
+    addTearDown(tester.binding.platformDispatcher.clearDefaultRouteNameTestValue);
+    await pumpApp(tester, prefs: {'auth.demoSessionEmail': 'hse@demo.local'});
+    expect(find.text('Paramètres'), findsOneWidget);
+    expect(find.byType(LoginScreen), findsNothing);
+  });
+
+  testWidgets('deep link without a session ends on login', (tester) async {
+    tester.binding.platformDispatcher.defaultRouteNameTestValue = '/dashboard/settings';
+    addTearDown(tester.binding.platformDispatcher.clearDefaultRouteNameTestValue);
+    await pumpApp(tester);
+    expect(find.byType(LoginScreen), findsOneWidget);
+  });
 }

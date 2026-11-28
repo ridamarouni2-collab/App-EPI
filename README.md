@@ -11,7 +11,23 @@ Flutter app (Android & iOS) that helps industrial maintenance and HSE teams **in
 > | `physically_verified` | confirmed on site (excavation, inspection camera, GPR…) | green |
 > | `rejected` | investigated and ruled out | grey |
 
-## Status: Phase 1 complete
+## Status: Phase 2 complete (Firebase, data model, security)
+
+### Phase 2
+
+| Done in Phase 2 | Notes |
+|---|---|
+| Firebase integration (Auth, Firestore, Storage, Functions) | Turned on by build-time config (`--dart-define-from-file`), so no keys are in the repo. Without config the app stays in labelled demo mode. See **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)**. |
+| Data models for all 10 collections | `users`, `sites`, `scan_sessions`, `scan_images`, `pipe_networks`, `pipe_segments`, `risk_zones`, `inspections`, `corrective_actions`, `reports` (+ `audit_logs`). Every record has id, `site_id`, `created_at/by`, `updated_at/by`. |
+| Authentication with roles | Role comes from a Firebase **custom claim**, set only by Cloud Functions. Accounts without a role are *pending activation*. Password reset does not reveal whether an account exists. |
+| Mandatory audit trail | Each write and its audit entry are committed **atomically**, and the security rules **reject** writes without a fresh, matching entry. Entries can't be edited or deleted. Updates use optimistic concurrency. |
+| Evidence rules enforced twice (app + server) | A known depth needs a validated source (drawing / field verification / GPR) **and** a reference. An AI hypothesis can only ever be `suspected` or `rejected`. Inspectors can't confirm networks. |
+| Secure image storage | Path `sites/{site}/scan_sessions/{session}/…`. Files are write-once, type- and size-checked, attributed to the uploader, and carry a SHA-256 hash. If the record write fails, the uploaded file is removed. |
+| User access management | Admin screen for roles and enabling/disabling accounts, backed by callable Cloud Functions (admin check, self-lockout protection, audited). Plus a bootstrap script for the first administrator. |
+| Dashboard on real data | Firestore count queries plus an activity feed built from the audit trail. Demo data is never mixed with real data. |
+| Deep links | Opening a link restores the session first, then the requested page, with a back stack. |
+
+### Phase 1
 
 | Done in Phase 1 | Notes |
 |---|---|
@@ -43,6 +59,8 @@ Flutter app (Android & iOS) that helps industrial maintenance and HSE teams **in
 |---|---|---|---|---|---|
 | ![](docs/screenshots/1_splash.png) | ![](docs/screenshots/2_login_fr.png) | ![](docs/screenshots/4_dashboard_demo_fr.png) | ![](docs/screenshots/5_dashboard_demo_ar.png) | ![](docs/screenshots/6_dashboard_dark.png) | ![](docs/screenshots/7_login_ar_dark.png) |
 
+User management (demo mode, read-only): ![](docs/screenshots/8_user_management.png)
+
 ## Architecture
 
 The code is organised by feature, with layers inside each feature: **presentation → application (Riverpod state) → repositories (interfaces) → models**. The UI never talks to a backend directly. It depends on repository interfaces, so Firebase (Phase 2) and later a GPR device integration can be plugged in without touching the screens.
@@ -55,17 +73,22 @@ lib/
     routes.dart                # go_router + auth redirect guard
     theme.dart                 # AppColors, light/dark ThemeData
   core/
+    backend/                   # demo vs Firebase selection, repository providers
+    config/                    # Firebase options from build-time defines
     constants/                 # app-wide constants
     services/                  # PreferencesService (local settings)
     utils/                     # validators, l10n extensions
     widgets/                   # AppLogo, NoticeBanner, Pill/DemoBadge, LanguageSwitcher
     demo/                      # DEMO data (opt-in, flagged)
   models/                      # AppUser/UserRole, VerificationStatus, DashboardSnapshot
-  repositories/                # AuthRepository (+ LocalDemo impl), DashboardRepository
+  repositories/                # Auth (demo/Firebase), generic RecordRepository (Firestore/in-memory),
+                               # media storage + service, dashboard, user admin
+functions/                     # Cloud Functions (TypeScript): roles, account status, profiles
+firestore.rules, storage.rules # server-side security (tested in test_rules/)
   features/
     authentication/            # splash, login, forgot password, auth providers
     dashboard/                 # dashboard screen + widgets, providers
-    settings/                  # settings screen + controller
+    settings/                  # settings, user management (admin)
     scanner/ ai_analysis/ network_map/ ar_visualization/
     hse_risk/ history/ reports/   # added in later phases
   l10n/                        # app_fr.arb (template), app_ar.arb + generated code
@@ -83,7 +106,7 @@ lib/
 | Phase | Scope |
 |---|---|
 | **1** ✅ | Project setup, theme, splash, login, dashboard, FR/AR, settings |
-| 2 | Firebase project setup (`flutterfire configure`), Firebase Auth + roles (custom claims), Firestore models for every collection (`users`, `sites`, `scan_sessions`, `scan_images`, `pipe_networks`, `pipe_segments`, `risk_zones`, `inspections`, `corrective_actions`, `reports`) with id / created_at / created_by / updated_at / site_id, security rules, Storage, audit trail |
+| **2** ✅ | Firebase project setup (`flutterfire configure`), Firebase Auth + roles (custom claims), Firestore models for every collection (`users`, `sites`, `scan_sessions`, `scan_images`, `pipe_networks`, `pipe_segments`, `risk_zones`, `inspections`, `corrective_actions`, `reports`) with id / created_at / created_by / updated_at / site_id, security rules, Storage, audit trail |
 | 3 | Camera scanner (photo, video, flashlight), scan sessions, GPS + timestamp, manual image annotation, history |
 | 4 | AI visual analysis (on-device model for visible surface evidence: covers, manholes, repairs, cracks, stains, markings) with confidence scores. Results are stored as `suspected` hypotheses only. |
 | 5 | Network map: Google Maps outdoors, local coordinate system with reference points indoors, route drawing, material/diameter/documented depth, drawing import |
@@ -94,10 +117,18 @@ lib/
 
 ```bash
 flutter pub get
-flutter gen-l10n        # also runs automatically on build
-flutter analyze         # expected: No issues found
-flutter test            # 23 unit + widget tests
-flutter run             # on a device / emulator
+flutter analyze                     # expected: No issues found
+flutter test                        # 66 unit + widget tests
+flutter run                         # demo mode
+flutter run --dart-define-from-file=config/firebase.json   # Firebase mode
+
+# Server side (Java 21 + Node 22, uses the Firebase emulators, no cloud project needed)
+(cd test_rules && npm ci && npm test)   # 26 Firestore + Storage security-rules tests
+(cd functions && npm ci && npm test)    # 7 Cloud Functions integration tests
 ```
 
-The tests cover validators, the demo auth repository, the dashboard repository (demo data always flagged), the full login → dashboard → settings → sign-out flow, route guarding, Arabic RTL, the honest forgot-password behaviour, and overflow checks on a 360 px phone in French and Arabic.
+| Suite | What it covers |
+|---|---|
+| Flutter (66) | Models and evidence rules. A shared repository contract run against **both** Firestore (fake) and the in-memory demo store (metadata, audit, concurrency, validation, deletion). Firebase auth (claims, pending accounts, error mapping, no account enumeration). Dashboard counts. Media upload and cleanup. UI flows in demo and Firebase mode, RTL, small screens, deep links. |
+| Security rules (26) | Run on the real rules engine (emulator): role permissions, mandatory and immutable audit entries, metadata spoofing, evidence rules, write-once media, closed collections. |
+| Cloud Functions (7) | Role assignment and claims, non-admin refusal, input validation, self-lockout, enabling/disabling accounts, audit entries, profile created on sign-up. |

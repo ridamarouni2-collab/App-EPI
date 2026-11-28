@@ -1,0 +1,21 @@
+{
+  "indexes": [
+    { "collectionGroup": "scan_sessions", "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "site_id", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" }] },
+    { "collectionGroup": "scan_images", "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "site_id", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" }] },
+    { "collectionGroup": "pipe_networks", "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "site_id", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" }] },
+    { "collectionGroup": "pipe_segments", "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "site_id", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" }] },
+    { "collectionGroup": "risk_zones", "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "site_id", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" }] },
+    { "collectionGroup": "inspections", "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "site_id", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" }] },
+    { "collectionGroup": "corrective_actions", "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "site_id", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" }] },
+    { "collectionGroup": "reports", "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "site_id", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" }] }
+  ],
+  "fieldOverrides": []
+}

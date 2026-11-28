@@ -1,0 +1,49 @@
+rules_version = '2';
+
+// UNDERGROUND SCAN AI — Storage rules.
+// Media are write-once (no overwrite), typed, size-limited and attributed
+// to their uploader. Only administrators delete.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isMember() {
+      return request.auth != null
+        && request.auth.token.role in ['administrator', 'maintenance', 'hse', 'inspector'];
+    }
+    function isAdmin() { return request.auth != null && request.auth.token.role == 'administrator'; }
+    function uploadedBySelf() {
+      return request.resource.metadata.uploaded_by == request.auth.uid;
+    }
+
+    match /sites/{siteId}/scan_sessions/{sessionId}/{fileName} {
+      allow read: if isMember();
+      // Write-once: an existing object can never be replaced.
+      allow create: if isMember() && uploadedBySelf() && resource == null
+        && request.resource.metadata.site_id == siteId
+        && request.resource.metadata.sha256.matches('^[a-f0-9]{64}$')
+        && (
+          (request.resource.contentType in ['image/jpeg', 'image/png', 'image/heic']
+            && request.resource.size <= 25 * 1024 * 1024)
+          || (request.resource.contentType in ['video/mp4', 'video/quicktime']
+            && request.resource.size <= 500 * 1024 * 1024)
+        );
+      allow update: if false;
+      allow delete: if isAdmin()
+        // Lets the uploader clean up an orphan right after a failed record write.
+        || (isMember() && resource.metadata.uploaded_by == request.auth.uid
+            && request.time < resource.timeCreated + duration.value(10, 'm'));
+    }
+
+    match /sites/{siteId}/reports/{fileName} {
+      allow read: if isMember();
+      allow create: if isMember() && uploadedBySelf() && resource == null
+        && request.resource.contentType == 'application/pdf'
+        && request.resource.size <= 50 * 1024 * 1024;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

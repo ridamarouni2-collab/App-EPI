@@ -15,6 +15,9 @@ enum VerificationStatus {
   /// Investigated and ruled out.
   rejected;
 
+  /// Statuses an AI hypothesis may ever have.
+  static const allowedForAi = {suspected, rejected};
+
   /// Firestore value (snake_case, as defined in the data model).
   String get firestoreValue => switch (this) {
         suspected => 'suspected',

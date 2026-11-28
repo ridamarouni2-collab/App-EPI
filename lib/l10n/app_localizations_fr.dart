@@ -294,4 +294,84 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cancel => 'Annuler';
+
+  @override
+  String get errorAccountNotActivated =>
+      'Compte en attente d\'activation : un administrateur doit vous attribuer un rôle.';
+
+  @override
+  String get errorAccountDisabled =>
+      'Ce compte a été désactivé. Contactez un administrateur.';
+
+  @override
+  String get errorTooManyRequests =>
+      'Trop de tentatives. Réessayez dans quelques minutes.';
+
+  @override
+  String get backend => 'Serveur de données';
+
+  @override
+  String backendFirebase(String projectId) {
+    return 'Firebase — projet $projectId';
+  }
+
+  @override
+  String backendFirebaseEmulator(String projectId) {
+    return 'Émulateur Firebase local — projet $projectId';
+  }
+
+  @override
+  String get backendDemo => 'Mode démonstration local (aucune donnée envoyée)';
+
+  @override
+  String get administration => 'Administration';
+
+  @override
+  String get manageUsers => 'Gestion des utilisateurs';
+
+  @override
+  String get manageUsersSubtitle => 'Rôles et accès des comptes';
+
+  @override
+  String get usersTitle => 'Utilisateurs';
+
+  @override
+  String get userAdminDemoNotice =>
+      'Mode démonstration : la liste des comptes de démonstration est en lecture seule. La gestion des rôles nécessite Firebase.';
+
+  @override
+  String get roleNone => 'Aucun rôle (en attente)';
+
+  @override
+  String get roleLabel => 'Rôle';
+
+  @override
+  String get accountActive => 'Compte actif';
+
+  @override
+  String get accountInactive => 'Compte désactivé';
+
+  @override
+  String get you => 'vous';
+
+  @override
+  String get roleUpdated =>
+      'Rôle mis à jour. Il s\'appliquera à la prochaine connexion de l\'utilisateur.';
+
+  @override
+  String get accountStatusUpdated => 'Statut du compte mis à jour.';
+
+  @override
+  String get noUsers => 'Aucun utilisateur';
+
+  @override
+  String get userAdminPermissionDenied =>
+      'Action refusée : réservée aux administrateurs.';
+
+  @override
+  String get userAdminInvalid => 'Requête invalide.';
+
+  @override
+  String get userAdminSelfLockout =>
+      'Vous ne pouvez pas retirer vos propres droits d\'administrateur ni désactiver votre compte.';
 }

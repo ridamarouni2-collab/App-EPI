@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,6 +14,7 @@ Future<void> pumpApp(
   WidgetTester tester, {
   Map<String, Object> prefs = const {},
   Size size = const Size(900, 2600),
+  List<Override>? backendOverrides,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -24,14 +26,16 @@ Future<void> pumpApp(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(sp),
-        authRepositoryProvider.overrideWith((ref) {
-          final repo = LocalDemoAuthRepository(
-            ref.watch(preferencesServiceProvider),
-            latency: Duration.zero,
-          );
-          ref.onDispose(repo.dispose);
-          return repo;
-        }),
+        ...?backendOverrides,
+        if (backendOverrides == null)
+          authRepositoryProvider.overrideWith((ref) {
+            final repo = LocalDemoAuthRepository(
+              ref.watch(preferencesServiceProvider),
+              latency: Duration.zero,
+            );
+            ref.onDispose(repo.dispose);
+            return repo;
+          }),
       ],
       child: const UndergroundScanApp(),
     ),

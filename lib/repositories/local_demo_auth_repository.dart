@@ -70,8 +70,14 @@ class LocalDemoAuthRepository extends AuthRepository {
     return null;
   }
 
+  bool _restored = false;
+
+  @override
+  bool get isRestored => _restored;
+
   @override
   Future<void> restoreSession() async {
+    _restored = true;
     final email = _prefs.demoSessionEmail;
     final user = email == null ? null : _find(email);
     if (user != null && user.id != _currentUser?.id) {

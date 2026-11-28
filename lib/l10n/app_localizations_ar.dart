@@ -294,4 +294,82 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cancel => 'إلغاء';
+
+  @override
+  String get errorAccountNotActivated =>
+      'الحساب في انتظار التفعيل: يجب على المسؤول تعيين دور لك.';
+
+  @override
+  String get errorAccountDisabled => 'تم تعطيل هذا الحساب. تواصل مع المسؤول.';
+
+  @override
+  String get errorTooManyRequests =>
+      'محاولات كثيرة جدًا. أعد المحاولة بعد بضع دقائق.';
+
+  @override
+  String get backend => 'خادم البيانات';
+
+  @override
+  String backendFirebase(String projectId) {
+    return 'Firebase — المشروع $projectId';
+  }
+
+  @override
+  String backendFirebaseEmulator(String projectId) {
+    return 'محاكي Firebase المحلي — المشروع $projectId';
+  }
+
+  @override
+  String get backendDemo => 'الوضع التجريبي المحلي (لا يتم إرسال أي بيانات)';
+
+  @override
+  String get administration => 'الإدارة';
+
+  @override
+  String get manageUsers => 'إدارة المستخدمين';
+
+  @override
+  String get manageUsersSubtitle => 'أدوار الحسابات وصلاحيات الوصول';
+
+  @override
+  String get usersTitle => 'المستخدمون';
+
+  @override
+  String get userAdminDemoNotice =>
+      'الوضع التجريبي: قائمة الحسابات التجريبية للقراءة فقط. تتطلب إدارة الأدوار Firebase.';
+
+  @override
+  String get roleNone => 'بدون دور (قيد الانتظار)';
+
+  @override
+  String get roleLabel => 'الدور';
+
+  @override
+  String get accountActive => 'الحساب نشط';
+
+  @override
+  String get accountInactive => 'الحساب معطل';
+
+  @override
+  String get you => 'أنت';
+
+  @override
+  String get roleUpdated =>
+      'تم تحديث الدور. سيُطبَّق عند تسجيل الدخول التالي للمستخدم.';
+
+  @override
+  String get accountStatusUpdated => 'تم تحديث حالة الحساب.';
+
+  @override
+  String get noUsers => 'لا يوجد مستخدمون';
+
+  @override
+  String get userAdminPermissionDenied => 'تم رفض الإجراء: مخصص للمسؤولين فقط.';
+
+  @override
+  String get userAdminInvalid => 'طلب غير صالح.';
+
+  @override
+  String get userAdminSelfLockout =>
+      'لا يمكنك إزالة صلاحيات المسؤول الخاصة بك أو تعطيل حسابك.';
 }

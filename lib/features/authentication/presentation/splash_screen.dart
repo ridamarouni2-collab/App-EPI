@@ -10,7 +10,10 @@ import '../../../core/widgets/app_logo.dart';
 import '../application/auth_providers.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({super.key, this.from});
+
+  /// Location requested before the session was restored (deep link).
+  final String? from;
 
   @override
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
@@ -43,7 +46,17 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       Future<void>.delayed(AppConstants.splashMinDuration),
     ]);
     if (!mounted) return;
-    context.go(auth.currentUser != null ? AppRoutes.dashboard : AppRoutes.login);
+    if (auth.currentUser == null) {
+      context.go(AppRoutes.login);
+      return;
+    }
+    // Only in-app paths are accepted; the router guard still applies.
+    final from = widget.from;
+    final target = from != null && from.startsWith('/') && !from.startsWith('//') &&
+            !from.startsWith(AppRoutes.splash)
+        ? from
+        : AppRoutes.dashboard;
+    context.go(target);
   }
 
   @override

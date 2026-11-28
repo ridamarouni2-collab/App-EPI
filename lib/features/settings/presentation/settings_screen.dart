@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/routes.dart';
 import '../../../app/theme.dart';
+import '../../../core/backend/backend.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/l10n_extensions.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/status_chip.dart';
+import '../../../models/app_user.dart';
 import '../../authentication/application/auth_providers.dart';
 import '../application/settings_controller.dart';
 
@@ -48,6 +50,7 @@ class SettingsScreen extends ConsumerWidget {
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
     final user = ref.watch(currentUserProvider);
+    final backend = ref.watch(backendProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -123,6 +126,20 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+              if (user?.role == UserRole.administrator) ...[
+                _Section(l10n.administration),
+                Card(
+                  child: ListTile(
+                    key: const Key('settings.manageUsers'),
+                    leading: const Icon(Icons.manage_accounts_outlined, color: AppColors.green),
+                    title: Text(l10n.manageUsers),
+                    subtitle: Text(l10n.manageUsersSubtitle),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(AppRoutes.users),
+                  ),
+                ),
+              ],
+              if (!backend.isFirebase) ...[
               _Section(l10n.demoData),
               Card(
                 child: SwitchListTile(
@@ -134,12 +151,29 @@ class SettingsScreen extends ConsumerWidget {
                   onChanged: controller.setShowDemoData,
                 ),
               ),
+              ],
               _Section(l10n.about),
               Card(
                 child: ListTile(
                   leading: const AppLogo(size: 40),
                   title: Text(l10n.appName),
                   subtitle: Text(l10n.version(AppConstants.appVersion)),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Card(
+                child: ListTile(
+                  key: const Key('settings.backend'),
+                  leading: Icon(
+                    backend.isFirebase ? Icons.cloud_done_outlined : Icons.science_outlined,
+                    color: backend.isFirebase ? AppColors.green : AppColors.orange,
+                  ),
+                  title: Text(l10n.backend),
+                  subtitle: Text(switch (backend) {
+                    Backend(isFirebase: false) => l10n.backendDemo,
+                    Backend(usesEmulator: true) => l10n.backendFirebaseEmulator(backend.projectId ?? ''),
+                    _ => l10n.backendFirebase(backend.projectId ?? ''),
+                  }),
                 ),
               ),
               const SizedBox(height: 24),
