@@ -3,12 +3,16 @@ import 'package:go_router/go_router.dart';
 
 import '../features/ai_analysis/presentation/ai_analysis_screen.dart';
 import '../features/ai_analysis/presentation/image_analysis_screen.dart';
+import '../features/ar_visualization/presentation/ar_view_screen.dart';
 import '../features/authentication/application/auth_providers.dart';
 import '../features/authentication/presentation/forgot_password_screen.dart';
 import '../features/authentication/presentation/login_screen.dart';
 import '../features/authentication/presentation/splash_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/history/presentation/history_screen.dart';
+import '../features/hse_risk/presentation/action_form_screen.dart';
+import '../features/hse_risk/presentation/hse_screen.dart';
+import '../features/hse_risk/presentation/zone_detail_screen.dart';
 import '../features/network_map/presentation/drawing_calibration_screen.dart';
 import '../features/network_map/presentation/network_form_screen.dart';
 import '../features/network_map/presentation/network_map_screen.dart';
@@ -44,6 +48,13 @@ abstract final class AppRoutes {
       '${media(siteId, sessionId, imageId)}/analysis';
   static const ai = '/dashboard/ai';
   static const map = '/dashboard/map';
+  static const mapNewZone = '/dashboard/map?mode=zone';
+  static const drillCheck = '/dashboard/map?mode=drill';
+  static const hse = '/dashboard/hse';
+  static const ar = '/dashboard/ar';
+  static String zone(String siteId, String zoneId) => '/dashboard/hse/zones/$zoneId?site=$siteId';
+  static String newAction(String siteId, String? zoneId) =>
+      '/dashboard/hse/actions/new?site=$siteId${zoneId == null ? '' : '&zone=$zoneId'}';
   static const networks = '/dashboard/map/networks';
   static String mapFor(String networkId) => '/dashboard/map?network=$networkId';
   static String newNetwork(String siteId, CoordinateSystem system) =>
@@ -111,9 +122,33 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           GoRoute(path: 'ai', builder: (_, _) => const AiAnalysisScreen()),
+          GoRoute(path: 'ar', builder: (_, _) => const ArViewScreen()),
+          GoRoute(
+            path: 'hse',
+            builder: (_, _) => const HseScreen(),
+            routes: [
+              GoRoute(
+                path: 'zones/:zoneId',
+                builder: (_, st) => ZoneDetailScreen(
+                  siteId: st.uri.queryParameters['site']!,
+                  zoneId: st.pathParameters['zoneId']!,
+                ),
+              ),
+              GoRoute(
+                path: 'actions/new',
+                builder: (_, st) => ActionFormScreen(
+                  siteId: st.uri.queryParameters['site']!,
+                  zoneId: st.uri.queryParameters['zone'],
+                ),
+              ),
+            ],
+          ),
           GoRoute(
             path: 'map',
-            builder: (_, st) => NetworkMapScreen(initialNetworkId: st.uri.queryParameters['network']),
+            builder: (_, st) => NetworkMapScreen(
+              initialNetworkId: st.uri.queryParameters['network'],
+              initialMode: st.uri.queryParameters['mode'],
+            ),
             routes: [
               GoRoute(
                 path: 'networks',

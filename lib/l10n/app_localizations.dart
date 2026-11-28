@@ -2281,6 +2281,498 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Tous les matériaux'**
   String get allMaterials;
+
+  /// No description provided for @hseTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Risques HSE'**
+  String get hseTitle;
+
+  /// No description provided for @riskZonesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zones à risque'**
+  String get riskZonesTitle;
+
+  /// No description provided for @correctiveActionsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actions correctives'**
+  String get correctiveActionsTitle;
+
+  /// No description provided for @newZone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle zone à risque'**
+  String get newZone;
+
+  /// No description provided for @createZone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer la zone'**
+  String get createZone;
+
+  /// No description provided for @zoneCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zone {code} créée'**
+  String zoneCreated(String code);
+
+  /// No description provided for @zoneCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de la zone'**
+  String get zoneCode;
+
+  /// No description provided for @zoneName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la zone'**
+  String get zoneName;
+
+  /// No description provided for @zoneTypeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de zone'**
+  String get zoneTypeLabel;
+
+  /// No description provided for @riskLevelLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Niveau de risque'**
+  String get riskLevelLabel;
+
+  /// No description provided for @riskLow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faible'**
+  String get riskLow;
+
+  /// No description provided for @riskMedium.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyen'**
+  String get riskMedium;
+
+  /// No description provided for @riskHigh.
+  ///
+  /// In fr, this message translates to:
+  /// **'Élevé'**
+  String get riskHigh;
+
+  /// No description provided for @riskCritical.
+  ///
+  /// In fr, this message translates to:
+  /// **'Critique'**
+  String get riskCritical;
+
+  /// No description provided for @zoneDrillingProhibited.
+  ///
+  /// In fr, this message translates to:
+  /// **'Interdiction de perçage'**
+  String get zoneDrillingProhibited;
+
+  /// No description provided for @zoneUndergroundUtility.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réseau enterré'**
+  String get zoneUndergroundUtility;
+
+  /// No description provided for @zoneOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Active'**
+  String get zoneOpen;
+
+  /// No description provided for @zoneClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Levée'**
+  String get zoneClosed;
+
+  /// No description provided for @closeZone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lever la zone'**
+  String get closeZone;
+
+  /// No description provided for @reopenZone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réactiver la zone'**
+  String get reopenZone;
+
+  /// No description provided for @corridorBuffer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corridor ±{meters} m'**
+  String corridorBuffer(String meters);
+
+  /// No description provided for @corridorDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corridor d\'interdiction de ±{meters} m autour du tracé du réseau (tracé figé à la création de la zone).'**
+  String corridorDescription(String meters);
+
+  /// No description provided for @polygonDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zone tracée sur la carte ({count} sommets).'**
+  String polygonDescription(int count);
+
+  /// No description provided for @openActionsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 action en cours} other{{count} actions en cours}}'**
+  String openActionsCount(int count);
+
+  /// No description provided for @createCorridor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corridor d\'interdiction'**
+  String get createCorridor;
+
+  /// No description provided for @corridorDefaultName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Interdiction de perçage – {pipeId}'**
+  String corridorDefaultName(String pipeId);
+
+  /// No description provided for @bufferLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Largeur de part et d\'autre'**
+  String get bufferLabel;
+
+  /// No description provided for @bufferHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Distance de sécurité de chaque côté du tracé (les tracés sont approximatifs).'**
+  String get bufferHelp;
+
+  /// No description provided for @valBufferOutOfRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Largeur invalide (0 à 20 m).'**
+  String get valBufferOutOfRange;
+
+  /// No description provided for @valPolygonNeeds3Points.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une zone nécessite au moins 3 points.'**
+  String get valPolygonNeeds3Points;
+
+  /// No description provided for @drawZoneHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez la carte pour tracer le contour de la zone (3 points minimum).'**
+  String get drawZoneHint;
+
+  /// No description provided for @layerZones.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zones à risque'**
+  String get layerZones;
+
+  /// No description provided for @checkDrillingPoint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier un point de perçage'**
+  String get checkDrillingPoint;
+
+  /// No description provided for @drillCheckHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez l\'emplacement du perçage prévu.'**
+  String get drillCheckHint;
+
+  /// No description provided for @drillPoint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Point de perçage'**
+  String get drillPoint;
+
+  /// No description provided for @networkAtDistance.
+  ///
+  /// In fr, this message translates to:
+  /// **'{pipeId} à {meters} m'**
+  String networkAtDistance(String pipeId, String meters);
+
+  /// No description provided for @drillNothingRecordedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune zone ni réseau enregistré à moins de 2 m'**
+  String get drillNothingRecordedTitle;
+
+  /// No description provided for @drillNothingRecordedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cela ne garantit pas l\'absence de réseau : les tracés de l\'application sont incomplets ou estimés. La vérification sur site et l\'autorisation de perçage restent obligatoires.'**
+  String get drillNothingRecordedBody;
+
+  /// No description provided for @showClosedZones.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher les zones levées'**
+  String get showClosedZones;
+
+  /// No description provided for @noZones.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune zone à risque'**
+  String get noZones;
+
+  /// No description provided for @noActions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune action'**
+  String get noActions;
+
+  /// No description provided for @newAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle action'**
+  String get newAction;
+
+  /// No description provided for @actionTitleLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Action à réaliser'**
+  String get actionTitleLabel;
+
+  /// No description provided for @actionTitleHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : Marquer la zone au sol'**
+  String get actionTitleHint;
+
+  /// No description provided for @assignToMe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je suis responsable de cette action'**
+  String get assignToMe;
+
+  /// No description provided for @responsibleLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Responsable'**
+  String get responsibleLabel;
+
+  /// No description provided for @deadlineLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéance'**
+  String get deadlineLabel;
+
+  /// No description provided for @actionOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'À faire'**
+  String get actionOpen;
+
+  /// No description provided for @actionInProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get actionInProgress;
+
+  /// No description provided for @actionDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réalisée'**
+  String get actionDone;
+
+  /// No description provided for @actionValidated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validée'**
+  String get actionValidated;
+
+  /// No description provided for @actionCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulée'**
+  String get actionCancelled;
+
+  /// No description provided for @actionOverdue.
+  ///
+  /// In fr, this message translates to:
+  /// **'En retard'**
+  String get actionOverdue;
+
+  /// No description provided for @actionsActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'À traiter'**
+  String get actionsActive;
+
+  /// No description provided for @actionsCompleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminées'**
+  String get actionsCompleted;
+
+  /// No description provided for @startAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démarrer'**
+  String get startAction;
+
+  /// No description provided for @markDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marquer réalisée'**
+  String get markDone;
+
+  /// No description provided for @validateAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get validateAction;
+
+  /// No description provided for @reopen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rouvrir'**
+  String get reopen;
+
+  /// No description provided for @cancelAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler l\'action'**
+  String get cancelAction;
+
+  /// No description provided for @inspectionComments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaires d\'inspection'**
+  String get inspectionComments;
+
+  /// No description provided for @noComments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun commentaire'**
+  String get noComments;
+
+  /// No description provided for @addInspectionComment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un commentaire d\'inspection'**
+  String get addInspectionComment;
+
+  /// No description provided for @arDisclaimer.
+  ///
+  /// In fr, this message translates to:
+  /// **'La réalité augmentée positionne des informations déjà enregistrées (tracés, zones). Elle ne détecte rien sous le béton ; la précision dépend de l\'alignement.'**
+  String get arDisclaimer;
+
+  /// No description provided for @arUnavailableTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réalité augmentée indisponible'**
+  String get arUnavailableTitle;
+
+  /// No description provided for @arUnavailablePlatform.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette version propose la réalité augmentée sur iPhone / iPad (ARKit). Sur Android, aucune extension ARCore maintenue n\'est encore compatible : utilisez la carte réseau 2D.'**
+  String get arUnavailablePlatform;
+
+  /// No description provided for @arUnavailableDevice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet appareil ne prend pas en charge le suivi ARKit.'**
+  String get arUnavailableDevice;
+
+  /// No description provided for @arWouldShow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Éléments affichables : {networks} réseau(x) et {zones} zone(s) à risque active(s).'**
+  String arWouldShow(int networks, int zones);
+
+  /// No description provided for @openNetworkMap.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir la carte réseau'**
+  String get openNetworkMap;
+
+  /// No description provided for @arChooseReferences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Points d\'alignement'**
+  String get arChooseReferences;
+
+  /// No description provided for @arChooseReferencesHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins deux points de référence éloignés, accessibles au sol (poteaux, angles). Vous toucherez ensuite leur position réelle à l\'écran.'**
+  String get arChooseReferencesHelp;
+
+  /// No description provided for @arNeedReferences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez d\'abord au moins deux points de référence sur la carte réseau.'**
+  String get arNeedReferences;
+
+  /// No description provided for @arStartAlignment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Démarrer l\'alignement'**
+  String get arStartAlignment;
+
+  /// No description provided for @arTapReference.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez le sol au pied de « {name} ».'**
+  String arTapReference(String name);
+
+  /// No description provided for @arTapMarker.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez le sol à l\'emplacement du repère.'**
+  String get arTapMarker;
+
+  /// No description provided for @arAlignmentQuality.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écart d\'alignement : {cm} cm ({count} points)'**
+  String arAlignmentQuality(String cm, int count);
+
+  /// No description provided for @arAlignmentPoor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alignement imprécis : refaites-le avant de vous fier aux positions.'**
+  String get arAlignmentPoor;
+
+  /// No description provided for @arPlaceMarker.
+  ///
+  /// In fr, this message translates to:
+  /// **'Placer un repère'**
+  String get arPlaceMarker;
+
+  /// No description provided for @arRealign.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réaligner'**
+  String get arRealign;
+
+  /// No description provided for @arEstimated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Estimé (suspecté)'**
+  String get arEstimated;
+
+  /// No description provided for @arRiskAreas.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zones à risque'**
+  String get arRiskAreas;
+
+  /// No description provided for @markerFromAr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Repère placé en réalité augmentée'**
+  String get markerFromAr;
 }
 
 class _AppLocalizationsDelegate

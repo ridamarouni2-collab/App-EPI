@@ -1262,4 +1262,286 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get allMaterials => 'Tous les matériaux';
+
+  @override
+  String get hseTitle => 'Risques HSE';
+
+  @override
+  String get riskZonesTitle => 'Zones à risque';
+
+  @override
+  String get correctiveActionsTitle => 'Actions correctives';
+
+  @override
+  String get newZone => 'Nouvelle zone à risque';
+
+  @override
+  String get createZone => 'Créer la zone';
+
+  @override
+  String zoneCreated(String code) {
+    return 'Zone $code créée';
+  }
+
+  @override
+  String get zoneCode => 'Code de la zone';
+
+  @override
+  String get zoneName => 'Nom de la zone';
+
+  @override
+  String get zoneTypeLabel => 'Type de zone';
+
+  @override
+  String get riskLevelLabel => 'Niveau de risque';
+
+  @override
+  String get riskLow => 'Faible';
+
+  @override
+  String get riskMedium => 'Moyen';
+
+  @override
+  String get riskHigh => 'Élevé';
+
+  @override
+  String get riskCritical => 'Critique';
+
+  @override
+  String get zoneDrillingProhibited => 'Interdiction de perçage';
+
+  @override
+  String get zoneUndergroundUtility => 'Réseau enterré';
+
+  @override
+  String get zoneOpen => 'Active';
+
+  @override
+  String get zoneClosed => 'Levée';
+
+  @override
+  String get closeZone => 'Lever la zone';
+
+  @override
+  String get reopenZone => 'Réactiver la zone';
+
+  @override
+  String corridorBuffer(String meters) {
+    return 'Corridor ±$meters m';
+  }
+
+  @override
+  String corridorDescription(String meters) {
+    return 'Corridor d\'interdiction de ±$meters m autour du tracé du réseau (tracé figé à la création de la zone).';
+  }
+
+  @override
+  String polygonDescription(int count) {
+    return 'Zone tracée sur la carte ($count sommets).';
+  }
+
+  @override
+  String openActionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actions en cours',
+      one: '1 action en cours',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get createCorridor => 'Corridor d\'interdiction';
+
+  @override
+  String corridorDefaultName(String pipeId) {
+    return 'Interdiction de perçage – $pipeId';
+  }
+
+  @override
+  String get bufferLabel => 'Largeur de part et d\'autre';
+
+  @override
+  String get bufferHelp =>
+      'Distance de sécurité de chaque côté du tracé (les tracés sont approximatifs).';
+
+  @override
+  String get valBufferOutOfRange => 'Largeur invalide (0 à 20 m).';
+
+  @override
+  String get valPolygonNeeds3Points => 'Une zone nécessite au moins 3 points.';
+
+  @override
+  String get drawZoneHint =>
+      'Touchez la carte pour tracer le contour de la zone (3 points minimum).';
+
+  @override
+  String get layerZones => 'Zones à risque';
+
+  @override
+  String get checkDrillingPoint => 'Vérifier un point de perçage';
+
+  @override
+  String get drillCheckHint => 'Touchez l\'emplacement du perçage prévu.';
+
+  @override
+  String get drillPoint => 'Point de perçage';
+
+  @override
+  String networkAtDistance(String pipeId, String meters) {
+    return '$pipeId à $meters m';
+  }
+
+  @override
+  String get drillNothingRecordedTitle =>
+      'Aucune zone ni réseau enregistré à moins de 2 m';
+
+  @override
+  String get drillNothingRecordedBody =>
+      'Cela ne garantit pas l\'absence de réseau : les tracés de l\'application sont incomplets ou estimés. La vérification sur site et l\'autorisation de perçage restent obligatoires.';
+
+  @override
+  String get showClosedZones => 'Afficher les zones levées';
+
+  @override
+  String get noZones => 'Aucune zone à risque';
+
+  @override
+  String get noActions => 'Aucune action';
+
+  @override
+  String get newAction => 'Nouvelle action';
+
+  @override
+  String get actionTitleLabel => 'Action à réaliser';
+
+  @override
+  String get actionTitleHint => 'Ex. : Marquer la zone au sol';
+
+  @override
+  String get assignToMe => 'Je suis responsable de cette action';
+
+  @override
+  String get responsibleLabel => 'Responsable';
+
+  @override
+  String get deadlineLabel => 'Échéance';
+
+  @override
+  String get actionOpen => 'À faire';
+
+  @override
+  String get actionInProgress => 'En cours';
+
+  @override
+  String get actionDone => 'Réalisée';
+
+  @override
+  String get actionValidated => 'Validée';
+
+  @override
+  String get actionCancelled => 'Annulée';
+
+  @override
+  String get actionOverdue => 'En retard';
+
+  @override
+  String get actionsActive => 'À traiter';
+
+  @override
+  String get actionsCompleted => 'Terminées';
+
+  @override
+  String get startAction => 'Démarrer';
+
+  @override
+  String get markDone => 'Marquer réalisée';
+
+  @override
+  String get validateAction => 'Valider';
+
+  @override
+  String get reopen => 'Rouvrir';
+
+  @override
+  String get cancelAction => 'Annuler l\'action';
+
+  @override
+  String get inspectionComments => 'Commentaires d\'inspection';
+
+  @override
+  String get noComments => 'Aucun commentaire';
+
+  @override
+  String get addInspectionComment => 'Ajouter un commentaire d\'inspection';
+
+  @override
+  String get arDisclaimer =>
+      'La réalité augmentée positionne des informations déjà enregistrées (tracés, zones). Elle ne détecte rien sous le béton ; la précision dépend de l\'alignement.';
+
+  @override
+  String get arUnavailableTitle => 'Réalité augmentée indisponible';
+
+  @override
+  String get arUnavailablePlatform =>
+      'Cette version propose la réalité augmentée sur iPhone / iPad (ARKit). Sur Android, aucune extension ARCore maintenue n\'est encore compatible : utilisez la carte réseau 2D.';
+
+  @override
+  String get arUnavailableDevice =>
+      'Cet appareil ne prend pas en charge le suivi ARKit.';
+
+  @override
+  String arWouldShow(int networks, int zones) {
+    return 'Éléments affichables : $networks réseau(x) et $zones zone(s) à risque active(s).';
+  }
+
+  @override
+  String get openNetworkMap => 'Ouvrir la carte réseau';
+
+  @override
+  String get arChooseReferences => 'Points d\'alignement';
+
+  @override
+  String get arChooseReferencesHelp =>
+      'Choisissez au moins deux points de référence éloignés, accessibles au sol (poteaux, angles). Vous toucherez ensuite leur position réelle à l\'écran.';
+
+  @override
+  String get arNeedReferences =>
+      'Ajoutez d\'abord au moins deux points de référence sur la carte réseau.';
+
+  @override
+  String get arStartAlignment => 'Démarrer l\'alignement';
+
+  @override
+  String arTapReference(String name) {
+    return 'Touchez le sol au pied de « $name ».';
+  }
+
+  @override
+  String get arTapMarker => 'Touchez le sol à l\'emplacement du repère.';
+
+  @override
+  String arAlignmentQuality(String cm, int count) {
+    return 'Écart d\'alignement : $cm cm ($count points)';
+  }
+
+  @override
+  String get arAlignmentPoor =>
+      'Alignement imprécis : refaites-le avant de vous fier aux positions.';
+
+  @override
+  String get arPlaceMarker => 'Placer un repère';
+
+  @override
+  String get arRealign => 'Réaligner';
+
+  @override
+  String get arEstimated => 'Estimé (suspecté)';
+
+  @override
+  String get arRiskAreas => 'Zones à risque';
+
+  @override
+  String get markerFromAr => 'Repère placé en réalité augmentée';
 }

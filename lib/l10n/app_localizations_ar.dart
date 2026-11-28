@@ -1245,4 +1245,285 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get allMaterials => 'كل المواد';
+
+  @override
+  String get hseTitle => 'مخاطر HSE';
+
+  @override
+  String get riskZonesTitle => 'مناطق الخطر';
+
+  @override
+  String get correctiveActionsTitle => 'الإجراءات التصحيحية';
+
+  @override
+  String get newZone => 'منطقة خطر جديدة';
+
+  @override
+  String get createZone => 'إنشاء المنطقة';
+
+  @override
+  String zoneCreated(String code) {
+    return 'تم إنشاء المنطقة $code';
+  }
+
+  @override
+  String get zoneCode => 'رمز المنطقة';
+
+  @override
+  String get zoneName => 'اسم المنطقة';
+
+  @override
+  String get zoneTypeLabel => 'نوع المنطقة';
+
+  @override
+  String get riskLevelLabel => 'مستوى الخطر';
+
+  @override
+  String get riskLow => 'منخفض';
+
+  @override
+  String get riskMedium => 'متوسط';
+
+  @override
+  String get riskHigh => 'مرتفع';
+
+  @override
+  String get riskCritical => 'حرج';
+
+  @override
+  String get zoneDrillingProhibited => 'منع الحفر';
+
+  @override
+  String get zoneUndergroundUtility => 'شبكة مدفونة';
+
+  @override
+  String get zoneOpen => 'نشطة';
+
+  @override
+  String get zoneClosed => 'مرفوعة';
+
+  @override
+  String get closeZone => 'رفع المنطقة';
+
+  @override
+  String get reopenZone => 'إعادة تفعيل المنطقة';
+
+  @override
+  String corridorBuffer(String meters) {
+    return 'ممر ±$meters م';
+  }
+
+  @override
+  String corridorDescription(String meters) {
+    return 'ممر منع بعرض ±$meters م حول مسار الشبكة (المسار مثبت عند إنشاء المنطقة).';
+  }
+
+  @override
+  String polygonDescription(int count) {
+    return 'منطقة مرسومة على الخريطة ($count رؤوس).';
+  }
+
+  @override
+  String openActionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إجراءات جارية',
+      one: 'إجراء واحد جارٍ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get createCorridor => 'ممر منع الحفر';
+
+  @override
+  String corridorDefaultName(String pipeId) {
+    return 'منع الحفر – $pipeId';
+  }
+
+  @override
+  String get bufferLabel => 'العرض من كل جانب';
+
+  @override
+  String get bufferHelp =>
+      'مسافة الأمان من كل جانب من المسار (المسارات تقريبية).';
+
+  @override
+  String get valBufferOutOfRange => 'عرض غير صالح (0 إلى 20 م).';
+
+  @override
+  String get valPolygonNeeds3Points => 'تتطلب المنطقة 3 نقاط على الأقل.';
+
+  @override
+  String get drawZoneHint =>
+      'المس الخريطة لرسم حدود المنطقة (3 نقاط على الأقل).';
+
+  @override
+  String get layerZones => 'مناطق الخطر';
+
+  @override
+  String get checkDrillingPoint => 'فحص نقطة حفر';
+
+  @override
+  String get drillCheckHint => 'المس موقع الحفر المخطط له.';
+
+  @override
+  String get drillPoint => 'نقطة الحفر';
+
+  @override
+  String networkAtDistance(String pipeId, String meters) {
+    return '$pipeId على بعد $meters م';
+  }
+
+  @override
+  String get drillNothingRecordedTitle =>
+      'لا توجد منطقة أو شبكة مسجلة على بعد أقل من 2 م';
+
+  @override
+  String get drillNothingRecordedBody =>
+      'هذا لا يضمن عدم وجود شبكة: مسارات التطبيق غير كاملة أو تقديرية. يبقى التحقق الميداني وإذن الحفر إلزاميين.';
+
+  @override
+  String get showClosedZones => 'إظهار المناطق المرفوعة';
+
+  @override
+  String get noZones => 'لا توجد مناطق خطر';
+
+  @override
+  String get noActions => 'لا توجد إجراءات';
+
+  @override
+  String get newAction => 'إجراء جديد';
+
+  @override
+  String get actionTitleLabel => 'الإجراء المطلوب';
+
+  @override
+  String get actionTitleHint => 'مثال: تعليم المنطقة على الأرض';
+
+  @override
+  String get assignToMe => 'أنا المسؤول عن هذا الإجراء';
+
+  @override
+  String get responsibleLabel => 'المسؤول';
+
+  @override
+  String get deadlineLabel => 'الموعد النهائي';
+
+  @override
+  String get actionOpen => 'للتنفيذ';
+
+  @override
+  String get actionInProgress => 'جارٍ';
+
+  @override
+  String get actionDone => 'منجز';
+
+  @override
+  String get actionValidated => 'معتمد';
+
+  @override
+  String get actionCancelled => 'ملغى';
+
+  @override
+  String get actionOverdue => 'متأخر';
+
+  @override
+  String get actionsActive => 'للمعالجة';
+
+  @override
+  String get actionsCompleted => 'المنجزة';
+
+  @override
+  String get startAction => 'بدء';
+
+  @override
+  String get markDone => 'تحديد كمنجز';
+
+  @override
+  String get validateAction => 'اعتماد';
+
+  @override
+  String get reopen => 'إعادة فتح';
+
+  @override
+  String get cancelAction => 'إلغاء الإجراء';
+
+  @override
+  String get inspectionComments => 'تعليقات التفتيش';
+
+  @override
+  String get noComments => 'لا توجد تعليقات';
+
+  @override
+  String get addInspectionComment => 'إضافة تعليق تفتيش';
+
+  @override
+  String get arDisclaimer =>
+      'يضع الواقع المعزز معلومات مسجلة مسبقًا (مسارات، مناطق). لا يكشف أي شيء تحت الخرسانة؛ وتعتمد الدقة على المحاذاة.';
+
+  @override
+  String get arUnavailableTitle => 'الواقع المعزز غير متاح';
+
+  @override
+  String get arUnavailablePlatform =>
+      'يتوفر الواقع المعزز في هذا الإصدار على iPhone / iPad (ARKit). على Android، لا توجد بعد إضافة ARCore متوافقة ومدعومة: استخدم خريطة الشبكة ثنائية الأبعاد.';
+
+  @override
+  String get arUnavailableDevice => 'هذا الجهاز لا يدعم تتبع ARKit.';
+
+  @override
+  String arWouldShow(int networks, int zones) {
+    return 'العناصر القابلة للعرض: $networks شبكة و$zones منطقة خطر نشطة.';
+  }
+
+  @override
+  String get openNetworkMap => 'فتح خريطة الشبكة';
+
+  @override
+  String get arChooseReferences => 'نقاط المحاذاة';
+
+  @override
+  String get arChooseReferencesHelp =>
+      'اختر نقطتين مرجعيتين متباعدتين على الأقل يمكن الوصول إليهما على الأرض (أعمدة، زوايا). ستلمس بعد ذلك موقعهما الحقيقي على الشاشة.';
+
+  @override
+  String get arNeedReferences =>
+      'أضف أولاً نقطتين مرجعيتين على الأقل في خريطة الشبكة.';
+
+  @override
+  String get arStartAlignment => 'بدء المحاذاة';
+
+  @override
+  String arTapReference(String name) {
+    return 'المس الأرض عند « $name ».';
+  }
+
+  @override
+  String get arTapMarker => 'المس الأرض في موقع العلامة.';
+
+  @override
+  String arAlignmentQuality(String cm, int count) {
+    return 'انحراف المحاذاة: $cm سم ($count نقاط)';
+  }
+
+  @override
+  String get arAlignmentPoor =>
+      'المحاذاة غير دقيقة: أعدها قبل الاعتماد على المواقع.';
+
+  @override
+  String get arPlaceMarker => 'وضع علامة';
+
+  @override
+  String get arRealign => 'إعادة المحاذاة';
+
+  @override
+  String get arEstimated => 'تقديري (مشتبه به)';
+
+  @override
+  String get arRiskAreas => 'مناطق الخطر';
+
+  @override
+  String get markerFromAr => 'علامة موضوعة بالواقع المعزز';
 }

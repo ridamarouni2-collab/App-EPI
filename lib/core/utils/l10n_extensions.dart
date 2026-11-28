@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/ai_observation.dart';
 import '../../models/app_user.dart';
+import '../../models/corrective_action.dart';
+import '../../models/risk_zone.dart';
 import '../../models/pipe_enums.dart';
 import '../../models/verification_status.dart';
 import '../../repositories/auth_repository.dart';
@@ -164,6 +166,34 @@ String validationMessage(AppLocalizations l10n, String code) => switch (code) {
       'pipe_id_required' || 'name_required' || 'reference_required' || 'title_required' || 'code_required' =>
         l10n.fieldRequired,
       'route_needs_2_points' => l10n.valRouteNeeds2Points,
+      'polygon_needs_3_points' => l10n.valPolygonNeeds3Points,
+      'buffer_out_of_range' => l10n.valBufferOutOfRange,
       'calibration_points_identical' => l10n.valCalibrationIdentical,
       _ => code,
     };
+
+extension RiskLevelL10n on RiskLevel {
+  String label(AppLocalizations l10n) => switch (this) {
+        RiskLevel.low => l10n.riskLow,
+        RiskLevel.medium => l10n.riskMedium,
+        RiskLevel.high => l10n.riskHigh,
+        RiskLevel.critical => l10n.riskCritical,
+      };
+}
+
+extension RiskZoneTypeL10n on RiskZoneType {
+  String label(AppLocalizations l10n) => switch (this) {
+        RiskZoneType.drillingProhibited => l10n.zoneDrillingProhibited,
+        RiskZoneType.undergroundUtility => l10n.zoneUndergroundUtility,
+      };
+}
+
+extension ActionStatusL10n on ActionStatus {
+  String label(AppLocalizations l10n) => switch (this) {
+        ActionStatus.open => l10n.actionOpen,
+        ActionStatus.inProgress => l10n.actionInProgress,
+        ActionStatus.done => l10n.actionDone,
+        ActionStatus.validated => l10n.actionValidated,
+        ActionStatus.cancelled => l10n.actionCancelled,
+      };
+}

@@ -66,3 +66,24 @@ class DrawingTransform {
     return RoutePoint(ar * pr - ai * pi + br, ar * pi + ai * pr + bi);
   }
 }
+
+/// Ray-casting point-in-polygon test.
+bool pointInPolygon(RoutePoint p, List<RoutePoint> poly) {
+  var inside = false;
+  for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    final a = poly[i], b = poly[j];
+    if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+/// Shortest distance (metres, local frame) from [p] to a polyline.
+double distanceToPolyline(RoutePoint p, List<RoutePoint> line) {
+  if (line.isEmpty) return double.infinity;
+  if (line.length == 1) return _dist(p.x, p.y, line.first.x, line.first.y);
+  var best = double.infinity;
+  for (var i = 1; i < line.length; i++) {
+    best = math.min(best, distanceToSegment(p.x, p.y, line[i - 1].x, line[i - 1].y, line[i].x, line[i].y));
+  }
+  return best;
+}

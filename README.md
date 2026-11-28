@@ -11,7 +11,19 @@ Flutter app (Android & iOS) that helps industrial maintenance and HSE teams **in
 > | `physically_verified` | confirmed on site (excavation, inspection camera, GPR…) | green |
 > | `rejected` | investigated and ruled out | grey |
 
-## Status: Phase 5 complete (network mapping)
+## Status: Phase 6 complete (HSE risk management, AR)
+
+### Phase 6
+
+| Done in Phase 6 | Notes |
+|---|---|
+| Risk zones | Polygon drawn on the map, or **no-drill corridor of ± N m** generated from a network's route (route frozen at creation). Type (drilling prohibited / underground utility), level (low → critical), active / lifted. Red overlays on the map, darker by level. |
+| Drilling check | Tap a planned drilling point. Inside an open zone, or within 2 m of any recorded route (rejected excluded), the app shows the red **"AVERTISSEMENT : Réseau enterré possible. Ne pas percer avant vérification et autorisation."** It **never says "safe"**: a clear result states that recorded routes are incomplete or estimated and that verification and authorisation remain mandatory. |
+| Corrective actions | Title, description, responsible person (free name, or "me"), deadline, linked zone. Workflow: to do → in progress → done → **validated (HSE/admin only, signed and commented)**, or cancelled. Overdue actions are flagged; tabs and filters. |
+| Inspection comments | Append-only log on each zone, with author and time. The server refuses to remove entries. |
+| AR (ARKit, iOS) | Align with ≥ 2 reference points tapped on the floor (least-squares fit, **error shown in cm**, re-alignment asked above 25 cm). Routes shown as tubes: **orange** estimated, **blue** documented, **green** verified, **red** risk zones; each run uses its own evidence level. Markers placed in AR are saved as reference points. **Not run on an iPhone yet** (no Mac here). See **[docs/AR.md](docs/AR.md)**. |
+| AR on Android | **Not available**: no maintained ARCore plugin works with current Flutter (all require Dart < 3). The screen says so and links to the 2D map. The overlay geometry is platform-independent, ready for a native ARCore module. |
+| Android build | The app now **compiles to an APK** (Android SDK 36, min SDK 24), and the permissions, label and empty Maps-key slot were checked in the compiled manifest. **Not yet run on a phone.** |
 
 ### Phase 5
 
@@ -116,6 +128,12 @@ Phase 5, recorded in Chromium. A route drawn by tapping with named start and end
 |---|---|
 | ![](docs/screenshots/14_network_map.png) | ![](docs/screenshots/15_network_form.png) |
 
+Phase 6, drilling check in Chromium. Inside a no-drill zone, and far from anything (never "safe"):
+
+| Inside a zone | Nothing recorded |
+|---|---|
+| ![](docs/screenshots/16_drill_warning.png) | ![](docs/screenshots/17_drill_clear.png) |
+
 ## Architecture
 
 The code is organised by feature, with layers inside each feature: **presentation → application (Riverpod state) → repositories (interfaces) → models**. The UI never talks to a backend directly. It depends on repository interfaces, so Firebase (Phase 2) and later a GPR device integration can be plugged in without touching the screens.
@@ -149,6 +167,9 @@ firestore.rules, storage.rules # server-side security (tested in test_rules/)
     history/                   # session history with search & filters
     ai_analysis/               # analysis service, per-photo analysis, observations list & review
     network_map/               # network service, local map canvas, GPS map, forms, calibration, list
+    hse_risk/                  # zones, drilling check, corrective actions, zone log
+    ar_visualization/          # AR screen + ARKit view
+  core/ar/                     # alignment, overlay scene, session (pure Dart)
   core/vision/                 # VisualAnalyzer interface + surface-cv analyzer
     scanner/ ai_analysis/ network_map/ ar_visualization/
     hse_risk/ history/ reports/   # added in later phases
@@ -171,7 +192,7 @@ firestore.rules, storage.rules # server-side security (tested in test_rules/)
 | **3** ✅ | Camera scanner (photo, video, flashlight), scan sessions, GPS + timestamp, manual image annotation, history, sites |
 | **4** ✅ | On-device visual analysis of surface evidence (heuristic analyzer + manual observations + review); results stored as `suspected` only. Trained-model plug-in documented. |
 | **5** ✅ | Local-grid network map with reference points and calibrated drawings, route drawing, per-segment evidence, GPS mode via Google Maps (key required) |
-| 6 | AR overlays (ARCore/ARKit) for markers and recorded routes, colour-coded by status; HSE module (no-drill zones, risk classes, corrective actions, deadlines, validation) |
+| **6** ✅ | HSE module (zones, corridors, drilling check, corrective actions, inspection log); AR on iOS (ARKit), Android AR pending a maintained ARCore plugin |
 | 7 | PDF reports with signatures, tests, performance, store deployment |
 
 ## Development
@@ -179,18 +200,19 @@ firestore.rules, storage.rules # server-side security (tested in test_rules/)
 ```bash
 flutter pub get
 flutter analyze                     # expected: No issues found
-flutter test                        # 127 unit + widget tests
+flutter test                        # 152 unit + widget tests
+flutter build apk --debug           # Android build (needs the Android SDK)
 flutter run                         # demo mode
 flutter run --dart-define-from-file=config/firebase.json   # Firebase mode
 
 # Server side (Java 21 + Node 22, uses the Firebase emulators, no cloud project needed)
-(cd test_rules && npm ci && npm test)   # 36 Firestore + Storage security-rules tests
+(cd test_rules && npm ci && npm test)   # 38 Firestore + Storage security-rules tests
 (cd functions && npm ci && npm test)    # 7 Cloud Functions integration tests
 ```
 
 | Suite | What it covers |
 |---|---|
-| Flutter (127) | Phase 5: geometry (lengths, haversine, exact drawing calibration incl. rotation and the y-flip, canvas matrix = calibration ∘ frame), hit testing, segment evidence inheritance / override / detachment, drawing import, map UI flow (form rules, route drawing, segment proof, list), inspector limits, calibration UI, reference point by keyboard, GPS-mode notice, Arabic small screen. Phase 4: analyzer on synthetic photos (no false positives on plain or unevenly lit concrete; markings incl. on an epoxy floor, cracks, stains, circles; score caps; resolution independence; unreadable images), observation invariants, save/review service, analysis UI flow, manual observation, review permissions. Phase 3: full scan flow (site → session → capture screen → history → detail → viewer → annotation → close), capture queue (GPS / no GPS / gallery / rejected file / retry), file-type detection, history filters, sites, Arabic small screen. Models and evidence rules. A shared repository contract run against **both** Firestore (fake) and the in-memory demo store (metadata, audit, concurrency, validation, deletion). Firebase auth (claims, pending accounts, error mapping, no account enumeration). Dashboard counts. Media upload and cleanup. UI flows in demo and Firebase mode, RTL, small screens, deep links. |
-| Security rules (36) | Phase 5: reference points and drawings limited to documentation roles, drawing file immutable, drawing upload type and write-once. Phase 4: hypotheses can never be documented or verified, score/manual consistency, review by allowed roles only. Phase 3: who may annotate and close sessions, annotation limits, fixed provenance. |
+| Flutter (152) | Phase 6: point-in-polygon / corridor, drilling check (boundaries, closed zones, rejected routes, 2 m threshold), zone log, action workflow and overdue; AR alignment (exact, handedness, noisy least squares, inverse, degenerate cases), cylinder transforms, scene colours and corridor edges, AR session steps; HSE UI flows (corridor from network, drilling warning and "never safe" notice, polygon zone, action, comment, validation, role limits), AR screen on unsupported platforms. Phase 5: geometry (lengths, haversine, exact drawing calibration incl. rotation and the y-flip, canvas matrix = calibration ∘ frame), hit testing, segment evidence inheritance / override / detachment, drawing import, map UI flow (form rules, route drawing, segment proof, list), inspector limits, calibration UI, reference point by keyboard, GPS-mode notice, Arabic small screen. Phase 4: analyzer on synthetic photos (no false positives on plain or unevenly lit concrete; markings incl. on an epoxy floor, cracks, stains, circles; score caps; resolution independence; unreadable images), observation invariants, save/review service, analysis UI flow, manual observation, review permissions. Phase 3: full scan flow (site → session → capture screen → history → detail → viewer → annotation → close), capture queue (GPS / no GPS / gallery / rejected file / retry), file-type detection, history filters, sites, Arabic small screen. Models and evidence rules. A shared repository contract run against **both** Firestore (fake) and the in-memory demo store (metadata, audit, concurrency, validation, deletion). Firebase auth (claims, pending accounts, error mapping, no account enumeration). Dashboard counts. Media upload and cleanup. UI flows in demo and Firebase mode, RTL, small screens, deep links. |
+| Security rules (38) | Phase 6: zone geometry and drilling flag validated, append-only log, frozen geometry, HSE/admin only. Phase 5: reference points and drawings limited to documentation roles, drawing file immutable, drawing upload type and write-once. Phase 4: hypotheses can never be documented or verified, score/manual consistency, review by allowed roles only. Phase 3: who may annotate and close sessions, annotation limits, fixed provenance. |
 | (Phase 2) | Run on the real rules engine (emulator): role permissions, mandatory and immutable audit entries, metadata spoofing, evidence rules, write-once media, closed collections. |
 | Cloud Functions (7) | Role assignment and claims, non-admin refusal, input validation, self-lockout, enabling/disabling accounts, audit entries, profile created on sign-up. |

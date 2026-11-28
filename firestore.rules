@@ -166,12 +166,24 @@ service cloud.firestore {
       allow delete: if isAdmin() && validDelete('pipe_segments', id);
     }
 
+    function validZone(d) {
+      return d.risk_level in ['low', 'medium', 'high', 'critical']
+        && d.zone_type in ['drilling_prohibited', 'underground_utility']
+        && d.status in ['open', 'closed']
+        && (d.zone_type != 'drilling_prohibited' || d.drilling_prohibited == true)
+        && (d.get('geometry', 'polygon') == 'polygon'
+              ? d.polygon.size() >= 3
+              : (d.corridor_route.size() >= 2 && d.buffer_m is number && d.buffer_m > 0 && d.buffer_m <= 20));
+    }
+
     match /risk_zones/{id} {
       allow read: if isMember();
-      allow create: if isHseOrAdmin() && validCreate('risk_zones', id)
-        && request.resource.data.risk_level in ['low', 'medium', 'high', 'critical'];
-      allow update: if isHseOrAdmin() && validUpdate('risk_zones', id)
-        && request.resource.data.risk_level in ['low', 'medium', 'high', 'critical'];
+      allow create: if isHseOrAdmin() && validCreate('risk_zones', id) && validZone(request.resource.data)
+        && request.resource.data.status == 'open';
+      // The inspection log is append-only: entries can never be removed.
+      allow update: if isHseOrAdmin() && validUpdate('risk_zones', id) && validZone(request.resource.data)
+        && request.resource.data.get('journal', []).size() >= resource.data.get('journal', []).size()
+        && !changed('geometry') && !changed('polygon') && !changed('corridor_route') && !changed('buffer_m');
       allow delete: if isAdmin() && validDelete('risk_zones', id);
     }
 

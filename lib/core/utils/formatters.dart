@@ -19,3 +19,6 @@ String formatPosition(GeoPosition p) =>
     '${p.latitude.toStringAsFixed(6)}, ${p.longitude.toStringAsFixed(6)}';
 
 String formatAccuracy(double meters) => meters.toStringAsFixed(meters < 10 ? 1 : 0);
+
+String formatDate(BuildContext context, DateTime t) =>
+    DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(t);

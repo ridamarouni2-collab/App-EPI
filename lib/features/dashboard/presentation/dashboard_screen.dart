@@ -186,8 +186,20 @@ class DashboardScreen extends ConsumerWidget {
             plannedPhase: 5,
             onTap: () => context.push(AppRoutes.map),
           ),
-          ModuleTile(label: l10n.moduleAr, icon: Icons.view_in_ar_outlined, plannedPhase: 6),
-          ModuleTile(label: l10n.moduleHse, icon: Icons.health_and_safety_outlined, plannedPhase: 6),
+          ModuleTile(
+            key: const Key('module.ar'),
+            label: l10n.moduleAr,
+            icon: Icons.view_in_ar_outlined,
+            plannedPhase: 6,
+            onTap: () => context.push(AppRoutes.ar),
+          ),
+          ModuleTile(
+            key: const Key('module.hse'),
+            label: l10n.moduleHse,
+            icon: Icons.health_and_safety_outlined,
+            plannedPhase: 6,
+            onTap: () => context.push(AppRoutes.hse),
+          ),
           ModuleTile(
             key: const Key('module.history'),
             label: l10n.moduleHistory,

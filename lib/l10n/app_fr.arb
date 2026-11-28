@@ -592,5 +592,166 @@
   "valRouteNeeds2Points": "Un tracé nécessite au moins 2 points.",
   "invalidNumber": "Nombre invalide",
   "filterAllMasc": "Tous",
-  "allMaterials": "Tous les matériaux"
+  "allMaterials": "Tous les matériaux",
+  "hseTitle": "Risques HSE",
+  "riskZonesTitle": "Zones à risque",
+  "correctiveActionsTitle": "Actions correctives",
+  "newZone": "Nouvelle zone à risque",
+  "createZone": "Créer la zone",
+  "zoneCreated": "Zone {code} créée",
+  "@zoneCreated": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "zoneCode": "Code de la zone",
+  "zoneName": "Nom de la zone",
+  "zoneTypeLabel": "Type de zone",
+  "riskLevelLabel": "Niveau de risque",
+  "riskLow": "Faible",
+  "riskMedium": "Moyen",
+  "riskHigh": "Élevé",
+  "riskCritical": "Critique",
+  "zoneDrillingProhibited": "Interdiction de perçage",
+  "zoneUndergroundUtility": "Réseau enterré",
+  "zoneOpen": "Active",
+  "zoneClosed": "Levée",
+  "closeZone": "Lever la zone",
+  "reopenZone": "Réactiver la zone",
+  "corridorBuffer": "Corridor ±{meters} m",
+  "@corridorBuffer": {
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "corridorDescription": "Corridor d'interdiction de ±{meters} m autour du tracé du réseau (tracé figé à la création de la zone).",
+  "@corridorDescription": {
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "polygonDescription": "Zone tracée sur la carte ({count} sommets).",
+  "@polygonDescription": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openActionsCount": "{count, plural, =1{1 action en cours} other{{count} actions en cours}}",
+  "@openActionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "createCorridor": "Corridor d'interdiction",
+  "corridorDefaultName": "Interdiction de perçage – {pipeId}",
+  "@corridorDefaultName": {
+    "placeholders": {
+      "pipeId": {
+        "type": "String"
+      }
+    }
+  },
+  "bufferLabel": "Largeur de part et d'autre",
+  "bufferHelp": "Distance de sécurité de chaque côté du tracé (les tracés sont approximatifs).",
+  "valBufferOutOfRange": "Largeur invalide (0 à 20 m).",
+  "valPolygonNeeds3Points": "Une zone nécessite au moins 3 points.",
+  "drawZoneHint": "Touchez la carte pour tracer le contour de la zone (3 points minimum).",
+  "layerZones": "Zones à risque",
+  "checkDrillingPoint": "Vérifier un point de perçage",
+  "drillCheckHint": "Touchez l'emplacement du perçage prévu.",
+  "drillPoint": "Point de perçage",
+  "networkAtDistance": "{pipeId} à {meters} m",
+  "@networkAtDistance": {
+    "placeholders": {
+      "pipeId": {
+        "type": "String"
+      },
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "drillNothingRecordedTitle": "Aucune zone ni réseau enregistré à moins de 2 m",
+  "drillNothingRecordedBody": "Cela ne garantit pas l'absence de réseau : les tracés de l'application sont incomplets ou estimés. La vérification sur site et l'autorisation de perçage restent obligatoires.",
+  "showClosedZones": "Afficher les zones levées",
+  "noZones": "Aucune zone à risque",
+  "noActions": "Aucune action",
+  "newAction": "Nouvelle action",
+  "actionTitleLabel": "Action à réaliser",
+  "actionTitleHint": "Ex. : Marquer la zone au sol",
+  "assignToMe": "Je suis responsable de cette action",
+  "responsibleLabel": "Responsable",
+  "deadlineLabel": "Échéance",
+  "actionOpen": "À faire",
+  "actionInProgress": "En cours",
+  "actionDone": "Réalisée",
+  "actionValidated": "Validée",
+  "actionCancelled": "Annulée",
+  "actionOverdue": "En retard",
+  "actionsActive": "À traiter",
+  "actionsCompleted": "Terminées",
+  "startAction": "Démarrer",
+  "markDone": "Marquer réalisée",
+  "validateAction": "Valider",
+  "reopen": "Rouvrir",
+  "cancelAction": "Annuler l'action",
+  "inspectionComments": "Commentaires d'inspection",
+  "noComments": "Aucun commentaire",
+  "addInspectionComment": "Ajouter un commentaire d'inspection",
+  "arDisclaimer": "La réalité augmentée positionne des informations déjà enregistrées (tracés, zones). Elle ne détecte rien sous le béton ; la précision dépend de l'alignement.",
+  "arUnavailableTitle": "Réalité augmentée indisponible",
+  "arUnavailablePlatform": "Cette version propose la réalité augmentée sur iPhone / iPad (ARKit). Sur Android, aucune extension ARCore maintenue n'est encore compatible : utilisez la carte réseau 2D.",
+  "arUnavailableDevice": "Cet appareil ne prend pas en charge le suivi ARKit.",
+  "arWouldShow": "Éléments affichables : {networks} réseau(x) et {zones} zone(s) à risque active(s).",
+  "@arWouldShow": {
+    "placeholders": {
+      "networks": {
+        "type": "int"
+      },
+      "zones": {
+        "type": "int"
+      }
+    }
+  },
+  "openNetworkMap": "Ouvrir la carte réseau",
+  "arChooseReferences": "Points d'alignement",
+  "arChooseReferencesHelp": "Choisissez au moins deux points de référence éloignés, accessibles au sol (poteaux, angles). Vous toucherez ensuite leur position réelle à l'écran.",
+  "arNeedReferences": "Ajoutez d'abord au moins deux points de référence sur la carte réseau.",
+  "arStartAlignment": "Démarrer l'alignement",
+  "arTapReference": "Touchez le sol au pied de « {name} ».",
+  "@arTapReference": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "arTapMarker": "Touchez le sol à l'emplacement du repère.",
+  "arAlignmentQuality": "Écart d'alignement : {cm} cm ({count} points)",
+  "@arAlignmentQuality": {
+    "placeholders": {
+      "cm": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "arAlignmentPoor": "Alignement imprécis : refaites-le avant de vous fier aux positions.",
+  "arPlaceMarker": "Placer un repère",
+  "arRealign": "Réaligner",
+  "arEstimated": "Estimé (suspecté)",
+  "arRiskAreas": "Zones à risque",
+  "markerFromAr": "Repère placé en réalité augmentée"
 }

@@ -117,8 +117,12 @@ void main() {
     await pumpApp(tester, prefs: {'auth.demoSessionEmail': 'inspecteur@demo.local'}, extraOverrides: overrides);
     containerOf(tester).read(routerProvider).go(AppRoutes.map);
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('map.add')), findsNothing, reason: 'no reference / drawing import');
-    await tester.tap(find.byKey(const Key('map.newNetwork')));
+    await tester.tap(find.byKey(const Key('map.add')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('map.add.reference')), findsNothing, reason: 'no reference / drawing import');
+    expect(find.byKey(const Key('map.add.drawing')), findsNothing);
+    expect(find.byKey(const Key('map.add.zone')), findsNothing);
+    await tester.tap(find.byKey(const Key('map.add.network')));
     await tester.pumpAndSettle();
     expect(find.textContaining('vous enregistrez des hypothèses'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('evidence.status.visualObservation')));

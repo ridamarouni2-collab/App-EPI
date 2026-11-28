@@ -10,6 +10,8 @@ import '../../../core/widgets/status_chip.dart';
 import '../../../models/geo.dart';
 import '../../../models/map_reference.dart';
 import '../../../models/pipe_network.dart';
+import '../../../models/risk_zone.dart';
+import '../../hse_risk/presentation/hse_widgets.dart' show RiskLevelColor;
 import '../../../models/site_drawing.dart';
 import '../../../models/verification_status.dart';
 import '../application/network_service.dart';
@@ -54,15 +56,17 @@ class DrawingLayer {
 }
 
 class MapLayers {
-  const MapLayers({this.drawing = true, this.references = true, this.rejected = true});
+  const MapLayers({this.drawing = true, this.references = true, this.rejected = true, this.zones = true});
   final bool drawing;
   final bool references;
   final bool rejected;
+  final bool zones;
 
-  MapLayers copyWith({bool? drawing, bool? references, bool? rejected}) => MapLayers(
+  MapLayers copyWith({bool? drawing, bool? references, bool? rejected, bool? zones}) => MapLayers(
         drawing: drawing ?? this.drawing,
         references: references ?? this.references,
         rejected: rejected ?? this.rejected,
+        zones: zones ?? this.zones,
       );
 }
 
@@ -75,6 +79,9 @@ class LocalMapPainter extends CustomPainter {
     required this.layers,
     required this.dark,
     required this.labels,
+    this.zones = const [],
+    this.drillPoint,
+    this.draftClosed = false,
     this.drawing,
     this.selectedNetworkId,
     this.selectedSegment,
@@ -91,6 +98,15 @@ class LocalMapPainter extends CustomPainter {
   final String? selectedNetworkId;
   final int? selectedSegment;
   final List<RoutePoint>? draft;
+
+  /// Open risk zones (red overlays).
+  final List<RiskZone> zones;
+
+  /// Last checked drilling point, if any.
+  final RoutePoint? drillPoint;
+
+  /// Draw the draft as a closed polygon (zone drawing).
+  final bool draftClosed;
 
   /// Localized marker labels: (start, end).
   final (String, String) labels;
@@ -110,6 +126,11 @@ class LocalMapPainter extends CustomPainter {
         ..restore();
     }
 
+    if (layers.zones) {
+      for (final z in zones) {
+        if (z.isOpen) _zone(canvas, z);
+      }
+    }
     _origin(canvas);
     if (layers.references) {
       for (final r in references) {
@@ -122,6 +143,50 @@ class LocalMapPainter extends CustomPainter {
     }
     final dr = draft;
     if (dr != null && dr.isNotEmpty) _draft(canvas, dr);
+    final dp = drillPoint;
+    if (dp != null) {
+      final c = frame.toCanvas(dp);
+      final p = Paint()
+        ..color = Colors.black
+        ..strokeWidth = 2.5;
+      canvas
+        ..drawCircle(c, 9, Paint()..color = Colors.white)
+        ..drawCircle(c, 9, p..style = PaintingStyle.stroke)
+        ..drawLine(c.translate(-14, 0), c.translate(14, 0), p)
+        ..drawLine(c.translate(0, -14), c.translate(0, 14), p);
+    }
+  }
+
+  void _zone(Canvas canvas, RiskZone z) {
+    final color = z.riskLevel.color;
+    switch (z.geometry) {
+      case ZoneGeometry.polygon:
+        if (z.polygon.length < 3) return;
+        final path = Path()..addPolygon([for (final p in z.polygon) frame.toCanvas(p)], true);
+        canvas
+          ..drawPath(path, Paint()..color = color.withValues(alpha: 0.22))
+          ..drawPath(path, Paint()
+            ..color = color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5);
+        _text(canvas, z.code, frame.toCanvas(z.polygon.first).translate(4, 4), 11, color, bold: true);
+      case ZoneGeometry.corridor:
+        final pts = z.corridorRoute;
+        if (pts.length < 2) return;
+        final path = Path()..moveTo(frame.toCanvas(pts.first).dx, frame.toCanvas(pts.first).dy);
+        for (final p in pts.skip(1)) {
+          final c = frame.toCanvas(p);
+          path.lineTo(c.dx, c.dy);
+        }
+        // Width = 2 × buffer: every point painted is within the buffer.
+        canvas.drawPath(path, Paint()
+          ..color = color.withValues(alpha: 0.20)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2 * (z.bufferMeters ?? 0) * frame.ppm
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round);
+        _text(canvas, z.code, frame.toCanvas(pts.first).translate(6, 8), 11, color, bold: true);
+    }
   }
 
   void _grid(Canvas canvas, Size size) {
@@ -214,11 +279,12 @@ class LocalMapPainter extends CustomPainter {
 
   void _draft(Canvas canvas, List<RoutePoint> pts) {
     final p = Paint()
-      ..color = AppColors.orange
+      ..color = draftClosed ? AppColors.red : AppColors.orange
       ..strokeWidth = 3;
     for (var i = 0; i + 1 < pts.length; i++) {
       _dashedLine(canvas, frame.toCanvas(pts[i]), frame.toCanvas(pts[i + 1]), p);
     }
+    if (draftClosed && pts.length >= 3) _dashedLine(canvas, frame.toCanvas(pts.last), frame.toCanvas(pts.first), p);
     for (final pt in pts) {
       canvas.drawCircle(frame.toCanvas(pt), 5, Paint()..color = AppColors.orange);
     }

@@ -127,7 +127,8 @@ test('inspectors record hypotheses; confirming needs maintenance / HSE / admin',
 
 // ---------- Role permissions ----------
 test('only HSE / administrators manage risk zones', async () => {
-  const zone = { code: 'RZ-1', name: 'Zone', zone_type: 'drilling_prohibited', risk_level: 'high', status: 'open' };
+  const zone = { code: 'RZ-1', name: 'Zone', zone_type: 'drilling_prohibited', risk_level: 'high', status: 'open',
+    geometry: 'polygon', polygon: [{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 3 }], drilling_prohibited: true, journal: [] };
   for (const role of ['inspector', 'maintenance']) {
     const { fs, opts } = as(role, role);
     await assertFails(createRecord(fs, 'risk_zones', zone, opts));
@@ -324,4 +325,34 @@ test('network depth / status rules still hold for routes drawn on the map', asyn
   await assertSucceeds(createRecord(mnt.fs, 'pipe_networks',
     network({ route_coordinates: [{ x: 0, y: 0 }, { x: 5, y: 0 }], start_label: 'V12', end_label: 'R3',
       source_type: 'engineering_drawing', verification_status: 'documented', known_depth: 0.8, depth_reference: 'P-104' }), mnt.opts));
+});
+
+// ---------- Phase 6: HSE zones ----------
+const zoneDoc = (over = {}) => ({
+  code: 'NP-1', name: 'Corridor', zone_type: 'drilling_prohibited', risk_level: 'critical', status: 'open',
+  geometry: 'corridor', polygon: [], corridor_route: [{ x: 0, y: 0 }, { x: 10, y: 0 }], buffer_m: 1.5,
+  drilling_prohibited: true, journal: [], ...over,
+});
+
+test('zone geometry and drilling flag are validated', async () => {
+  const hse = as('hse', 'hse');
+  await assertSucceeds(createRecord(hse.fs, 'risk_zones', zoneDoc(), hse.opts));
+  await assertFails(createRecord(hse.fs, 'risk_zones', zoneDoc({ buffer_m: 0 }), hse.opts));
+  await assertFails(createRecord(hse.fs, 'risk_zones', zoneDoc({ buffer_m: 50 }), hse.opts));
+  await assertFails(createRecord(hse.fs, 'risk_zones', zoneDoc({ corridor_route: [{ x: 0, y: 0 }] }), hse.opts));
+  await assertFails(createRecord(hse.fs, 'risk_zones', zoneDoc({ geometry: 'polygon', polygon: [{ x: 0, y: 0 }, { x: 1, y: 1 }] }), hse.opts));
+  await assertFails(createRecord(hse.fs, 'risk_zones', zoneDoc({ drilling_prohibited: false }), hse.opts));
+  await assertFails(createRecord(hse.fs, 'risk_zones', zoneDoc({ status: 'closed' }), hse.opts));
+});
+
+test('zone log is append-only and geometry is frozen', async () => {
+  const hse = as('hse', 'hse');
+  const ref = await createRecord(hse.fs, 'risk_zones', zoneDoc(), hse.opts);
+  const entry = { by: 'hse', by_name: 'HSE', at: new Date(), text: 'Zone balisée' };
+  await assertSucceeds(updateRecord(hse.fs, 'risk_zones', ref.id, { journal: [entry] }, hse.opts));
+  await assertFails(updateRecord(hse.fs, 'risk_zones', ref.id, { journal: [] }, hse.opts));
+  await assertFails(updateRecord(hse.fs, 'risk_zones', ref.id, { buffer_m: 0.5 }, hse.opts));
+  await assertSucceeds(updateRecord(hse.fs, 'risk_zones', ref.id, { status: 'closed' }, hse.opts));
+  const mnt = as('mnt', 'maintenance');
+  await assertFails(updateRecord(mnt.fs, 'risk_zones', ref.id, { status: 'open' }, mnt.opts));
 });

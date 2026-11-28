@@ -19,11 +19,14 @@ import '../../../models/map_reference.dart';
 import '../../../models/pipe_enums.dart';
 import '../../../models/pipe_network.dart';
 import '../../../models/pipe_segment.dart';
+import '../../../models/risk_zone.dart';
 import '../../../models/site.dart';
 import '../../../models/site_drawing.dart';
 import '../../../models/verification_status.dart';
 import '../../../repositories/media_storage_repository.dart';
 import '../../authentication/application/auth_providers.dart';
+import '../../hse_risk/application/hse_service.dart';
+import '../../hse_risk/presentation/hse_widgets.dart';
 import '../../scanner/application/scan_providers.dart';
 import '../../sites/application/site_providers.dart';
 import '../application/network_service.dart';
@@ -37,12 +40,15 @@ final drawingImageProvider = FutureProvider.family<ui.Image, String>((ref, path)
   return (await codec.getNextFrame()).image;
 });
 
-enum _Mode { browse, drawRoute, addReference }
+enum _Mode { browse, drawRoute, addReference, drawZone, drillCheck }
 
 class NetworkMapScreen extends ConsumerStatefulWidget {
-  const NetworkMapScreen({super.key, this.initialNetworkId});
+  const NetworkMapScreen({super.key, this.initialNetworkId, this.initialMode});
 
   final String? initialNetworkId;
+
+  /// `zone` (draw a risk zone) or `drill` (check a drilling point).
+  final String? initialMode;
 
   @override
   ConsumerState<NetworkMapScreen> createState() => _NetworkMapScreenState();
@@ -85,6 +91,78 @@ class _NetworkMapScreenState extends ConsumerState<NetworkMapScreen> {
   void initState() {
     super.initState();
     _selectedId = widget.initialNetworkId;
+    _mode = switch (widget.initialMode) {
+      'zone' => _Mode.drawZone,
+      'drill' => _Mode.drillCheck,
+      _ => _Mode.browse,
+    };
+  }
+
+  RoutePoint? _drillPoint;
+
+  Future<void> _checkDrill(RoutePoint p, List<RiskZone> zones, List<PipeNetwork> networks) async {
+    setState(() => _drillPoint = p);
+    final result = HseService.check(p, zones, networks);
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _DrillResultSheet(point: p, result: result),
+    );
+  }
+
+  Future<void> _finishZone(Site site) async {
+    final l10n = context.l10n;
+    final r = await showDialog<_ZoneInput>(context: context, builder: (_) => const _ZoneDialog(corridor: false));
+    if (r == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      final z = await ref
+          .read(hseServiceProvider)
+          .createPolygonZone(
+            siteId: site.meta.id,
+            code: r.code,
+            name: r.name,
+            type: r.type,
+            level: r.level,
+            polygon: _draft,
+            comments: r.comments,
+          );
+      _snack(l10n.zoneCreated(z.code));
+      setState(() {
+        _mode = _Mode.browse;
+        _draft = [];
+      });
+    } catch (e) {
+      _snack(errorMessage(l10n, e), error: true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _corridor(PipeNetwork n) async {
+    final l10n = context.l10n;
+    final r = await showDialog<_ZoneInput>(
+      context: context,
+      builder: (_) =>
+          _ZoneDialog(corridor: true, defaultCode: 'NP-${n.pipeId}', defaultName: l10n.corridorDefaultName(n.pipeId)),
+    );
+    if (r == null || !mounted) return;
+    try {
+      final z = await ref
+          .read(hseServiceProvider)
+          .createCorridorZone(
+            network: n,
+            code: r.code,
+            name: r.name,
+            level: r.level,
+            bufferMeters: r.buffer!,
+            comments: r.comments,
+          );
+      _snack(l10n.zoneCreated(z.code));
+    } catch (e) {
+      _snack(errorMessage(l10n, e), error: true);
+    }
   }
 
   void _snack(String m, {bool error = false}) =>
@@ -197,8 +275,20 @@ class _NetworkMapScreenState extends ConsumerState<NetworkMapScreen> {
     if (result == true && mounted) _snack(context.l10n.segmentSaved);
   }
 
-  void _onTap(Site site, List<PipeNetwork> networks, MapFrame frame, RoutePoint local, Offset canvas, double zoom) {
+  void _onTap(
+    Site site,
+    List<PipeNetwork> networks,
+    List<RiskZone> zones,
+    MapFrame frame,
+    RoutePoint local,
+    Offset canvas,
+    double zoom,
+  ) {
     switch (_mode) {
+      case _Mode.drawZone:
+        setState(() => _draft = [..._draft, _snap(local)]);
+      case _Mode.drillCheck:
+        _checkDrill(_snap(local), zones, networks);
       case _Mode.drawRoute:
         if (_draft.length < PipeNetwork.maxRoutePoints) setState(() => _draft = [..._draft, _snap(local)]);
       case _Mode.addReference:
@@ -234,6 +324,9 @@ class _NetworkMapScreenState extends ConsumerState<NetworkMapScreen> {
     final segments = ref.watch(siteSegmentsProvider(sid)).value ?? const <PipeSegment>[];
     final refs = ref.watch(siteReferencesProvider(sid)).value ?? const <MapReference>[];
     final drawings = ref.watch(siteDrawingsProvider(sid)).value ?? const <SiteDrawing>[];
+    final zones = (ref.watch(siteZonesProvider(sid)).value ?? const <RiskZone>[])
+        .where((z) => z.coordinateSystem == _system)
+        .toList();
     final networks = allNetworks.where((n) => n.coordinateSystem == _system).toList();
     final selected = allNetworks.where((n) => n.meta.id == _selectedId).firstOrNull;
     final calibrated = drawings.where((d) => d.isCalibrated).toList();
@@ -241,14 +334,18 @@ class _NetworkMapScreenState extends ConsumerState<NetworkMapScreen> {
     final drawingImage = drawing == null ? null : ref.watch(drawingImageProvider(drawing.storagePath)).value;
     final evidence = {for (final n in networks) n.meta.id: NetworkService.evidence(n, segments)};
     final canDocs = Permissions.canConfirmNetworks(user);
-    final shownDraft = _mode == _Mode.drawRoute ? _draft : null;
-    final hasBottom = selected != null && (_mode == _Mode.drawRoute || _mode == _Mode.browse);
+    final shownDraft = _mode == _Mode.drawRoute || _mode == _Mode.drawZone ? _draft : null;
+    final hasBottom =
+        _mode == _Mode.drawZone || (selected != null && (_mode == _Mode.drawRoute || _mode == _Mode.browse));
+    final canHse = HseService.canManage(user);
 
     final framePoints = <RoutePoint>[
       for (final n in networks) ...n.routeCoordinates,
       for (final r in refs) r.point,
       ..._draft,
       if (drawing != null) ..._drawingCorners(drawing),
+      for (final z in zones) ...z.polygon,
+      for (final z in zones) ...z.corridorRoute,
     ];
     final frame = _stableFrame(framePoints);
 
@@ -270,6 +367,7 @@ class _NetworkMapScreenState extends ConsumerState<NetworkMapScreen> {
               () => _layers = switch (v) {
                 'drawing' => _layers.copyWith(drawing: !_layers.drawing),
                 'references' => _layers.copyWith(references: !_layers.references),
+                'zones' => _layers.copyWith(zones: !_layers.zones),
                 _ => _layers.copyWith(rejected: !_layers.rejected),
               },
             ),
@@ -277,6 +375,7 @@ class _NetworkMapScreenState extends ConsumerState<NetworkMapScreen> {
               CheckedPopupMenuItem(value: 'drawing', checked: _layers.drawing, child: Text(l10n.layerDrawing)),
               CheckedPopupMenuItem(value: 'references', checked: _layers.references, child: Text(l10n.layerReferences)),
               CheckedPopupMenuItem(value: 'rejected', checked: _layers.rejected, child: Text(l10n.layerRejected)),
+              CheckedPopupMenuItem(value: 'zones', checked: _layers.zones, child: Text(l10n.layerZones)),
             ],
           ),
         ],
@@ -285,7 +384,13 @@ class _NetworkMapScreenState extends ConsumerState<NetworkMapScreen> {
       floatingActionButton: _mode == _Mode.browse && selected == null
           ? _AddMenu(
               canDocs: canDocs,
+              canHse: canHse,
               local: _system == CoordinateSystem.localSite,
+              onZone: () => setState(() {
+                _mode = _Mode.drawZone;
+                _draft = [];
+              }),
+              onDrill: () => setState(() => _mode = _Mode.drillCheck),
               onNetwork: () => _newNetwork(site),
               onReference: () => setState(() => _mode = _Mode.addReference),
               onDrawing: () => _importDrawing(site),
@@ -345,7 +450,7 @@ class _NetworkMapScreenState extends ConsumerState<NetworkMapScreen> {
                       ? LocalMapView(
                           key: ValueKey('local-${frame.minX}-${frame.minY}-${frame.maxX}-${frame.maxY}'),
                           frame: frame,
-                          onTap: (local, canvas, zoom) => _onTap(site, networks, frame, local, canvas, zoom),
+                          onTap: (local, canvas, zoom) => _onTap(site, networks, zones, frame, local, canvas, zoom),
                           painterBuilder: () => LocalMapPainter(
                             frame: frame,
                             networks: networks,
@@ -360,6 +465,9 @@ class _NetworkMapScreenState extends ConsumerState<NetworkMapScreen> {
                             selectedNetworkId: _selectedId,
                             selectedSegment: _selectedSegment,
                             draft: shownDraft,
+                            draftClosed: _mode == _Mode.drawZone,
+                            zones: zones,
+                            drillPoint: _mode == _Mode.drillCheck ? _drillPoint : null,
                           ),
                         )
                       : GoogleMapsConfig.enabled
@@ -397,6 +505,18 @@ class _NetworkMapScreenState extends ConsumerState<NetworkMapScreen> {
                     children: [
                       if (_mode == _Mode.drawRoute)
                         _ModeBanner(message: l10n.drawRouteHint, color: AppColors.orange)
+                      else if (_mode == _Mode.drawZone)
+                        _ModeBanner(message: l10n.drawZoneHint, color: AppColors.red)
+                      else if (_mode == _Mode.drillCheck)
+                        _ModeBanner(
+                          key: const Key('map.drillBanner'),
+                          message: l10n.drillCheckHint,
+                          color: AppColors.red,
+                          onCancel: () => setState(() {
+                            _mode = _Mode.browse;
+                            _drillPoint = null;
+                          }),
+                        )
                       else if (_mode == _Mode.addReference)
                         _ModeBanner(
                           message: l10n.addReferenceHint,
@@ -432,7 +552,19 @@ class _NetworkMapScreenState extends ConsumerState<NetworkMapScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (_mode == _Mode.drawRoute && selected != null)
+                      if (_mode == _Mode.drawZone)
+                        _ZoneToolbar(
+                          points: _draft.length,
+                          onUndo: _draft.isEmpty
+                              ? null
+                              : () => setState(() => _draft = _draft.sublist(0, _draft.length - 1)),
+                          onCancel: () => setState(() {
+                            _mode = _Mode.browse;
+                            _draft = [];
+                          }),
+                          onFinish: _draft.length >= 3 && !_busy ? () => _finishZone(site) : null,
+                        )
+                      else if (_mode == _Mode.drawRoute && selected != null)
                         _RouteToolbar(
                           points: _draft,
                           system: selected.coordinateSystem,
@@ -475,6 +607,9 @@ class _NetworkMapScreenState extends ConsumerState<NetworkMapScreen> {
                           onEditInfo: () => context.push(AppRoutes.editNetwork(sid, selected.meta.id)),
                           onEditRoute: () => _startRouteEdit(selected),
                           onEditSegment: (i, ev) => _editSegment(selected, i, ev),
+                          onCorridor: canHse && selected.routeCoordinates.length >= 2
+                              ? () => _corridor(selected)
+                              : null,
                         ),
                     ],
                   ),
@@ -502,7 +637,7 @@ class _NetworkMapScreenState extends ConsumerState<NetworkMapScreen> {
 }
 
 class _ModeBanner extends StatelessWidget {
-  const _ModeBanner({required this.message, required this.color, this.onCancel});
+  const _ModeBanner({super.key, required this.message, required this.color, this.onCancel});
   final String message;
   final Color color;
   final VoidCallback? onCancel;
@@ -524,6 +659,9 @@ class _ModeBanner extends StatelessWidget {
 class _AddMenu extends StatelessWidget {
   const _AddMenu({
     required this.canDocs,
+    required this.canHse,
+    required this.onZone,
+    required this.onDrill,
     required this.local,
     required this.onNetwork,
     required this.onReference,
@@ -531,6 +669,9 @@ class _AddMenu extends StatelessWidget {
   });
 
   final bool canDocs;
+  final bool canHse;
+  final VoidCallback onZone;
+  final VoidCallback onDrill;
   final bool local;
   final VoidCallback onNetwork;
   final VoidCallback onReference;
@@ -539,7 +680,7 @@ class _AddMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (!canDocs || !local) {
+    if (!local) {
       return FloatingActionButton.extended(
         key: const Key('map.newNetwork'),
         onPressed: onNetwork,
@@ -549,22 +690,38 @@ class _AddMenu extends StatelessWidget {
     }
     return PopupMenuButton<int>(
       key: const Key('map.add'),
-      onSelected: (v) => [onNetwork, onReference, onDrawing][v](),
+      onSelected: (v) => [onNetwork, onReference, onDrawing, onZone, onDrill][v](),
       itemBuilder: (_) => [
         PopupMenuItem(
           value: 0,
           key: const Key('map.add.network'),
           child: ListTile(leading: const Icon(Icons.timeline), title: Text(l10n.newNetwork)),
         ),
+        if (canDocs) ...[
+          PopupMenuItem(
+            value: 1,
+            key: const Key('map.add.reference'),
+            child: ListTile(leading: const Icon(Icons.change_history), title: Text(l10n.newReferencePoint)),
+          ),
+          PopupMenuItem(
+            value: 2,
+            key: const Key('map.add.drawing'),
+            child: ListTile(leading: const Icon(Icons.upload_file), title: Text(l10n.importDrawing)),
+          ),
+        ],
+        if (canHse)
+          PopupMenuItem(
+            value: 3,
+            key: const Key('map.add.zone'),
+            child: ListTile(
+              leading: const Icon(Icons.dangerous_outlined, color: AppColors.red),
+              title: Text(l10n.newZone),
+            ),
+          ),
         PopupMenuItem(
-          value: 1,
-          key: const Key('map.add.reference'),
-          child: ListTile(leading: const Icon(Icons.change_history), title: Text(l10n.newReferencePoint)),
-        ),
-        PopupMenuItem(
-          value: 2,
-          key: const Key('map.add.drawing'),
-          child: ListTile(leading: const Icon(Icons.upload_file), title: Text(l10n.importDrawing)),
+          value: 4,
+          key: const Key('map.add.drill'),
+          child: ListTile(leading: const Icon(Icons.hardware), title: Text(l10n.checkDrillingPoint)),
         ),
       ],
       child: IgnorePointer(
@@ -651,8 +808,11 @@ class _NetworkPanel extends StatelessWidget {
     required this.onEditInfo,
     required this.onEditRoute,
     required this.onEditSegment,
+    this.onCorridor,
   });
 
+  /// HSE / admin: create a no-drill corridor around this route.
+  final VoidCallback? onCorridor;
   final PipeNetwork network;
   final List<SegmentEvidence> evidence;
   final List<PipeSegment> detached;
@@ -761,6 +921,13 @@ class _NetworkPanel extends StatelessWidget {
                       icon: const Icon(Icons.timeline),
                       label: Text(l10n.editRoute),
                     ),
+                    if (onCorridor != null)
+                      TextButton.icon(
+                        key: const Key('map.corridor'),
+                        onPressed: onCorridor,
+                        icon: const Icon(Icons.dangerous_outlined, color: AppColors.red),
+                        label: Text(l10n.createCorridor),
+                      ),
                   ],
                 ),
             ],
@@ -865,6 +1032,225 @@ class _SegmentEvidenceSheetState extends ConsumerState<_SegmentEvidenceSheet> {
               FilledButton(key: const Key('segment.save'), onPressed: _saving ? null : _save, child: Text(l10n.save)),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ZoneToolbar extends StatelessWidget {
+  const _ZoneToolbar({required this.points, required this.onUndo, required this.onCancel, required this.onFinish});
+  final int points;
+  final VoidCallback? onUndo;
+  final VoidCallback onCancel;
+  final VoidCallback? onFinish;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Material(
+      elevation: 8,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: Row(
+            children: [
+              IconButton(
+                key: const Key('zone.undo'),
+                tooltip: l10n.undo,
+                onPressed: onUndo,
+                icon: const Icon(Icons.undo),
+              ),
+              Expanded(child: Text(l10n.routePoints(points), key: const Key('zone.summary'))),
+              TextButton(onPressed: onCancel, child: Text(l10n.cancel)),
+              FilledButton(
+                key: const Key('zone.finish'),
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 44), backgroundColor: AppColors.red),
+                onPressed: onFinish,
+                child: Text(l10n.createZone),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ZoneInput {
+  const _ZoneInput(this.code, this.name, this.type, this.level, this.buffer, this.comments);
+  final String code;
+  final String name;
+  final RiskZoneType type;
+  final RiskLevel level;
+  final double? buffer;
+  final String comments;
+}
+
+class _ZoneDialog extends StatefulWidget {
+  const _ZoneDialog({required this.corridor, this.defaultCode = '', this.defaultName = ''});
+  final bool corridor;
+  final String defaultCode;
+  final String defaultName;
+
+  @override
+  State<_ZoneDialog> createState() => _ZoneDialogState();
+}
+
+class _ZoneDialogState extends State<_ZoneDialog> {
+  final _form = GlobalKey<FormState>();
+  late final _code = TextEditingController(text: widget.defaultCode);
+  late final _name = TextEditingController(text: widget.defaultName);
+  final _buffer = TextEditingController(text: '1.5');
+  final _comments = TextEditingController();
+  RiskZoneType _type = RiskZoneType.drillingProhibited;
+  RiskLevel _level = RiskLevel.high;
+
+  @override
+  void dispose() {
+    for (final c in [_code, _name, _buffer, _comments]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    String? req(String? v) => (v ?? '').trim().isEmpty ? l10n.fieldRequired : null;
+    return AlertDialog(
+      title: Text(widget.corridor ? l10n.createCorridor : l10n.newZone),
+      content: Form(
+        key: _form,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                key: const Key('zone.code'),
+                controller: _code,
+                decoration: InputDecoration(labelText: l10n.zoneCode),
+                validator: req,
+              ),
+              TextFormField(
+                key: const Key('zone.name'),
+                controller: _name,
+                decoration: InputDecoration(labelText: l10n.zoneName),
+                validator: req,
+              ),
+              if (!widget.corridor)
+                DropdownButtonFormField<RiskZoneType>(
+                  initialValue: _type,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: l10n.zoneTypeLabel),
+                  items: [for (final t in RiskZoneType.values) DropdownMenuItem(value: t, child: Text(t.label(l10n)))],
+                  onChanged: (v) => setState(() => _type = v!),
+                ),
+              DropdownButtonFormField<RiskLevel>(
+                key: const Key('zone.level'),
+                initialValue: _level,
+                decoration: InputDecoration(labelText: l10n.riskLevelLabel),
+                items: [for (final r in RiskLevel.values) DropdownMenuItem(value: r, child: Text(r.label(l10n)))],
+                onChanged: (v) => setState(() => _level = v!),
+              ),
+              if (widget.corridor)
+                TextFormField(
+                  key: const Key('zone.buffer'),
+                  controller: _buffer,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: l10n.bufferLabel,
+                    suffixText: 'm',
+                    helperText: l10n.bufferHelp,
+                    helperMaxLines: 3,
+                  ),
+                  validator: (v) {
+                    final b = parseNumber(v ?? '');
+                    return b == null || b <= 0 || b > RiskZone.maxBufferMeters ? l10n.valBufferOutOfRange : null;
+                  },
+                ),
+              TextFormField(
+                controller: _comments,
+                decoration: InputDecoration(labelText: l10n.commentLabel),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+        FilledButton(
+          key: const Key('zone.save'),
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+          onPressed: () {
+            if (!_form.currentState!.validate()) return;
+            Navigator.pop(
+              context,
+              _ZoneInput(
+                _code.text.trim(),
+                _name.text.trim(),
+                widget.corridor ? RiskZoneType.drillingProhibited : _type,
+                _level,
+                widget.corridor ? parseNumber(_buffer.text) : null,
+                _comments.text,
+              ),
+            );
+          },
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}
+
+/// Result of a drilling check. Never says "safe": a clear result only
+/// means nothing is recorded at this point.
+class _DrillResultSheet extends StatelessWidget {
+  const _DrillResultSheet({required this.point, required this.result});
+  final RoutePoint point;
+  final DrillCheckResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      child: SingleChildScrollView(
+        child: Column(
+          key: const Key('drill.result'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              '${l10n.drillPoint} : x = ${point.x.toStringAsFixed(1)} m · y = ${point.y.toStringAsFixed(1)} m',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            if (result.hasWarning) ...[
+              const DrillingWarning(),
+              const SizedBox(height: 12),
+              for (final z in result.zones)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.dangerous, color: z.riskLevel.color),
+                  title: Text('${z.code} · ${z.name}'),
+                  subtitle: Text('${z.zoneType.label(l10n)} · ${z.riskLevel.label(l10n)}'),
+                ),
+              for (final (n, d) in result.nearbyNetworks)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.timeline, color: n.verificationStatus.color),
+                  title: Text(l10n.networkAtDistance(n.pipeId, d.toStringAsFixed(1))),
+                  subtitle: Text(n.verificationStatus.label(l10n)),
+                ),
+            ] else
+              NoticeBanner(
+                key: const Key('drill.clear'),
+                kind: NoticeKind.info,
+                title: l10n.drillNothingRecordedTitle,
+                message: l10n.drillNothingRecordedBody,
+              ),
+          ],
         ),
       ),
     );
