@@ -1526,4 +1526,156 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get markerFromAr => 'علامة موضوعة بالواقع المعزز';
+
+  @override
+  String get reportTitle => 'تقرير تفتيش الشبكات المدفونة';
+
+  @override
+  String get reportNone => 'لا يوجد عنصر.';
+
+  @override
+  String reportGenerated(String date) {
+    return 'أُنشئ في $date';
+  }
+
+  @override
+  String get reportField => 'البند';
+
+  @override
+  String get reportValue => 'القيمة';
+
+  @override
+  String get reportReference => 'المرجع';
+
+  @override
+  String get reportDate => 'التاريخ';
+
+  @override
+  String get reportPeriod => 'الفترة';
+
+  @override
+  String get reportDisclaimer =>
+      'يميز هذا التقرير بين الملاحظات البصرية والفرضيات الناتجة عن تحليل الصور والمعلومات المأخوذة من المخططات والتحققات الميدانية. لا تشكل الفرضيات والمسارات التقديرية كشفًا للأنابيب تحت الخرسانة. لا يُذكر أي عمق دون مصدر معتمد.';
+
+  @override
+  String get reportSummary => 'الملخص';
+
+  @override
+  String get reportItem => 'العنصر';
+
+  @override
+  String get reportCount => 'العدد';
+
+  @override
+  String get reportMapNote =>
+      'خريطة بالإحداثيات المحلية للموقع (بالأمتار). الألوان: برتقالي مشتبه به، أزرق موثق، أخضر متحقق منه، رمادي مرفوض؛ أحمر: مناطق الخطر.';
+
+  @override
+  String get reportObservations => 'الملاحظات البصرية والفرضيات';
+
+  @override
+  String get reportOrigin => 'المصدر';
+
+  @override
+  String get reviewStatusLabel => 'المراجعة';
+
+  @override
+  String get reportAiNote =>
+      'درجات التحليل التلقائي: تقديرية وغير معايرة، ترتب الفرضيات وليست احتمالات.';
+
+  @override
+  String get reportStatus => 'الحالة';
+
+  @override
+  String get reportPhotos => 'الصور';
+
+  @override
+  String reportOtherMedia(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وسائط أخرى (فيديوهات أو صور غير معروضة)، معرفة ببصماتها:',
+      one: 'وسيط آخر (فيديو أو صورة غير معروضة)، معرف ببصمته:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportSignatures => 'التوقيعات';
+
+  @override
+  String get reportSignName => 'الاسم';
+
+  @override
+  String get reportSignature => 'التوقيع';
+
+  @override
+  String get reportsTitle => 'تقارير PDF';
+
+  @override
+  String get newReport => 'تقرير جديد';
+
+  @override
+  String get generateReport => 'إنشاء التقرير';
+
+  @override
+  String get generatingReport => 'جارٍ إنشاء التقرير…';
+
+  @override
+  String reportReady(String reference) {
+    return 'تم حفظ التقرير $reference';
+  }
+
+  @override
+  String get noReports => 'لا توجد تقارير';
+
+  @override
+  String get reportIncludePhotos => 'تضمين الصور';
+
+  @override
+  String get reportPeriodHelp =>
+      'تُضمَّن جلسات المسح التي بدأت خلال الفترة. الشبكات والمناطق والإجراءات: الحالة الحالية للموقع.';
+
+  @override
+  String get openReport => 'فتح / مشاركة';
+
+  @override
+  String get reportFingerprint => 'بصمة SHA-256 لملف PDF';
+
+  @override
+  String get choosePeriod => 'اختيار الفترة';
+
+  @override
+  String reportPhotoLimit(int count) {
+    return 'تُعرض $count صورة كحد أقصى؛ وتُدرج البقية مع بصمتها.';
+  }
+
+  @override
+  String get reportGridStep => 'الشبكة:';
+
+  @override
+  String pendingUploads(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وسائط ملتقطة لم تُرسل بعد.',
+      one: 'وسيط واحد ملتقط لم يُرسل بعد.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sendNow => 'إرسال الآن';
+
+  @override
+  String pendingSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم إرسال $count وسائط',
+      one: 'تم إرسال وسيط واحد',
+      zero: 'لم يُرسل أي وسيط (الشبكة غير متاحة؟)',
+    );
+    return '$_temp0';
+  }
 }

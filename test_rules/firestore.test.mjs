@@ -356,3 +356,29 @@ test('zone log is append-only and geometry is frozen', async () => {
   const mnt = as('mnt', 'maintenance');
   await assertFails(updateRecord(mnt.fs, 'risk_zones', ref.id, { status: 'open' }, mnt.opts));
 });
+
+// ---------- Phase 7: reports & thumbnails ----------
+const report = (over = {}) => ({
+  reference: 'RPT-20261128-100000', title: 'Rapport', storage_path: 'sites/site-1/reports/r1.pdf',
+  sha256: 'c'.repeat(64), ...over,
+});
+
+test('reports point to a PDF of their own site and are immutable', async () => {
+  const insp = as('insp', 'inspector');
+  await assertFails(createRecord(insp.fs, 'reports', report({ storage_path: 'sites/other/reports/r1.pdf' }), insp.opts));
+  await assertFails(createRecord(insp.fs, 'reports', report({ storage_path: 'sites/site-1/reports/r1.html' }), insp.opts));
+  await assertFails(createRecord(insp.fs, 'reports', report({ sha256: 'xyz' }), insp.opts));
+  const ref = await createRecord(insp.fs, 'reports', report(), insp.opts);
+  await assertFails(updateRecord(insp.fs, 'reports', ref.id, { sha256: 'd'.repeat(64) }, insp.opts));
+  await assertFails(updateRecord(insp.fs, 'reports', ref.id, { storage_path: 'sites/site-1/reports/r2.pdf' }, insp.opts));
+  const other = as('insp2', 'inspector');
+  await assertFails(updateRecord(other.fs, 'reports', ref.id, { title: 'x' }, other.opts));
+});
+
+test('photo thumbnails stay inside the site and are fixed at capture', async () => {
+  const insp = as('insp', 'inspector');
+  await assertFails(createRecord(insp.fs, 'scan_images', photo({ thumbnail_path: 'sites/other/scan_sessions/s/a_thumb' }), insp.opts));
+  const ref = await createRecord(insp.fs, 'scan_images', photo({ thumbnail_path: 'sites/site-1/scan_sessions/s/a_thumb' }), insp.opts);
+  await assertFails(updateRecord(insp.fs, 'scan_images', ref.id, { thumbnail_path: 'sites/site-1/scan_sessions/s/b_thumb' }, insp.opts));
+  await assertSucceeds(createRecord(insp.fs, 'scan_images', photo(), insp.opts));
+});

@@ -48,6 +48,7 @@ service firebase.storage {
     match /sites/{siteId}/reports/{fileName} {
       allow read: if isMember();
       allow create: if isMember() && uploadedBySelf() && resource == null
+        && request.resource.metadata.site_id == siteId
         && request.resource.contentType == 'application/pdf'
         && request.resource.size <= 50 * 1024 * 1024;
       allow update: if false;

@@ -2773,6 +2773,240 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Repère placé en réalité augmentée'**
   String get markerFromAr;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapport d\'inspection des réseaux enterrés'**
+  String get reportTitle;
+
+  /// No description provided for @reportNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun élément.'**
+  String get reportNone;
+
+  /// No description provided for @reportGenerated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Généré le {date}'**
+  String reportGenerated(String date);
+
+  /// No description provided for @reportField.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rubrique'**
+  String get reportField;
+
+  /// No description provided for @reportValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valeur'**
+  String get reportValue;
+
+  /// No description provided for @reportReference.
+  ///
+  /// In fr, this message translates to:
+  /// **'Référence'**
+  String get reportReference;
+
+  /// No description provided for @reportDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date'**
+  String get reportDate;
+
+  /// No description provided for @reportPeriod.
+  ///
+  /// In fr, this message translates to:
+  /// **'Période'**
+  String get reportPeriod;
+
+  /// No description provided for @reportDisclaimer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce rapport distingue les observations visuelles, les hypothèses générées par analyse d\'image, les informations issues de plans et les vérifications physiques. Les hypothèses et tracés estimés ne constituent pas une détection de canalisation sous le béton. Aucune profondeur n\'est indiquée sans source validée.'**
+  String get reportDisclaimer;
+
+  /// No description provided for @reportSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Synthèse'**
+  String get reportSummary;
+
+  /// No description provided for @reportItem.
+  ///
+  /// In fr, this message translates to:
+  /// **'Élément'**
+  String get reportItem;
+
+  /// No description provided for @reportCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre'**
+  String get reportCount;
+
+  /// No description provided for @reportMapNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte en coordonnées locales du site (mètres). Couleurs : orange suspecté, bleu documenté, vert vérifié, gris rejeté ; rouge : zones à risque.'**
+  String get reportMapNote;
+
+  /// No description provided for @reportObservations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Observations visuelles et hypothèses'**
+  String get reportObservations;
+
+  /// No description provided for @reportOrigin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Origine'**
+  String get reportOrigin;
+
+  /// No description provided for @reviewStatusLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Examen'**
+  String get reviewStatusLabel;
+
+  /// No description provided for @reportAiNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Scores d\'analyse automatique : heuristiques et non calibrés, ils classent des hypothèses et ne sont pas des probabilités.'**
+  String get reportAiNote;
+
+  /// No description provided for @reportStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut'**
+  String get reportStatus;
+
+  /// No description provided for @reportPhotos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photographies'**
+  String get reportPhotos;
+
+  /// No description provided for @reportOtherMedia.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 autre média (vidéo ou photo non reproduite), identifié par son empreinte :} other{{count} autres médias (vidéos ou photos non reproduites), identifiés par leur empreinte :}}'**
+  String reportOtherMedia(int count);
+
+  /// No description provided for @reportSignatures.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signatures'**
+  String get reportSignatures;
+
+  /// No description provided for @reportSignName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get reportSignName;
+
+  /// No description provided for @reportSignature.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signature'**
+  String get reportSignature;
+
+  /// No description provided for @reportsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapports PDF'**
+  String get reportsTitle;
+
+  /// No description provided for @newReport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau rapport'**
+  String get newReport;
+
+  /// No description provided for @generateReport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Générer le rapport'**
+  String get generateReport;
+
+  /// No description provided for @generatingReport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Génération du rapport…'**
+  String get generatingReport;
+
+  /// No description provided for @reportReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapport {reference} enregistré'**
+  String reportReady(String reference);
+
+  /// No description provided for @noReports.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun rapport'**
+  String get noReports;
+
+  /// No description provided for @reportIncludePhotos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inclure les photos'**
+  String get reportIncludePhotos;
+
+  /// No description provided for @reportPeriodHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les sessions de scan démarrées dans la période sont incluses. Réseaux, zones et actions : état actuel du site.'**
+  String get reportPeriodHelp;
+
+  /// No description provided for @openReport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir / partager'**
+  String get openReport;
+
+  /// No description provided for @reportFingerprint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Empreinte SHA-256 du PDF'**
+  String get reportFingerprint;
+
+  /// No description provided for @choosePeriod.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir la période'**
+  String get choosePeriod;
+
+  /// No description provided for @reportPhotoLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au plus {count} photos sont reproduites ; les autres sont listées avec leur empreinte.'**
+  String reportPhotoLimit(int count);
+
+  /// No description provided for @reportGridStep.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quadrillage :'**
+  String get reportGridStep;
+
+  /// No description provided for @pendingUploads.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 média capturé n\'a pas encore été envoyé.} other{{count} médias capturés n\'ont pas encore été envoyés.}}'**
+  String pendingUploads(int count);
+
+  /// No description provided for @sendNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer maintenant'**
+  String get sendNow;
+
+  /// No description provided for @pendingSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun média envoyé (réseau indisponible ?)} =1{1 média envoyé} other{{count} médias envoyés}}'**
+  String pendingSent(int count);
 }
 
 class _AppLocalizationsDelegate

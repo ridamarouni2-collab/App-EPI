@@ -10,10 +10,18 @@ class FirebaseConfig {
   const FirebaseConfig._();
 
   static const _projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
-  static const _messagingSenderId = String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');
-  static const _storageBucket = String.fromEnvironment('FIREBASE_STORAGE_BUCKET');
-  static const _androidApiKey = String.fromEnvironment('FIREBASE_ANDROID_API_KEY');
-  static const _androidAppId = String.fromEnvironment('FIREBASE_ANDROID_APP_ID');
+  static const _messagingSenderId = String.fromEnvironment(
+    'FIREBASE_MESSAGING_SENDER_ID',
+  );
+  static const _storageBucket = String.fromEnvironment(
+    'FIREBASE_STORAGE_BUCKET',
+  );
+  static const _androidApiKey = String.fromEnvironment(
+    'FIREBASE_ANDROID_API_KEY',
+  );
+  static const _androidAppId = String.fromEnvironment(
+    'FIREBASE_ANDROID_APP_ID',
+  );
   static const _iosApiKey = String.fromEnvironment('FIREBASE_IOS_API_KEY');
   static const _iosAppId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
   static const _iosBundleId = String.fromEnvironment('FIREBASE_IOS_BUNDLE_ID');
@@ -25,9 +33,15 @@ class FirebaseConfig {
   /// Android emulator); empty to use the real project.
   static const emulatorHost = String.fromEnvironment('FIREBASE_EMULATOR_HOST');
 
+  /// Store builds set this: the app then refuses to start without a
+  /// Firebase configuration instead of falling back to demo mode.
+  static const requireFirebase = bool.fromEnvironment('REQUIRE_FIREBASE');
+
   /// Cloud Functions region (must match `functions/src/index.ts`).
-  static const functionsRegion =
-      String.fromEnvironment('FIREBASE_FUNCTIONS_REGION', defaultValue: 'europe-west1');
+  static const functionsRegion = String.fromEnvironment(
+    'FIREBASE_FUNCTIONS_REGION',
+    defaultValue: 'europe-west1',
+  );
 
   /// Options for the current platform, or null when not configured.
   static FirebaseOptions? get currentPlatform {

@@ -753,5 +753,86 @@
   "arRealign": "Réaligner",
   "arEstimated": "Estimé (suspecté)",
   "arRiskAreas": "Zones à risque",
-  "markerFromAr": "Repère placé en réalité augmentée"
+  "markerFromAr": "Repère placé en réalité augmentée",
+  "reportTitle": "Rapport d'inspection des réseaux enterrés",
+  "reportNone": "Aucun élément.",
+  "reportGenerated": "Généré le {date}",
+  "@reportGenerated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportField": "Rubrique",
+  "reportValue": "Valeur",
+  "reportReference": "Référence",
+  "reportDate": "Date",
+  "reportPeriod": "Période",
+  "reportDisclaimer": "Ce rapport distingue les observations visuelles, les hypothèses générées par analyse d'image, les informations issues de plans et les vérifications physiques. Les hypothèses et tracés estimés ne constituent pas une détection de canalisation sous le béton. Aucune profondeur n'est indiquée sans source validée.",
+  "reportSummary": "Synthèse",
+  "reportItem": "Élément",
+  "reportCount": "Nombre",
+  "reportMapNote": "Carte en coordonnées locales du site (mètres). Couleurs : orange suspecté, bleu documenté, vert vérifié, gris rejeté ; rouge : zones à risque.",
+  "reportObservations": "Observations visuelles et hypothèses",
+  "reportOrigin": "Origine",
+  "reviewStatusLabel": "Examen",
+  "reportAiNote": "Scores d'analyse automatique : heuristiques et non calibrés, ils classent des hypothèses et ne sont pas des probabilités.",
+  "reportStatus": "Statut",
+  "reportPhotos": "Photographies",
+  "reportOtherMedia": "{count, plural, =1{1 autre média (vidéo ou photo non reproduite), identifié par son empreinte :} other{{count} autres médias (vidéos ou photos non reproduites), identifiés par leur empreinte :}}",
+  "@reportOtherMedia": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportSignatures": "Signatures",
+  "reportSignName": "Nom",
+  "reportSignature": "Signature",
+  "reportsTitle": "Rapports PDF",
+  "newReport": "Nouveau rapport",
+  "generateReport": "Générer le rapport",
+  "generatingReport": "Génération du rapport…",
+  "reportReady": "Rapport {reference} enregistré",
+  "@reportReady": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "noReports": "Aucun rapport",
+  "reportIncludePhotos": "Inclure les photos",
+  "reportPeriodHelp": "Les sessions de scan démarrées dans la période sont incluses. Réseaux, zones et actions : état actuel du site.",
+  "openReport": "Ouvrir / partager",
+  "reportFingerprint": "Empreinte SHA-256 du PDF",
+  "choosePeriod": "Choisir la période",
+  "reportPhotoLimit": "Au plus {count} photos sont reproduites ; les autres sont listées avec leur empreinte.",
+  "@reportPhotoLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportGridStep": "Quadrillage :",
+  "pendingUploads": "{count, plural, =1{1 média capturé n'a pas encore été envoyé.} other{{count} médias capturés n'ont pas encore été envoyés.}}",
+  "@pendingUploads": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendNow": "Envoyer maintenant",
+  "pendingSent": "{count, plural, =0{Aucun média envoyé (réseau indisponible ?)} =1{1 média envoyé} other{{count} médias envoyés}}",
+  "@pendingSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

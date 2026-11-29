@@ -11,7 +11,19 @@ Flutter app (Android & iOS) that helps industrial maintenance and HSE teams **in
 > | `physically_verified` | confirmed on site (excavation, inspection camera, GPR…) | green |
 > | `rejected` | investigated and ruled out | grey |
 
-## Status: Phase 6 complete (HSE risk management, AR)
+## Status: Phase 7 complete (PDF reports, performance, store preparation)
+
+### Phase 7
+
+| Done in Phase 7 | Notes |
+|---|---|
+| PDF reports | Generated on the device for a chosen period, in the app language: **French, or Arabic laid out right-to-left** (embedded Noto fonts, Latin words such as pipe ids kept readable inside Arabic text). Contents: company, site, reference `RPT-…`, inspector, date and period; red drilling warning and evidence disclaimer; summary counts; **vector map** of the networks, coloured run by run by evidence level, with risk zones and reference points; networks table (material, diameter, length, source, verification status, depth **only when documented**); scan sessions with GPS; AI observations with analyzer version, score and review status, plus the note that scores are uncalibrated; risk zones; corrective actions; photos with their annotations, capture time, GPS and SHA-256 (at most 40, the rest listed by hash); **signature boxes** for inspector, HSE and maintenance (blank fields to sign on the printed copy, not an electronic signature). |
+| Report records | Each PDF is stored write-once in Storage with its SHA-256, linked to a `reports` record and an `inspections` record (status completed), and both writes are audited. Reports are listed per site and can be reopened or shared (system share sheet / print). |
+| Performance | **320 px thumbnails** are made in a background isolate at upload, and lists load them instead of the full photo. Photos placed in a PDF are downscaled to 900 px. |
+| Upload queue that survives closing the app | A capture is written to the device (`pending_uploads/`) **before** it is uploaded, with its original capture time and GPS fix. If the upload fails or the app is closed, the dashboard shows "N captures pending" with *Send now*; the message says how many were sent. A file the app rejects as unsupported is removed from the queue (it could never succeed); anything else that fails stays queued for the next attempt. |
+| Store preparation | App icons for Android, iOS and web, generated from the in-app logo (`tool/generate_icons_test.dart`). Release signing read from a git-ignored `android/key.properties` (template provided). **`REQUIRE_FIREBASE=true` guard**: a store build without a working Firebase configuration shows a blocking bilingual error and never falls back to demo mode. Version 0.7.0+7. Deployment guide: **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**. |
+| CI | `.github/workflows/ci.yml`: analyze and Flutter tests, then the security-rules and Cloud Functions tests on the Firebase emulators. |
+
 
 ### Phase 6
 
@@ -134,6 +146,12 @@ Phase 6, drilling check in Chromium. Inside a no-drill zone, and far from anythi
 |---|---|
 | ![](docs/screenshots/16_drill_warning.png) | ![](docs/screenshots/17_drill_clear.png) |
 
+Phase 7, a generated report (sample data from the test fixture): first page in French, and the map page in Arabic (RTL):
+
+| Report (FR) | Report (AR) |
+|---|---|
+| ![](docs/screenshots/18_report_fr.png) | ![](docs/screenshots/19_report_ar.png) |
+
 ## Architecture
 
 The code is organised by feature, with layers inside each feature: **presentation → application (Riverpod state) → repositories (interfaces) → models**. The UI never talks to a backend directly. It depends on repository interfaces, so Firebase (Phase 2) and later a GPR device integration can be plugged in without touching the screens.
@@ -193,26 +211,29 @@ firestore.rules, storage.rules # server-side security (tested in test_rules/)
 | **4** ✅ | On-device visual analysis of surface evidence (heuristic analyzer + manual observations + review); results stored as `suspected` only. Trained-model plug-in documented. |
 | **5** ✅ | Local-grid network map with reference points and calibrated drawings, route drawing, per-segment evidence, GPS mode via Google Maps (key required) |
 | **6** ✅ | HSE module (zones, corridors, drilling check, corrective actions, inspection log); AR on iOS (ARKit), Android AR pending a maintained ARCore plugin |
-| 7 | PDF reports with signatures, tests, performance, store deployment |
+| **7** ✅ | PDF reports with signature fields, persistent upload queue and thumbnails, icons, release signing, demo-mode guard, deployment guide, CI |
+| Next | GPR integration: import of survey files as `gpr_survey` evidence through the existing source / depth-reference model |
 
 ## Development
 
 ```bash
 flutter pub get
 flutter analyze                     # expected: No issues found
-flutter test                        # 152 unit + widget tests
+flutter test                        # 163 unit + widget tests
 flutter build apk --debug           # Android build (needs the Android SDK)
+flutter test tool/generate_icons_test.dart   # regenerate app icons from the logo
+# store builds: see docs/DEPLOYMENT.md (always with --dart-define=REQUIRE_FIREBASE=true)
 flutter run                         # demo mode
 flutter run --dart-define-from-file=config/firebase.json   # Firebase mode
 
 # Server side (Java 21 + Node 22, uses the Firebase emulators, no cloud project needed)
-(cd test_rules && npm ci && npm test)   # 38 Firestore + Storage security-rules tests
+(cd test_rules && npm ci && npm test)   # 42 Firestore + Storage security-rules tests
 (cd functions && npm ci && npm test)    # 7 Cloud Functions integration tests
 ```
 
 | Suite | What it covers |
 |---|---|
-| Flutter (152) | Phase 6: point-in-polygon / corridor, drilling check (boundaries, closed zones, rejected routes, 2 m threshold), zone log, action workflow and overdue; AR alignment (exact, handedness, noisy least squares, inverse, degenerate cases), cylinder transforms, scene colours and corridor edges, AR session steps; HSE UI flows (corridor from network, drilling warning and "never safe" notice, polygon zone, action, comment, validation, role limits), AR screen on unsupported platforms. Phase 5: geometry (lengths, haversine, exact drawing calibration incl. rotation and the y-flip, canvas matrix = calibration ∘ frame), hit testing, segment evidence inheritance / override / detachment, drawing import, map UI flow (form rules, route drawing, segment proof, list), inspector limits, calibration UI, reference point by keyboard, GPS-mode notice, Arabic small screen. Phase 4: analyzer on synthetic photos (no false positives on plain or unevenly lit concrete; markings incl. on an epoxy floor, cracks, stains, circles; score caps; resolution independence; unreadable images), observation invariants, save/review service, analysis UI flow, manual observation, review permissions. Phase 3: full scan flow (site → session → capture screen → history → detail → viewer → annotation → close), capture queue (GPS / no GPS / gallery / rejected file / retry), file-type detection, history filters, sites, Arabic small screen. Models and evidence rules. A shared repository contract run against **both** Firestore (fake) and the in-memory demo store (metadata, audit, concurrency, validation, deletion). Firebase auth (claims, pending accounts, error mapping, no account enumeration). Dashboard counts. Media upload and cleanup. UI flows in demo and Firebase mode, RTL, small screens, deep links. |
-| Security rules (38) | Phase 6: zone geometry and drilling flag validated, append-only log, frozen geometry, HSE/admin only. Phase 5: reference points and drawings limited to documentation roles, drawing file immutable, drawing upload type and write-once. Phase 4: hypotheses can never be documented or verified, score/manual consistency, review by allowed roles only. Phase 3: who may annotate and close sessions, annotation limits, fixed provenance. |
+| Flutter (163) | Phase 7: report PDF in French and Arabic (valid file, size bound, long tables over several pages), generate → store → list → reopen flow, persistent queue (file store round trip, corrupt entries skipped, failed capture kept and resent with its original time and GPS), thumbnails, pending-uploads banner, configuration-error screen. Phase 6: point-in-polygon / corridor, drilling check (boundaries, closed zones, rejected routes, 2 m threshold), zone log, action workflow and overdue; AR alignment (exact, handedness, noisy least squares, inverse, degenerate cases), cylinder transforms, scene colours and corridor edges, AR session steps; HSE UI flows (corridor from network, drilling warning and "never safe" notice, polygon zone, action, comment, validation, role limits), AR screen on unsupported platforms. Phase 5: geometry (lengths, haversine, exact drawing calibration incl. rotation and the y-flip, canvas matrix = calibration ∘ frame), hit testing, segment evidence inheritance / override / detachment, drawing import, map UI flow (form rules, route drawing, segment proof, list), inspector limits, calibration UI, reference point by keyboard, GPS-mode notice, Arabic small screen. Phase 4: analyzer on synthetic photos (no false positives on plain or unevenly lit concrete; markings incl. on an epoxy floor, cracks, stains, circles; score caps; resolution independence; unreadable images), observation invariants, save/review service, analysis UI flow, manual observation, review permissions. Phase 3: full scan flow (site → session → capture screen → history → detail → viewer → annotation → close), capture queue (GPS / no GPS / gallery / rejected file / retry), file-type detection, history filters, sites, Arabic small screen. Models and evidence rules. A shared repository contract run against **both** Firestore (fake) and the in-memory demo store (metadata, audit, concurrency, validation, deletion). Firebase auth (claims, pending accounts, error mapping, no account enumeration). Dashboard counts. Media upload and cleanup. UI flows in demo and Firebase mode, RTL, small screens, deep links. |
+| Security rules (42) | Phase 7: reports must point to a PDF of their own site with a valid hash and stay immutable; report files write-once, PDF only, own site; thumbnail paths inside the site and fixed after capture. Phase 6: zone geometry and drilling flag validated, append-only log, frozen geometry, HSE/admin only. Phase 5: reference points and drawings limited to documentation roles, drawing file immutable, drawing upload type and write-once. Phase 4: hypotheses can never be documented or verified, score/manual consistency, review by allowed roles only. Phase 3: who may annotate and close sessions, annotation limits, fixed provenance. |
 | (Phase 2) | Run on the real rules engine (emulator): role permissions, mandatory and immutable audit entries, metadata spoofing, evidence rules, write-once media, closed collections. |
 | Cloud Functions (7) | Role assignment and claims, non-admin refusal, input validation, self-lockout, enabling/disabling accounts, audit entries, profile created on sign-up. |

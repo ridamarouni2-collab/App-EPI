@@ -21,17 +21,33 @@ class SessionStatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => session.isOpen
-      ? Pill(label: context.l10n.sessionOpen, color: AppColors.green, icon: Icons.fiber_manual_record)
-      : Pill(label: context.l10n.sessionClosed, color: AppColors.rejectedGrey, icon: Icons.lock_outline);
+      ? Pill(
+          label: context.l10n.sessionOpen,
+          color: AppColors.green,
+          icon: Icons.fiber_manual_record,
+        )
+      : Pill(
+          label: context.l10n.sessionClosed,
+          color: AppColors.rejectedGrey,
+          icon: Icons.lock_outline,
+        );
 }
 
 class SessionDetailScreen extends ConsumerWidget {
-  const SessionDetailScreen({super.key, required this.siteId, required this.sessionId});
+  const SessionDetailScreen({
+    super.key,
+    required this.siteId,
+    required this.sessionId,
+  });
 
   final String siteId;
   final String sessionId;
 
-  Future<void> _close(BuildContext context, WidgetRef ref, ScanSession s) async {
+  Future<void> _close(
+    BuildContext context,
+    WidgetRef ref,
+    ScanSession s,
+  ) async {
     final l10n = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
@@ -39,7 +55,10 @@ class SessionDetailScreen extends ConsumerWidget {
         title: Text(l10n.closeSession),
         content: Text(l10n.closeSessionConfirm),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
           FilledButton(
             key: const Key('session.confirmClose'),
             style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
@@ -55,7 +74,8 @@ class SessionDetailScreen extends ConsumerWidget {
       ref.invalidate(dashboardSnapshotProvider);
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(l10n, e))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(errorMessage(l10n, e))));
       }
     }
   }
@@ -77,68 +97,79 @@ class SessionDetailScreen extends ConsumerWidget {
           if (s == null) return Center(child: Text(l10n.sessionNotFound));
           final canEdit = Permissions.canEditRecord(user, s);
           final media = images.value ?? const <ScanImage>[];
-          return LayoutBuilder(builder: (context, constraints) {
-            final columns = (constraints.maxWidth / 140).floor().clamp(3, 8);
-            return CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.all(16),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _SessionInfoCard(session: s),
-                        const SizedBox(height: 12),
-                        if (s.isOpen && canEdit)
-                          Row(
-                            children: [
-                              Expanded(
-                                child: FilledButton.icon(
-                                  key: const Key('session.resume'),
-                                  onPressed: () => context.push(AppRoutes.capture(siteId, sessionId)),
-                                  icon: const Icon(Icons.photo_camera_outlined),
-                                  label: Text(l10n.resumeCapture),
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = (constraints.maxWidth / 140).floor().clamp(3, 8);
+              return CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.all(16),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _SessionInfoCard(session: s),
+                          const SizedBox(height: 12),
+                          if (s.isOpen && canEdit)
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: FilledButton.icon(
+                                    key: const Key('session.resume'),
+                                    onPressed: () => context.push(
+                                      AppRoutes.capture(siteId, sessionId),
+                                    ),
+                                    icon: const Icon(
+                                      Icons.photo_camera_outlined,
+                                    ),
+                                    label: Text(l10n.resumeCapture),
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  key: const Key('session.close'),
-                                  onPressed: () => _close(context, ref, s),
-                                  icon: const Icon(Icons.lock_outline),
-                                  label: Text(l10n.closeSession),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    key: const Key('session.close'),
+                                    onPressed: () => _close(context, ref, s),
+                                    icon: const Icon(Icons.lock_outline),
+                                    label: Text(l10n.closeSession),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
+                          const SizedBox(height: 18),
+                          Text(
+                            '${l10n.mediaTitle} (${media.length})',
+                            style: Theme.of(context).textTheme.titleMedium,
                           ),
-                        const SizedBox(height: 18),
-                        Text('${l10n.mediaTitle} (${media.length})',
-                            style: Theme.of(context).textTheme.titleMedium),
-                        const SizedBox(height: 10),
-                        if (media.isEmpty && !images.isLoading) Text(l10n.noMedia),
+                          const SizedBox(height: 10),
+                          if (media.isEmpty && !images.isLoading)
+                            Text(l10n.noMedia),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                    sliver: SliverGrid.count(
+                      crossAxisCount: columns,
+                      mainAxisSpacing: 8,
+                      crossAxisSpacing: 8,
+                      children: [
+                        for (final img in media)
+                          MediaThumbnail(
+                            key: Key('media.${img.meta.id}'),
+                            image: img,
+                            onTap: () => context.push(
+                              AppRoutes.media(siteId, sessionId, img.meta.id),
+                            ),
+                          ),
                       ],
                     ),
                   ),
-                ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-                  sliver: SliverGrid.count(
-                    crossAxisCount: columns,
-                    mainAxisSpacing: 8,
-                    crossAxisSpacing: 8,
-                    children: [
-                      for (final img in media)
-                        MediaThumbnail(
-                          key: Key('media.${img.meta.id}'),
-                          image: img,
-                          onTap: () => context.push(AppRoutes.media(siteId, sessionId, img.meta.id)),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          });
+                ],
+              );
+            },
+          );
         },
       ),
     );
@@ -154,18 +185,28 @@ class _SessionInfoCard extends StatelessWidget {
     final l10n = context.l10n;
     final s = session;
     final pos = s.position;
-    Widget row(IconData icon, String label, String value, {bool ltr = false}) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, size: 18, color: AppColors.rejectedGrey),
-              const SizedBox(width: 8),
-              SizedBox(width: 110, child: Text(label, style: Theme.of(context).textTheme.bodySmall)),
-              Expanded(child: Text(value, textDirection: ltr ? TextDirection.ltr : null)),
-            ],
+    Widget row(
+      IconData icon,
+      String label,
+      String value, {
+      bool ltr = false,
+    }) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: AppColors.rejectedGrey),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 110,
+            child: Text(label, style: Theme.of(context).textTheme.bodySmall),
           ),
-        );
+          Expanded(
+            child: Text(value, textDirection: ltr ? TextDirection.ltr : null),
+          ),
+        ],
+      ),
+    );
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -175,18 +216,38 @@ class _SessionInfoCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(s.reference,
-                      textDirection: TextDirection.ltr,
-                      style: Theme.of(context).textTheme.titleMedium),
+                  child: Text(
+                    s.reference,
+                    textDirection: TextDirection.ltr,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
                 SessionStatusPill(session: s),
               ],
             ),
             const SizedBox(height: 8),
-            row(Icons.badge_outlined, l10n.inspector, s.inspectorName.isEmpty ? s.inspectorId : s.inspectorName),
-            row(Icons.schedule, l10n.startedAt, formatDateTime(context, s.startedAt)),
-            if (s.endedAt != null) row(Icons.lock_clock, l10n.endedAt, formatDateTime(context, s.endedAt!)),
-            if (s.areaDescription != null) row(Icons.place_outlined, l10n.areaDescription, s.areaDescription!),
+            row(
+              Icons.badge_outlined,
+              l10n.inspector,
+              s.inspectorName.isEmpty ? s.inspectorId : s.inspectorName,
+            ),
+            row(
+              Icons.schedule,
+              l10n.startedAt,
+              formatDateTime(context, s.startedAt),
+            ),
+            if (s.endedAt != null)
+              row(
+                Icons.lock_clock,
+                l10n.endedAt,
+                formatDateTime(context, s.endedAt!),
+              ),
+            if (s.areaDescription != null)
+              row(
+                Icons.place_outlined,
+                l10n.areaDescription,
+                s.areaDescription!,
+              ),
             row(
               Icons.gps_fixed,
               l10n.positionLabel,
@@ -214,13 +275,31 @@ class MediaThumbnail extends ConsumerWidget {
     final Widget content = image.isVideo
         ? const ColoredBox(
             color: AppColors.navyLight,
-            child: Center(child: Icon(Icons.play_circle_outline, color: Colors.white, size: 36)))
-        : ref.watch(mediaBytesProvider(image.storagePath)).when(
-              data: (b) => Image.memory(b, fit: BoxFit.cover, cacheWidth: 300, gaplessPlayback: true),
-              loading: () => const ColoredBox(color: Color(0x22000000)),
-              error: (_, _) => const ColoredBox(
-                  color: Color(0x22000000), child: Center(child: Icon(Icons.broken_image_outlined))),
-            );
+            child: Center(
+              child: Icon(
+                Icons.play_circle_outline,
+                color: Colors.white,
+                size: 36,
+              ),
+            ),
+          )
+        : ref
+              .watch(
+                mediaBytesProvider(image.thumbnailPath ?? image.storagePath),
+              )
+              .when(
+                data: (b) => Image.memory(
+                  b,
+                  fit: BoxFit.cover,
+                  cacheWidth: 300,
+                  gaplessPlayback: true,
+                ),
+                loading: () => const ColoredBox(color: Color(0x22000000)),
+                error: (_, _) => const ColoredBox(
+                  color: Color(0x22000000),
+                  child: Center(child: Icon(Icons.broken_image_outlined)),
+                ),
+              );
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
       child: Material(
@@ -238,8 +317,10 @@ class MediaThumbnail extends ConsumerWidget {
                   children: [
                     if (image.captureSource == CaptureSource.gallery)
                       const _Badge(icon: Icons.photo_library_outlined),
-                    if (image.position == null) const _Badge(icon: Icons.location_off_outlined),
-                    if (image.annotations.isNotEmpty) const _Badge(icon: Icons.draw_outlined),
+                    if (image.position == null)
+                      const _Badge(icon: Icons.location_off_outlined),
+                    if (image.annotations.isNotEmpty)
+                      const _Badge(icon: Icons.draw_outlined),
                   ],
                 ),
               ),
@@ -257,9 +338,12 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        margin: const EdgeInsetsDirectional.only(start: 3),
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(6)),
-        child: Icon(icon, size: 14, color: Colors.white),
-      );
+    margin: const EdgeInsetsDirectional.only(start: 3),
+    padding: const EdgeInsets.all(3),
+    decoration: BoxDecoration(
+      color: Colors.black54,
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: Icon(icon, size: 14, color: Colors.white),
+  );
 }

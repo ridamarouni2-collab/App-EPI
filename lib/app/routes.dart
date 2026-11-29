@@ -14,6 +14,7 @@ import '../features/hse_risk/presentation/action_form_screen.dart';
 import '../features/hse_risk/presentation/hse_screen.dart';
 import '../features/hse_risk/presentation/zone_detail_screen.dart';
 import '../features/network_map/presentation/drawing_calibration_screen.dart';
+import '../features/reports/presentation/reports_screen.dart';
 import '../features/network_map/presentation/network_form_screen.dart';
 import '../features/network_map/presentation/network_map_screen.dart';
 import '../features/network_map/presentation/networks_list_screen.dart';
@@ -38,8 +39,10 @@ abstract final class AppRoutes {
   static const sites = '/dashboard/sites';
   static const newSite = '/dashboard/sites/new';
   static const history = '/dashboard/history';
-  static String session(String siteId, String sessionId) => '/dashboard/history/$siteId/$sessionId';
-  static String capture(String siteId, String sessionId) => '${session(siteId, sessionId)}/capture';
+  static String session(String siteId, String sessionId) =>
+      '/dashboard/history/$siteId/$sessionId';
+  static String capture(String siteId, String sessionId) =>
+      '${session(siteId, sessionId)}/capture';
   static String media(String siteId, String sessionId, String imageId) =>
       '${session(siteId, sessionId)}/media/$imageId';
   static String annotate(String siteId, String sessionId, String imageId) =>
@@ -52,7 +55,9 @@ abstract final class AppRoutes {
   static const drillCheck = '/dashboard/map?mode=drill';
   static const hse = '/dashboard/hse';
   static const ar = '/dashboard/ar';
-  static String zone(String siteId, String zoneId) => '/dashboard/hse/zones/$zoneId?site=$siteId';
+  static const reports = '/dashboard/reports';
+  static String zone(String siteId, String zoneId) =>
+      '/dashboard/hse/zones/$zoneId?site=$siteId';
   static String newAction(String siteId, String? zoneId) =>
       '/dashboard/hse/actions/new?site=$siteId${zoneId == null ? '' : '&zone=$zoneId'}';
   static const networks = '/dashboard/map/networks';
@@ -79,20 +84,26 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (location == AppRoutes.splash) return null;
       // Deep link before the session is restored: restore first, then come back.
       if (!auth.isRestored) {
-        return Uri(path: AppRoutes.splash, queryParameters: {'from': state.uri.toString()})
-            .toString();
+        return Uri(
+          path: AppRoutes.splash,
+          queryParameters: {'from': state.uri.toString()},
+        ).toString();
       }
       if (!loggedIn && !AppRoutes._public.contains(location)) {
         return AppRoutes.login;
       }
-      if (loggedIn && (location == AppRoutes.login || location == AppRoutes.forgotPassword)) {
+      if (loggedIn &&
+          (location == AppRoutes.login ||
+              location == AppRoutes.forgotPassword)) {
         return AppRoutes.dashboard;
       }
       // Administration is reserved to administrators (also enforced server-side).
-      if (location == AppRoutes.users && auth.currentUser?.role != UserRole.administrator) {
+      if (location == AppRoutes.users &&
+          auth.currentUser?.role != UserRole.administrator) {
         return AppRoutes.dashboard;
       }
-      if (location == AppRoutes.newSite && auth.currentUser?.role != UserRole.administrator) {
+      if (location == AppRoutes.newSite &&
+          auth.currentUser?.role != UserRole.administrator) {
         return AppRoutes.sites;
       }
       return null;
@@ -101,13 +112,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/', redirect: (_, _) => AppRoutes.dashboard),
       GoRoute(
         path: AppRoutes.splash,
-        builder: (_, state) => SplashScreen(from: state.uri.queryParameters['from']),
+        builder: (_, state) =>
+            SplashScreen(from: state.uri.queryParameters['from']),
       ),
       GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
       GoRoute(
         path: AppRoutes.forgotPassword,
-        builder: (_, state) =>
-            ForgotPasswordScreen(initialEmail: state.uri.queryParameters['email']),
+        builder: (_, state) => ForgotPasswordScreen(
+          initialEmail: state.uri.queryParameters['email'],
+        ),
       ),
       GoRoute(
         path: AppRoutes.dashboard,
@@ -118,11 +131,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'settings',
             builder: (_, _) => const SettingsScreen(),
             routes: [
-              GoRoute(path: 'users', builder: (_, _) => const UserManagementScreen()),
+              GoRoute(
+                path: 'users',
+                builder: (_, _) => const UserManagementScreen(),
+              ),
             ],
           ),
           GoRoute(path: 'ai', builder: (_, _) => const AiAnalysisScreen()),
           GoRoute(path: 'ar', builder: (_, _) => const ArViewScreen()),
+          GoRoute(path: 'reports', builder: (_, _) => const ReportsScreen()),
           GoRoute(
             path: 'hse',
             builder: (_, _) => const HseScreen(),
@@ -185,7 +202,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'sites',
             builder: (_, _) => const SitesScreen(),
-            routes: [GoRoute(path: 'new', builder: (_, _) => const SiteFormScreen())],
+            routes: [
+              GoRoute(path: 'new', builder: (_, _) => const SiteFormScreen()),
+            ],
           ),
           GoRoute(
             path: 'history',
@@ -194,12 +213,16 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: ':siteId/:sessionId',
                 builder: (_, st) => SessionDetailScreen(
-                    siteId: st.pathParameters['siteId']!, sessionId: st.pathParameters['sessionId']!),
+                  siteId: st.pathParameters['siteId']!,
+                  sessionId: st.pathParameters['sessionId']!,
+                ),
                 routes: [
                   GoRoute(
                     path: 'capture',
                     builder: (_, st) => CaptureScreen(
-                        siteId: st.pathParameters['siteId']!, sessionId: st.pathParameters['sessionId']!),
+                      siteId: st.pathParameters['siteId']!,
+                      sessionId: st.pathParameters['sessionId']!,
+                    ),
                   ),
                   GoRoute(
                     path: 'media/:imageId',

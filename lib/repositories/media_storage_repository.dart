@@ -9,8 +9,16 @@ import 'package:path_provider/path_provider.dart';
 
 /// Accepted media types and their size limits (mirrored in storage.rules).
 abstract final class MediaPolicy {
-  static const imageTypes = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/heic': 'heic'};
-  static const videoTypes = {'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm'};
+  static const imageTypes = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/heic': 'heic',
+  };
+  static const videoTypes = {
+    'video/mp4': 'mp4',
+    'video/quicktime': 'mov',
+    'video/webm': 'webm',
+  };
   static const maxImageBytes = 25 * 1024 * 1024;
   static const maxVideoBytes = 500 * 1024 * 1024;
   static const reportType = 'application/pdf';
@@ -21,13 +29,18 @@ abstract final class MediaPolicy {
   static String? sniff(Uint8List b) {
     bool at(int offset, List<int> sig) =>
         b.length >= offset + sig.length &&
-        [for (var i = 0; i < sig.length; i++) b[offset + i] == sig[i]].every((x) => x);
+        [for (var i = 0; i < sig.length; i++) b[offset + i] == sig[i]]
+            .every((x) => x);
     if (at(0, const [0xFF, 0xD8, 0xFF])) return 'image/jpeg';
-    if (at(0, const [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) return 'image/png';
+    if (at(0, const [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) {
+      return 'image/png';
+    }
     if (at(0, const [0x1A, 0x45, 0xDF, 0xA3])) return 'video/webm';
     if (at(4, 'ftyp'.codeUnits) && b.length >= 12) {
       final brand = String.fromCharCodes(b.sublist(8, 12));
-      if (const {'heic', 'heix', 'mif1', 'msf1', 'hevc'}.contains(brand)) return 'image/heic';
+      if (const {'heic', 'heix', 'mif1', 'msf1', 'hevc'}.contains(brand)) {
+        return 'image/heic';
+      }
       if (brand == 'qt  ') return 'video/quicktime';
       return 'video/mp4';
     }
@@ -74,7 +87,8 @@ String sha256Hex(Uint8List bytes) => crypto.sha256.convert(bytes).toString();
 
 /// Random, URL-safe id (same alphabet / length as Firestore auto-ids).
 String randomId([Random? random]) {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const chars =
+      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
   final r = random ?? Random.secure();
   return List.generate(20, (_) => chars[r.nextInt(chars.length)]).join();
 }
@@ -90,6 +104,9 @@ String? drawingRejectReason(String contentType, int size) {
 
 String drawingPath(String siteId, String drawingId, String contentType) =>
     'sites/$siteId/drawings/$drawingId.${drawingTypes[contentType]}';
+
+String reportPath(String siteId, String reportId) =>
+    'sites/$siteId/reports/$reportId.pdf';
 
 String scanMediaPath({
   required String siteId,
@@ -119,6 +136,14 @@ abstract class MediaStorageRepository {
     required String uploadedBy,
   });
 
+  /// Uploads a generated PDF report (write-once).
+  Future<StoredMedia> uploadReport({
+    required String siteId,
+    required String reportId,
+    required Uint8List bytes,
+    required String uploadedBy,
+  });
+
   Future<Uint8List> download(String path);
 
   /// A URI a video player can stream from, or null when unsupported.
@@ -144,16 +169,31 @@ class FirebaseMediaStorageRepository implements MediaStorageRepository {
     final reason = MediaPolicy.rejectReason(contentType, bytes.length);
     if (reason != null) throw MediaRejectedException(reason);
     final path = scanMediaPath(
-        siteId: siteId, sessionId: sessionId, mediaId: mediaId, contentType: contentType);
+      siteId: siteId,
+      sessionId: sessionId,
+      mediaId: mediaId,
+      contentType: contentType,
+    );
     final hash = sha256Hex(bytes);
-    await _storage.ref(path).putData(
+    await _storage
+        .ref(path)
+        .putData(
           bytes,
           SettableMetadata(
             contentType: contentType,
-            customMetadata: {'uploaded_by': uploadedBy, 'sha256': hash, 'site_id': siteId},
+            customMetadata: {
+              'uploaded_by': uploadedBy,
+              'sha256': hash,
+              'site_id': siteId,
+            },
           ),
         );
-    return StoredMedia(path: path, contentType: contentType, sizeBytes: bytes.length, sha256: hash);
+    return StoredMedia(
+      path: path,
+      contentType: contentType,
+      sizeBytes: bytes.length,
+      sha256: hash,
+    );
   }
 
   @override
@@ -168,14 +208,58 @@ class FirebaseMediaStorageRepository implements MediaStorageRepository {
     if (reason != null) throw MediaRejectedException(reason);
     final path = drawingPath(siteId, drawingId, contentType);
     final hash = sha256Hex(bytes);
-    await _storage.ref(path).putData(
+    await _storage
+        .ref(path)
+        .putData(
           bytes,
           SettableMetadata(
             contentType: contentType,
-            customMetadata: {'uploaded_by': uploadedBy, 'sha256': hash, 'site_id': siteId},
+            customMetadata: {
+              'uploaded_by': uploadedBy,
+              'sha256': hash,
+              'site_id': siteId,
+            },
           ),
         );
-    return StoredMedia(path: path, contentType: contentType, sizeBytes: bytes.length, sha256: hash);
+    return StoredMedia(
+      path: path,
+      contentType: contentType,
+      sizeBytes: bytes.length,
+      sha256: hash,
+    );
+  }
+
+  @override
+  Future<StoredMedia> uploadReport({
+    required String siteId,
+    required String reportId,
+    required Uint8List bytes,
+    required String uploadedBy,
+  }) async {
+    if (bytes.length > MediaPolicy.maxReportBytes) {
+      throw const MediaRejectedException('file_too_large');
+    }
+    final path = reportPath(siteId, reportId);
+    final hash = sha256Hex(bytes);
+    await _storage
+        .ref(path)
+        .putData(
+          bytes,
+          SettableMetadata(
+            contentType: MediaPolicy.reportType,
+            customMetadata: {
+              'uploaded_by': uploadedBy,
+              'sha256': hash,
+              'site_id': siteId,
+            },
+          ),
+        );
+    return StoredMedia(
+      path: path,
+      contentType: MediaPolicy.reportType,
+      sizeBytes: bytes.length,
+      sha256: hash,
+    );
   }
 
   @override
@@ -186,7 +270,8 @@ class FirebaseMediaStorageRepository implements MediaStorageRepository {
   }
 
   @override
-  Future<Uri?> playbackUri(String path) async => Uri.parse(await _storage.ref(path).getDownloadURL());
+  Future<Uri?> playbackUri(String path) async =>
+      Uri.parse(await _storage.ref(path).getDownloadURL());
 
   @override
   Future<void> delete(String path) => _storage.ref(path).delete();
@@ -208,10 +293,18 @@ class InMemoryMediaStorageRepository implements MediaStorageRepository {
     final reason = MediaPolicy.rejectReason(contentType, bytes.length);
     if (reason != null) throw MediaRejectedException(reason);
     final path = scanMediaPath(
-        siteId: siteId, sessionId: sessionId, mediaId: mediaId, contentType: contentType);
+      siteId: siteId,
+      sessionId: sessionId,
+      mediaId: mediaId,
+      contentType: contentType,
+    );
     objects[path] = Uint8List.fromList(bytes);
     return StoredMedia(
-        path: path, contentType: contentType, sizeBytes: bytes.length, sha256: sha256Hex(bytes));
+      path: path,
+      contentType: contentType,
+      sizeBytes: bytes.length,
+      sha256: sha256Hex(bytes),
+    );
   }
 
   @override
@@ -226,7 +319,32 @@ class InMemoryMediaStorageRepository implements MediaStorageRepository {
     if (reason != null) throw MediaRejectedException(reason);
     final path = drawingPath(siteId, drawingId, contentType);
     objects[path] = Uint8List.fromList(bytes);
-    return StoredMedia(path: path, contentType: contentType, sizeBytes: bytes.length, sha256: sha256Hex(bytes));
+    return StoredMedia(
+      path: path,
+      contentType: contentType,
+      sizeBytes: bytes.length,
+      sha256: sha256Hex(bytes),
+    );
+  }
+
+  @override
+  Future<StoredMedia> uploadReport({
+    required String siteId,
+    required String reportId,
+    required Uint8List bytes,
+    required String uploadedBy,
+  }) async {
+    if (bytes.length > MediaPolicy.maxReportBytes) {
+      throw const MediaRejectedException('file_too_large');
+    }
+    final path = reportPath(siteId, reportId);
+    objects[path] = Uint8List.fromList(bytes);
+    return StoredMedia(
+      path: path,
+      contentType: MediaPolicy.reportType,
+      sizeBytes: bytes.length,
+      sha256: sha256Hex(bytes),
+    );
   }
 
   @override

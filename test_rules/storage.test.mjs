@@ -63,3 +63,21 @@ test('drawings are uploaded by documentation roles only, as images', async () =>
   await assertSucceeds(uploadBytes(ref(storage('hse', 'hse'), p), bytes, m('hse')));
   await assertFails(uploadBytes(ref(storage('hse', 'hse'), p), bytes, m('hse')), 'write-once');
 });
+
+// ---------- Phase 7: reports & thumbnails ----------
+test('reports are attributed, write-once PDFs of their own site', async () => {
+  const p = `sites/site-1/reports/r${Date.now()}.pdf`;
+  const m = (uid, extra = {}) => ({ contentType: 'application/pdf', customMetadata: { uploaded_by: uid, site_id: 'site-1', sha256: 'a'.repeat(64), ...extra } });
+  await assertFails(uploadBytes(ref(storage('p', null), p), bytes, m('p')));
+  await assertFails(uploadBytes(ref(storage('insp', 'inspector'), p), bytes, m('insp', { site_id: 'other' })));
+  await assertFails(uploadBytes(ref(storage('insp', 'inspector'), p), bytes, { ...m('insp'), contentType: 'text/html' }));
+  await assertSucceeds(uploadBytes(ref(storage('insp', 'inspector'), p), bytes, m('insp')));
+  await assertSucceeds(getBytes(ref(storage('hse', 'hse'), p)));
+  await assertFails(uploadBytes(ref(storage('insp', 'inspector'), p), bytes, m('insp')), 'write-once');
+  await assertFails(deleteObject(ref(storage('insp', 'inspector'), p)));
+});
+
+test('thumbnails upload next to their media', async () => {
+  const p = newPath().replace('.jpg', '_thumb');
+  await assertSucceeds(uploadBytes(ref(storage('insp', 'inspector'), p), bytes, meta('insp')));
+});

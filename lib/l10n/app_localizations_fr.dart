@@ -1544,4 +1544,157 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get markerFromAr => 'Repère placé en réalité augmentée';
+
+  @override
+  String get reportTitle => 'Rapport d\'inspection des réseaux enterrés';
+
+  @override
+  String get reportNone => 'Aucun élément.';
+
+  @override
+  String reportGenerated(String date) {
+    return 'Généré le $date';
+  }
+
+  @override
+  String get reportField => 'Rubrique';
+
+  @override
+  String get reportValue => 'Valeur';
+
+  @override
+  String get reportReference => 'Référence';
+
+  @override
+  String get reportDate => 'Date';
+
+  @override
+  String get reportPeriod => 'Période';
+
+  @override
+  String get reportDisclaimer =>
+      'Ce rapport distingue les observations visuelles, les hypothèses générées par analyse d\'image, les informations issues de plans et les vérifications physiques. Les hypothèses et tracés estimés ne constituent pas une détection de canalisation sous le béton. Aucune profondeur n\'est indiquée sans source validée.';
+
+  @override
+  String get reportSummary => 'Synthèse';
+
+  @override
+  String get reportItem => 'Élément';
+
+  @override
+  String get reportCount => 'Nombre';
+
+  @override
+  String get reportMapNote =>
+      'Carte en coordonnées locales du site (mètres). Couleurs : orange suspecté, bleu documenté, vert vérifié, gris rejeté ; rouge : zones à risque.';
+
+  @override
+  String get reportObservations => 'Observations visuelles et hypothèses';
+
+  @override
+  String get reportOrigin => 'Origine';
+
+  @override
+  String get reviewStatusLabel => 'Examen';
+
+  @override
+  String get reportAiNote =>
+      'Scores d\'analyse automatique : heuristiques et non calibrés, ils classent des hypothèses et ne sont pas des probabilités.';
+
+  @override
+  String get reportStatus => 'Statut';
+
+  @override
+  String get reportPhotos => 'Photographies';
+
+  @override
+  String reportOtherMedia(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count autres médias (vidéos ou photos non reproduites), identifiés par leur empreinte :',
+      one: '1 autre média (vidéo ou photo non reproduite), identifié par son empreinte :',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportSignatures => 'Signatures';
+
+  @override
+  String get reportSignName => 'Nom';
+
+  @override
+  String get reportSignature => 'Signature';
+
+  @override
+  String get reportsTitle => 'Rapports PDF';
+
+  @override
+  String get newReport => 'Nouveau rapport';
+
+  @override
+  String get generateReport => 'Générer le rapport';
+
+  @override
+  String get generatingReport => 'Génération du rapport…';
+
+  @override
+  String reportReady(String reference) {
+    return 'Rapport $reference enregistré';
+  }
+
+  @override
+  String get noReports => 'Aucun rapport';
+
+  @override
+  String get reportIncludePhotos => 'Inclure les photos';
+
+  @override
+  String get reportPeriodHelp =>
+      'Les sessions de scan démarrées dans la période sont incluses. Réseaux, zones et actions : état actuel du site.';
+
+  @override
+  String get openReport => 'Ouvrir / partager';
+
+  @override
+  String get reportFingerprint => 'Empreinte SHA-256 du PDF';
+
+  @override
+  String get choosePeriod => 'Choisir la période';
+
+  @override
+  String reportPhotoLimit(int count) {
+    return 'Au plus $count photos sont reproduites ; les autres sont listées avec leur empreinte.';
+  }
+
+  @override
+  String get reportGridStep => 'Quadrillage :';
+
+  @override
+  String pendingUploads(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count médias capturés n\'ont pas encore été envoyés.',
+      one: '1 média capturé n\'a pas encore été envoyé.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sendNow => 'Envoyer maintenant';
+
+  @override
+  String pendingSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count médias envoyés',
+      one: '1 média envoyé',
+      zero: 'Aucun média envoyé (réseau indisponible ?)',
+    );
+    return '$_temp0';
+  }
 }

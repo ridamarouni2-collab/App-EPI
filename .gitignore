@@ -67,3 +67,8 @@ storage-debug.log
 # Android build outputs
 /android/build/
 /android/.kotlin/
+
+# Release signing (never commit)
+/android/key.properties
+*.jks
+*.keystore

@@ -1,7 +1,7 @@
 /// Application-wide constants.
 abstract final class AppConstants {
   static const appName = 'UNDERGROUND SCAN AI';
-  static const appVersion = '0.6.0 (Phase 6)';
+  static const appVersion = '0.7.0';
 
   static const minPasswordLength = 8;
 

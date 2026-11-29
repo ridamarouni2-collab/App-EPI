@@ -11,6 +11,7 @@ import '../../../core/widgets/status_chip.dart';
 import '../../../models/app_user.dart';
 import '../../../models/dashboard_snapshot.dart';
 import '../../../models/verification_status.dart';
+import '../../scanner/application/capture_queue.dart';
 import '../../scanner/presentation/new_session_sheet.dart';
 import '../../sites/application/site_providers.dart';
 import '../../authentication/application/auth_providers.dart';
@@ -35,7 +36,9 @@ class DashboardScreen extends ConsumerWidget {
           children: [
             const AppLogo(size: 34),
             const SizedBox(width: 10),
-            Flexible(child: Text(l10n.dashboardTitle, overflow: TextOverflow.ellipsis)),
+            Flexible(
+              child: Text(l10n.dashboardTitle, overflow: TextOverflow.ellipsis),
+            ),
           ],
         ),
         actions: [
@@ -60,11 +63,13 @@ class DashboardScreen extends ConsumerWidget {
                 if (user != null) _HeaderCard(user: user),
                 const SizedBox(height: 10),
                 const _SiteChip(),
+                const _PendingUploadsBanner(),
                 const SizedBox(height: 14),
                 NoticeBanner(kind: NoticeKind.danger, message: l10n.hseWarning),
                 const SizedBox(height: 14),
                 ...snapshot.when(
-                  data: (data) => _content(context, ref, data, statColumns, moduleColumns),
+                  data: (data) =>
+                      _content(context, ref, data, statColumns, moduleColumns),
                   loading: () => const [
                     Padding(
                       padding: EdgeInsets.all(48),
@@ -72,9 +77,13 @@ class DashboardScreen extends ConsumerWidget {
                     ),
                   ],
                   error: (_, _) => [
-                    NoticeBanner(kind: NoticeKind.danger, message: l10n.loadError),
+                    NoticeBanner(
+                      kind: NoticeKind.danger,
+                      message: l10n.loadError,
+                    ),
                     TextButton(
-                      onPressed: () => ref.invalidate(dashboardSnapshotProvider),
+                      onPressed: () =>
+                          ref.invalidate(dashboardSnapshotProvider),
                       child: Text(l10n.retry),
                     ),
                   ],
@@ -103,7 +112,9 @@ class DashboardScreen extends ConsumerWidget {
       ],
       _SectionTitle(
         l10n.keyIndicators,
-        trailing: data.containsDemoData ? DemoBadge(label: l10n.demoBadge) : null,
+        trailing: data.containsDemoData
+            ? DemoBadge(label: l10n.demoBadge)
+            : null,
       ),
       GridView(
         shrinkWrap: true,
@@ -207,7 +218,13 @@ class DashboardScreen extends ConsumerWidget {
             plannedPhase: 3,
             onTap: () => context.push(AppRoutes.history),
           ),
-          ModuleTile(label: l10n.moduleReports, icon: Icons.picture_as_pdf_outlined, plannedPhase: 7),
+          ModuleTile(
+            key: const Key('module.reports'),
+            label: l10n.moduleReports,
+            icon: Icons.picture_as_pdf_outlined,
+            plannedPhase: 7,
+            onTap: () => context.push(AppRoutes.reports),
+          ),
         ],
       ),
       const SizedBox(height: 22),
@@ -215,18 +232,29 @@ class DashboardScreen extends ConsumerWidget {
       Card(
         child: data.recentActivities.isEmpty
             ? Padding(
-                padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 32,
+                  horizontal: 16,
+                ),
                 child: Column(
                   children: [
-                    Icon(Icons.inbox_outlined,
-                        size: 40,
-                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4)),
+                    Icon(
+                      Icons.inbox_outlined,
+                      size: 40,
+                      color: Theme.of(context).colorScheme.onSurface
+                          .withValues(alpha: 0.4),
+                    ),
                     const SizedBox(height: 10),
-                    Text(l10n.noActivities, style: Theme.of(context).textTheme.titleSmall),
+                    Text(
+                      l10n.noActivities,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
                     const SizedBox(height: 4),
-                    Text(l10n.noActivitiesHint,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodySmall),
+                    Text(
+                      l10n.noActivitiesHint,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   ],
                 ),
               )
@@ -268,7 +296,10 @@ class _HeaderCard extends StatelessWidget {
             radius: 26,
             backgroundColor: AppColors.green,
             foregroundColor: Colors.white,
-            child: Text(user.initials, style: const TextStyle(fontWeight: FontWeight.w700)),
+            child: Text(
+              user.initials,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -277,19 +308,27 @@ class _HeaderCard extends StatelessWidget {
               children: [
                 Text(
                   l10n.greeting(user.displayName),
-                  style: theme.textTheme.titleMedium?.copyWith(color: Colors.white),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: Colors.white,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   l10n.dashboardSubtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: Colors.white70,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
                   children: [
-                    Pill(label: user.role.label(l10n), color: AppColors.green, icon: Icons.badge_outlined),
+                    Pill(
+                      label: user.role.label(l10n),
+                      color: AppColors.green,
+                      icon: Icons.badge_outlined,
+                    ),
                     if (user.isDemo) DemoBadge(label: l10n.demoBadge),
                   ],
                 ),
@@ -314,7 +353,10 @@ class _EvidenceLegend extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.evidenceLevelsHint, style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              l10n.evidenceLevelsHint,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -343,7 +385,9 @@ class _SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
-          Expanded(child: Text(text, style: Theme.of(context).textTheme.titleMedium)),
+          Expanded(
+            child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+          ),
           ?trailing,
         ],
       ),
@@ -366,6 +410,57 @@ class _SiteChip extends ConsumerWidget {
         subtitle: Text(site == null ? l10n.selectSite : l10n.activeSite),
         trailing: const Icon(Icons.unfold_more),
         onTap: () => context.push(AppRoutes.sites),
+      ),
+    );
+  }
+}
+
+class _PendingUploadsBanner extends ConsumerStatefulWidget {
+  const _PendingUploadsBanner();
+
+  @override
+  ConsumerState<_PendingUploadsBanner> createState() =>
+      _PendingUploadsBannerState();
+}
+
+class _PendingUploadsBannerState extends ConsumerState<_PendingUploadsBanner> {
+  bool _busy = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final pending = ref.watch(pendingUploadsProvider).value ?? const [];
+    if (pending.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Card(
+        key: const Key('dashboard.pending'),
+        child: ListTile(
+          leading: const Icon(
+            Icons.cloud_upload_outlined,
+            color: AppColors.orange,
+          ),
+          title: Text(l10n.pendingUploads(pending.length)),
+          trailing: TextButton(
+            key: const Key('dashboard.pending.send'),
+            onPressed: _busy
+                ? null
+                : () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    setState(() => _busy = true);
+                    final n = await ref
+                        .read(pendingUploadsProvider.notifier)
+                        .resumeAll();
+                    if (!mounted) return;
+                    setState(() => _busy = false);
+                    ref.invalidate(dashboardSnapshotProvider);
+                    messenger.showSnackBar(
+                      SnackBar(content: Text(l10n.pendingSent(n))),
+                    );
+                  },
+            child: Text(l10n.sendNow),
+          ),
+        ),
       ),
     );
   }
