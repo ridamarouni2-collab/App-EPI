@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titre %}Connexion{% endblock %}
+{% block body_class %}page-login{% endblock %}
+{% block contenu %}
+<div class="login-box card">
+  <img src="/static/img/logo_neuwerk.png" alt="neuwerk" class="login-logo">
+  <h1>Sorties de déchets</h1>
+  <p class="muted">Neuwerk Maroc – Tanger · Département HSE</p>
+  <form method="post" action="/login">
+    <input type="hidden" name="suivant" value="{{ suivant }}">
+    <label>Identifiant<input name="identifiant" autocomplete="username" autocapitalize="none" required autofocus></label>
+    <label>Mot de passe<input name="mot_de_passe" type="password" autocomplete="current-password" required></label>
+    <button class="btn btn-primary btn-block" type="submit">Se connecter</button>
+  </form>
+</div>
+{% endblock %}

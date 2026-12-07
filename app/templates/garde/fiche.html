@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, signature %}
+{% block titre %}{{ bon.numero }} – Poste de garde{% endblock %}
+{% block body_class %}page-garde{% endblock %}
+{% block contenu %}
+<p><a href="/garde" class="btn">← Retour à la recherche</a></p>
+{% set sorti = bon.statut in ('SORTIE_CONFIRMEE','CLOTURE') %}
+{% set ok = bon.statut == 'VALIDE_MAGASIN' and not motifs %}
+<div class="garde-statut {{ 'garde-ok' if ok else ('garde-sorti' if sorti else 'garde-ko') }}">
+  {% if ok %}✔ SORTIE AUTORISÉE{% elif sorti %}↗ SORTIE DÉJÀ CONFIRMÉE{% else %}✖ SORTIE INTERDITE{% endif %}
+</div>
+{% if motifs %}<div class="alerte alerte-bloquant"><ul>{% for m in motifs %}<li>{{ m }}</li>{% endfor %}</ul></div>{% endif %}
+
+<section class="card garde-detail">
+  <div class="garde-num">{{ bon.numero }} {{ badge(bon.statut) }}</div>
+  <dl class="dl">
+    <dt>Immatriculation</dt><dd class="big">{{ bon.immatriculation }}</dd>
+    <dt>Chauffeur</dt><dd>{{ bon.nom_chauffeur }}</dd>
+    <dt>Prestataire</dt><dd>{{ bon.prestataire.nom if bon.prestataire else '' }}</dd>
+    <dt>Transporteur</dt><dd>{{ bon.transporteur }}</dd>
+    {% if bon.heure_sortie %}<dt>Heure de sortie</dt><dd>{{ bon.date_sortie|date_fr }} {{ bon.heure_sortie.strftime('%H:%M') }}</dd>{% endif %}
+  </dl>
+  <ul class="garde-dechets">
+    {% for l in bon.lignes %}<li class="{% if l.est_dangereux %}row-danger{% endif %}">{{ l.type_dechet.libelle }} — {{ l.nb_contenants or '' }} {{ l.conditionnement }} — <strong>{{ l.poids_kg|kg }} kg</strong></li>{% endfor %}
+    <li><strong>Total : {{ bon.poids_total|kg }} kg</strong></li>
+  </ul>
+</section>
+
+{% if ok %}
+<section class="card">
+  <h2>Confirmer la sortie</h2>
+  <p class="muted">Vérifiez le véhicule et le chargement, puis faites signer le chauffeur.</p>
+  <form method="post" action="/bons/{{ bon.id }}/action/confirmer_sortie" class="form-sig">
+    <input type="hidden" name="retour" value="/garde/{{ bon.id }}">
+    <div class="sig-row">
+      {{ signature('GARDE', 'Agent de sécurité', user.nom) }}
+      {{ signature('CHAUFFEUR', 'Prestataire / chauffeur', bon.nom_chauffeur) }}
+    </div>
+    <button class="btn btn-primary btn-xl btn-block" type="submit">✔ Confirmer la sortie</button>
+  </form>
+</section>
+<details class="card">
+  <summary>Refuser la sortie</summary>
+  <form method="post" action="/bons/{{ bon.id }}/action/refuser" onsubmit="return confirm('Refuser la sortie ?')">
+    <input type="hidden" name="retour" value="/garde/{{ bon.id }}">
+    <label>Motif *<textarea name="commentaire" rows="2" required></textarea></label>
+    <button class="btn btn-danger btn-block" type="submit">Refuser la sortie</button>
+  </form>
+</details>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="/static/js/signature.js"></script>{% endblock %}

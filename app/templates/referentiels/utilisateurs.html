@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titre %}Utilisateurs{% endblock %}
+{% block contenu %}
+<h1>Utilisateurs</h1>
+<div class="cols">
+<section class="card"><div class="table-wrap"><table class="table">
+  <thead><tr><th>Nom</th><th>Matricule</th><th>Identifiant</th><th>Rôle</th><th>Service</th><th>Actif</th><th></th></tr></thead>
+  <tbody>{% for u in items %}<tr class="{% if not u.actif %}inactif{% endif %}">
+    <td>{{ u.nom }}</td><td>{{ u.matricule }}</td><td>{{ u.identifiant }}</td><td>{{ u.role_libelle }}</td>
+    <td>{{ u.service.nom if u.service else '' }}</td><td>{{ 'Oui' if u.actif else 'Non' }}</td>
+    <td><a class="btn btn-small" href="?id={{ u.id }}">Modifier</a></td></tr>{% endfor %}</tbody>
+</table></div></section>
+<section class="card">
+  <h2>{{ 'Modifier « ' ~ edition.nom ~ ' »' if edition else 'Ajouter un utilisateur' }}</h2>
+  <form method="post" action="/utilisateurs" autocomplete="off">
+    <input type="hidden" name="id" value="{{ edition.id if edition else '' }}">
+    <label>Nom complet *<input name="nom" value="{{ edition.nom if edition else '' }}" required></label>
+    <label>Matricule<input name="matricule" value="{{ edition.matricule if edition else '' }}"></label>
+    <label>Identifiant de connexion *<input name="identifiant" value="{{ edition.identifiant if edition else '' }}" autocapitalize="none" required></label>
+    <label>Mot de passe {{ '(laisser vide pour ne pas changer)' if edition else '*' }}<input name="mot_de_passe" type="password" autocomplete="new-password" {% if not edition %}required{% endif %}></label>
+    <label>Rôle<select name="role">{% for k, v in ROLES.items() %}<option value="{{ k }}" {% if edition and edition.role == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+    <label>Service<select name="service_id"><option value="">—</option>{% for s in services %}<option value="{{ s.id }}" {% if edition and edition.service_id == s.id %}selected{% endif %}>{{ s.nom }}</option>{% endfor %}</select></label>
+    <label class="check"><input type="checkbox" name="actif" value="1" {% if not edition or edition.actif %}checked{% endif %}> Actif</label>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer</button>{% if edition %}<a class="btn" href="/utilisateurs">Nouveau</a>{% endif %}</div>
+  </form>
+</section>
+</div>
+{% endblock %}

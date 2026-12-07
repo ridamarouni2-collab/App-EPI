@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import filtres, badge %}
+{% block titre %}Registre des déchets{% endblock %}
+{% block contenu %}
+<div class="page-head">
+  <h1>Registre des déchets</h1>
+  <a class="btn btn-primary" href="/registre/export.xlsx?{{ f.query_string() }}">Exporter en Excel</a>
+</div>
+{{ filtres(f, '/registre', tous_types, tous_prestataires, tous_services) }}
+<p class="muted">{{ lignes|length }} ligne(s) · {{ total_kg|kg }} kg</p>
+<div class="table-wrap card">
+<table class="table table-compact">
+  <thead><tr><th>N° bon</th><th>Date</th><th>Heure</th><th>Statut</th><th>Service</th><th>Déchet</th><th>Catégorie</th><th>Conditionnement</th><th class="num">Nb</th><th class="num">Poids (kg)</th><th>Prestataire</th><th>N° autorisation</th><th>Immat.</th><th>Destination</th><th>Bordereau</th></tr></thead>
+  <tbody>
+  {% for b, l in lignes %}
+    <tr class="{% if l.est_dangereux %}row-danger{% endif %}">
+      <td><a href="/bons/{{ b.id }}">{{ b.numero }}</a></td><td>{{ b.date_sortie|date_fr }}</td>
+      <td>{{ b.heure_sortie.strftime('%H:%M') if b.heure_sortie else '' }}</td><td>{{ badge(b.statut) }}</td>
+      <td>{{ b.service.nom if b.service else '' }}</td><td>{{ l.type_dechet.libelle }}</td>
+      <td>{{ 'Dangereux' if l.est_dangereux else 'Non dangereux' }}</td><td>{{ l.conditionnement }}</td>
+      <td class="num">{{ l.nb_contenants if l.nb_contenants is not none else '' }}</td><td class="num">{{ l.poids_kg|kg }}</td>
+      <td>{{ b.prestataire.nom if b.prestataire else '' }}</td><td>{{ b.num_autorisation_collecteur }}</td>
+      <td>{{ b.immatriculation }}</td><td>{{ b.destination_libelle }}</td><td>{{ b.num_bordereau_suivi }}</td>
+    </tr>
+  {% else %}<tr><td colspan="15" class="muted center">Aucune sortie sur la période.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

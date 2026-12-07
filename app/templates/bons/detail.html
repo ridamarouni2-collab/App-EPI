@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, signature %}
+{% block titre %}{{ bon.numero }}{% endblock %}
+{% block contenu %}
+<div class="page-head">
+  <div>
+    <h1>{{ bon.numero }} {{ badge(bon.statut) }}</h1>
+    <p class="muted">Date : {{ bon.date_sortie|date_fr }}{% if bon.heure_sortie %} · Sortie à {{ bon.heure_sortie.strftime('%H:%M') }}{% endif %}
+      {% if bon.contient_dangereux %} · <span class="tag tag-danger">Contient des déchets dangereux</span>{% endif %}</p>
+  </div>
+  <div class="actions">
+    {% if peut_modifier %}<a class="btn" href="/bons/{{ bon.id }}/modifier">Modifier</a>{% endif %}
+    <a class="btn" href="/bons/{{ bon.id }}/pdf" target="_blank">Imprimer / PDF A5</a>
+  </div>
+</div>
+
+{% if motifs %}
+<div class="alerte alerte-bloquant">
+  <strong>⛔ Étape suivante bloquée :</strong>
+  <ul>{% for m in motifs %}<li>{{ m }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% if avertissements %}
+<div class="alerte alerte-attention"><strong>⚠ Points d'attention :</strong>
+  <ul>{% for m in avertissements %}<li>{{ m }}</li>{% endfor %}</ul></div>
+{% endif %}
+
+<div class="cols">
+<section class="card">
+  <h2>Informations générales</h2>
+  <dl class="dl">
+    <dt>Service émetteur</dt><dd>{{ bon.service.nom if bon.service else '—' }}</dd>
+    <dt>Demandeur</dt><dd>{{ bon.demandeur_nom or '—' }}{% if bon.demandeur_matricule %} (mat. {{ bon.demandeur_matricule }}){% endif %}</dd>
+    <dt>Prestataire</dt><dd>{{ bon.prestataire.nom if bon.prestataire else '—' }}</dd>
+    <dt>N° autorisation</dt><dd>{{ bon.num_autorisation_collecteur or '—' }}
+      {% if bon.prestataire and bon.prestataire.date_expiration_autorisation %}<small class="muted">(valable jusqu'au {{ bon.prestataire.date_expiration_autorisation|date_fr }})</small>{% endif %}</dd>
+    <dt>Transporteur</dt><dd>{{ bon.transporteur or '—' }}</dd>
+    <dt>Immatriculation</dt><dd>{{ bon.immatriculation or '—' }}</dd>
+    <dt>Chauffeur</dt><dd>{{ bon.nom_chauffeur or '—' }}</dd>
+    <dt>Destination finale</dt><dd>{{ bon.destination_libelle or '—' }}</dd>
+    <dt>N° bordereau de suivi</dt><dd>{{ bon.num_bordereau_suivi or '—' }}</dd>
+  </dl>
+</section>
+
+<section class="card">
+  <h2>Détail des déchets</h2>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Déchet</th><th>Conditionnement</th><th class="num">Nb</th><th class="num">Poids (kg)</th></tr></thead>
+    <tbody>
+    {% for l in bon.lignes %}
+      <tr class="{% if l.est_dangereux %}row-danger{% endif %}">
+        <td>{{ l.type_dechet.libelle }}{% if l.est_dangereux %} <small class="tag tag-danger">Dangereux</small>{% endif %}</td>
+        <td>{{ l.conditionnement }}</td><td class="num">{{ l.nb_contenants if l.nb_contenants is not none else '' }}</td>
+        <td class="num">{% if l.poids_kg %}{{ l.poids_kg|kg }}{% else %}<span class="txt-danger">à peser</span>{% endif %}</td>
+      </tr>
+    {% else %}<tr><td colspan="4" class="muted center">Aucun déchet coché.</td></tr>{% endfor %}
+    </tbody>
+    <tfoot><tr><td colspan="3"><strong>Total</strong></td><td class="num"><strong>{{ bon.poids_total|kg }}</strong></td></tr></tfoot>
+  </table>
+  </div>
+  {% if bon.observations %}<h3>Observations</h3><p class="pre">{{ bon.observations }}</p>{% endif %}
+</section>
+</div>
+
+<section class="card">
+  <h2>Validation et signatures</h2>
+  <div class="sig-grid">
+  {% for code, libelle in ROLES_SIGNATURE.items() %}{% set s = bon.signature(code) %}
+    <div class="sig-case {% if s %}sig-ok{% endif %}">
+      <div class="sig-titre">{{ libelle }}</div>
+      {% if s %}<img src="{{ s.image_png }}" alt="Signature {{ libelle }}"><div>{{ s.nom }}</div><small class="muted">{{ s.date_heure|date_fr }}</small>
+      {% else %}<div class="muted sig-vide">Non signé</div>{% endif %}
+    </div>
+  {% endfor %}
+  </div>
+</section>
+
+{% if peut_signer %}
+<section class="card">
+  <h2>{{ 'Signer à nouveau' if bon.signature('DEMANDEUR') else 'Signature du demandeur' }}</h2>
+  <form method="post" action="/bons/{{ bon.id }}/signer" class="form-sig">
+    {{ signature('DEMANDEUR', 'Demandeur', bon.demandeur_nom) }}
+    <button class="btn btn-primary" type="submit">Enregistrer la signature</button>
+  </form>
+</section>
+{% endif %}
+
+{% for a in actions if not (a == 'confirmer_sortie' and motifs) %}
+<section class="card action-card action-{{ a }}">
+  <h2>{{ ACTIONS[a][0] }}</h2>
+  <form method="post" action="/bons/{{ bon.id }}/action/{{ a }}" class="form-sig"
+        {% if a in ('annuler', 'refuser') %}onsubmit="return confirm('Confirmer : {{ ACTIONS[a][0] }} ?')"{% endif %}>
+    {% if a in signatures_action %}
+    <div class="sig-row">
+      {% for role in signatures_action[a] %}
+        {{ signature(role, ROLES_SIGNATURE[role], bon.nom_chauffeur if role == 'CHAUFFEUR' else user.nom) }}
+      {% endfor %}
+    </div>
+    {% endif %}
+    <label>{{ 'Motif *' if a in ('annuler','refuser') else 'Commentaire (facultatif)' }}
+      <textarea name="commentaire" rows="2" {% if a in ('annuler','refuser') %}required{% endif %}></textarea></label>
+    <button class="btn {{ 'btn-danger' if a in ('annuler','refuser') else 'btn-primary' }}" type="submit">{{ ACTIONS[a][0] }}</button>
+  </form>
+</section>
+{% endfor %}
+
+<section class="card">
+  <h2>Historique</h2>
+  <div class="table-wrap">
+  <table class="table table-compact">
+    <thead><tr><th>Date / heure</th><th>Qui</th><th>Action</th><th>Statut</th><th>Commentaire</th></tr></thead>
+    <tbody>
+    {% for h in bon.historique|reverse %}
+      <tr><td>{{ h.date_heure|date_fr }}</td><td>{{ h.utilisateur_nom }}</td><td>{{ h.action }}</td>
+        <td>{% if h.nouveau_statut %}{% if h.ancien_statut %}{{ STATUTS[h.ancien_statut] }} → {% endif %}{{ STATUTS[h.nouveau_statut] }}{% endif %}</td>
+        <td>{{ h.commentaire }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/js/signature.js"></script>{% endblock %}

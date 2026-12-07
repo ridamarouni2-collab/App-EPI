@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titre %}Prestataires{% endblock %}
+{% block contenu %}
+<h1>Prestataires / collecteurs</h1>
+<div class="cols">
+<section class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Nom</th><th>Contact</th><th>N° autorisation</th><th>Expiration</th><th>Dangereux</th><th>Déchets acceptés</th><th></th></tr></thead>
+    <tbody>{% for p in items %}
+      {% set exp = p.date_expiration_autorisation %}
+      <tr class="{% if not p.actif %}inactif{% endif %}">
+        <td>{{ p.nom }}{% if not p.actif %} <small class="muted">(inactif)</small>{% endif %}</td>
+        <td>{{ p.contact }}{% if p.telephone %}<br><small>{{ p.telephone }}</small>{% endif %}</td>
+        <td>{{ p.num_autorisation }}</td>
+        <td>{% if not exp %}<span class="badge badge-annule">Non renseignée</span>
+            {% elif exp < aujourdhui %}<span class="badge badge-expire">Expirée {{ exp|date_fr }}</span>
+            {% elif (exp - aujourdhui).days < 30 %}<span class="badge badge-bientot">{{ exp|date_fr }}</span>
+            {% else %}<span class="badge badge-ok">{{ exp|date_fr }}</span>{% endif %}</td>
+        <td>{{ 'Oui' if p.autorise_dangereux else 'Non' }}</td>
+        <td>{% for t in p.types_acceptes %}<span class="tag {% if t.est_dangereux %}tag-danger{% endif %}">{{ t.libelle }}</span>{% endfor %}</td>
+        <td><a class="btn btn-small" href="?id={{ p.id }}">Modifier</a></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="card">
+  <h2>{{ 'Modifier « ' ~ edition.nom ~ ' »' if edition else 'Ajouter un prestataire' }}</h2>
+  {% set acc = edition.types_acceptes|map(attribute='id')|list if edition else [] %}
+  <form method="post" action="/referentiels/prestataires">
+    <input type="hidden" name="id" value="{{ edition.id if edition else '' }}">
+    <label>Nom *<input name="nom" value="{{ edition.nom if edition else '' }}" required></label>
+    <label>Contact<input name="contact" value="{{ edition.contact if edition else '' }}"></label>
+    <label>Téléphone<input name="telephone" value="{{ edition.telephone if edition else '' }}"></label>
+    <label>E-mail<input name="email" type="email" value="{{ edition.email if edition else '' }}"></label>
+    <label>N° d'autorisation<input name="num_autorisation" value="{{ edition.num_autorisation if edition else '' }}"></label>
+    <label>Date d'expiration de l'autorisation<input type="date" name="date_expiration_autorisation" value="{{ edition.date_expiration_autorisation.isoformat() if edition and edition.date_expiration_autorisation else '' }}"></label>
+    <label class="check"><input type="checkbox" name="autorise_dangereux" value="1" {% if edition and edition.autorise_dangereux %}checked{% endif %}> Autorisé pour les déchets dangereux</label>
+    <fieldset><legend>Types de déchets acceptés</legend>
+      {% for t in types %}<label class="check"><input type="checkbox" name="types_acceptes" value="{{ t.id }}" {% if t.id in acc %}checked{% endif %}> {{ t.libelle }}</label>{% endfor %}
+    </fieldset>
+    <label class="check"><input type="checkbox" name="actif" value="1" {% if not edition or edition.actif %}checked{% endif %}> Actif</label>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer</button>{% if edition %}<a class="btn" href="/referentiels/prestataires">Nouveau</a>{% endif %}</div>
+  </form>
+</section>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% macro badge(statut) -%}
+<span class="badge badge-{{ statut|lower }}">{{ STATUTS[statut] }}</span>
+{%- endmacro %}
+
+{% macro signature(role, libelle, nom='', nom_modifiable=True) -%}
+<div class="sig-bloc" data-sig="{{ role }}">
+  <div class="sig-titre">{{ libelle }}</div>
+  <label>Nom<input name="sig_{{ role }}_nom" value="{{ nom }}" {% if not nom_modifiable %}readonly{% endif %} required></label>
+  <div class="sig-zone">
+    <canvas class="sig-canvas" width="600" height="200" aria-label="Zone de signature {{ libelle }}"></canvas>
+    <span class="sig-placeholder">Signez ici avec le doigt ou la souris</span>
+  </div>
+  <input type="hidden" name="sig_{{ role }}_png" class="sig-data">
+  <button type="button" class="btn btn-small sig-effacer">Effacer</button>
+</div>
+{%- endmacro %}
+
+{% macro filtres(f, action, types, prestataires, services, avec_statut=True) -%}
+<form class="filtres card" method="get" action="{{ action }}">
+  <label class="f-large">Recherche<input name="q" value="{{ f.q }}" placeholder="N°, immatriculation, nom…"></label>
+  <label>Du<input type="date" name="du" value="{{ f.du or '' }}"></label>
+  <label>Au<input type="date" name="au" value="{{ f.au or '' }}"></label>
+  {% if avec_statut %}
+  <label>Statut<select name="statut"><option value="">{{ 'Sorties (confirmées + clôturées)' if action == '/registre' else 'Tous' }}</option>
+    {% for k, v in STATUTS.items() %}<option value="{{ k }}" {% if f.statut == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+  </select></label>
+  {% endif %}
+  <label>Déchet<select name="type_dechet_id"><option value="">Tous</option>
+    {% for t in types %}<option value="{{ t.id }}" {% if f.type_dechet_id == t.id %}selected{% endif %}>{{ t.libelle }}</option>{% endfor %}
+  </select></label>
+  <label>Prestataire<select name="prestataire_id"><option value="">Tous</option>
+    {% for p in prestataires %}<option value="{{ p.id }}" {% if f.prestataire_id == p.id %}selected{% endif %}>{{ p.nom }}</option>{% endfor %}
+  </select></label>
+  <label>Service<select name="service_id"><option value="">Tous</option>
+    {% for s in services %}<option value="{{ s.id }}" {% if f.service_id == s.id %}selected{% endif %}>{{ s.nom }}</option>{% endfor %}
+  </select></label>
+  <div class="f-actions"><button class="btn btn-primary" type="submit">Filtrer</button><a class="btn" href="{{ action }}">Réinitialiser</a></div>
+</form>
+{%- endmacro %}

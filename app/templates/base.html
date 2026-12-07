@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}Sorties de déchets{% endblock %} – Neuwerk HSE</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="icon" href="/static/img/logo_neuwerk.png">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% if user %}
+<header class="topbar">
+  <a class="brand" href="/"><img src="/static/img/logo_neuwerk.png" alt="neuwerk"><span>Sorties de déchets</span></a>
+  <button class="menu-btn" type="button" aria-label="Menu" onclick="document.body.classList.toggle('menu-ouvert')">☰</button>
+  <nav class="nav">
+    {% set r = user.role %}
+    {% if r in ('HSE','MAGASIN','LECTURE') %}<a href="/tableau-de-bord">Tableau de bord</a>{% endif %}
+    {% if r != 'GARDE' %}<a href="/bons">{{ 'Mes bons' if r == 'DEMANDEUR' else 'Bons de sortie' }}</a>{% endif %}
+    {% if r in ('HSE','DEMANDEUR') %}<a href="/bons/nouveau" class="nav-cta">+ Nouveau bon</a>{% endif %}
+    {% if r in ('HSE','MAGASIN','LECTURE') %}<a href="/registre">Registre</a><a href="/alertes">Alertes</a>{% endif %}
+    {% if r in ('HSE','GARDE') %}<a href="/garde">Poste de garde</a>{% endif %}
+    {% if r == 'HSE' %}
+      <a href="/referentiels/dechets">Déchets</a>
+      <a href="/referentiels/prestataires">Prestataires</a>
+      <a href="/referentiels/services">Services</a>
+      <a href="/utilisateurs">Utilisateurs</a>
+    {% endif %}
+    <span class="nav-user">{{ user.nom }} · {{ user.role_libelle }}</span>
+    <a href="/logout" class="nav-logout">Déconnexion</a>
+  </nav>
+</header>
+{% endif %}
+<main class="container">
+  {% for m in messages %}<div class="flash flash-{{ m.c }}">{{ m.m }}</div>{% endfor %}
+  {% block contenu %}{% endblock %}
+</main>
+<footer class="footer">{{ PIED_DE_PAGE }}</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

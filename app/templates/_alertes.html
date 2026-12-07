@@ -1,0 +1,31 @@
+<section class="card">
+  <h2>Autorisations des prestataires (expiration &lt; 30 jours)</h2>
+  {% if autorisations %}
+  <ul class="liste-alertes">
+  {% for a in autorisations %}
+    <li class="{{ 'al-critique' if a.expire else 'al-attention' }}">
+      <span class="al-icone">{{ '⛔' if a.expire else '⚠' }}</span>
+      <a href="/referentiels/prestataires?id={{ a.prestataire.id }}">{{ a.prestataire.nom }}</a> —
+      {% if a.jours is none %}aucune date de validité saisie
+      {% elif a.expire %}expirée depuis le {{ a.prestataire.date_expiration_autorisation|date_fr }}
+      {% else %}expire le {{ a.prestataire.date_expiration_autorisation|date_fr }} (dans {{ a.jours }} jour{{ 's' if a.jours > 1 }}){% endif %}
+      {% if a.prestataire.autorise_dangereux %}<small class="muted">· autorisé déchets dangereux</small>{% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+  {% else %}<p class="muted">✔ Aucune autorisation à renouveler.</p>{% endif %}
+</section>
+<section class="card">
+  <h2>Bons bloqués (plus de 48 h sans avancer, ou bloqués par une règle)</h2>
+  {% if bloques %}
+  <div class="table-wrap"><table class="table table-compact">
+    <thead><tr><th>N°</th><th>Statut</th><th>Depuis</th><th>Motif(s)</th></tr></thead>
+    <tbody>
+    {% for x in bloques %}
+      <tr><td><a href="/bons/{{ x.bon.id }}">{{ x.bon.numero }}</a></td><td><span class="badge badge-{{ x.bon.statut|lower }}">{{ STATUTS[x.bon.statut] }}</span></td>
+        <td>{{ x.heures // 24 }} j {{ x.heures % 24 }} h</td>
+        <td>{% if x.motifs %}<ul class="motifs">{% for m in x.motifs %}<li>{{ m }}</li>{% endfor %}</ul>{% else %}En attente de l'étape suivante{% endif %}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}<p class="muted">✔ Aucun bon bloqué.</p>{% endif %}
+</section>

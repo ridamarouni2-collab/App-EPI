@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titre %}Types de déchets{% endblock %}
+{% block contenu %}
+<h1>Types de déchets</h1>
+<div class="cols">
+<section class="card">
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Ordre</th><th>Déchet</th><th>Catégorie</th><th>Conditionnement par défaut</th><th>Destination par défaut</th><th>Actif</th><th></th></tr></thead>
+    <tbody>{% for t in items %}
+      <tr class="{% if t.est_dangereux %}row-danger{% endif %} {% if not t.actif %}inactif{% endif %}">
+        <td>{{ t.ordre }}</td><td>{{ t.libelle }}{% if t.code_dechet %} <small class="muted">({{ t.code_dechet }})</small>{% endif %}</td>
+        <td>{{ CATEGORIES[t.categorie] }}</td><td>{{ t.conditionnement_defaut }}</td><td>{{ t.destination_defaut }}</td>
+        <td>{{ 'Oui' if t.actif else 'Non' }}</td><td><a class="btn btn-small" href="?id={{ t.id }}">Modifier</a></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="card">
+  <h2>{{ 'Modifier « ' ~ edition.libelle ~ ' »' if edition else 'Ajouter un type de déchet' }}</h2>
+  <form method="post" action="/referentiels/dechets">
+    <input type="hidden" name="id" value="{{ edition.id if edition else '' }}">
+    <label>Libellé *<input name="libelle" value="{{ edition.libelle if edition else '' }}" required></label>
+    <label>Catégorie<select name="categorie">{% for k, v in CATEGORIES.items() %}<option value="{{ k }}" {% if edition and edition.categorie == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+    <label>Conditionnement par défaut<input name="conditionnement_defaut" value="{{ edition.conditionnement_defaut if edition else '' }}"></label>
+    <label>Destination par défaut<input name="destination_defaut" value="{{ edition.destination_defaut if edition else '' }}"></label>
+    <label>Code déchet (facultatif)<input name="code_dechet" value="{{ edition.code_dechet if edition else '' }}"></label>
+    <label>Ordre d'affichage<input type="number" name="ordre" value="{{ edition.ordre if edition else 0 }}"></label>
+    <label class="check"><input type="checkbox" name="actif" value="1" {% if not edition or edition.actif %}checked{% endif %}> Actif</label>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer</button>{% if edition %}<a class="btn" href="/referentiels/dechets">Nouveau</a>{% endif %}</div>
+  </form>
+</section>
+</div>
+{% endblock %}

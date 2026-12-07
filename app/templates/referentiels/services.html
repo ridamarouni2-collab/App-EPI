@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titre %}Services{% endblock %}
+{% block contenu %}
+<h1>Services émetteurs</h1>
+<div class="cols">
+<section class="card"><table class="table">
+  <thead><tr><th>Service</th><th>Actif</th><th></th></tr></thead>
+  <tbody>{% for s in items %}<tr class="{% if not s.actif %}inactif{% endif %}"><td>{{ s.nom }}</td><td>{{ 'Oui' if s.actif else 'Non' }}</td><td><a class="btn btn-small" href="?id={{ s.id }}">Modifier</a></td></tr>{% endfor %}</tbody>
+</table></section>
+<section class="card">
+  <h2>{{ 'Modifier' if edition else 'Ajouter un service' }}</h2>
+  <form method="post" action="/referentiels/services">
+    <input type="hidden" name="id" value="{{ edition.id if edition else '' }}">
+    <label>Nom *<input name="nom" value="{{ edition.nom if edition else '' }}" required></label>
+    <label class="check"><input type="checkbox" name="actif" value="1" {% if not edition or edition.actif %}checked{% endif %}> Actif</label>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer</button>{% if edition %}<a class="btn" href="/referentiels/services">Nouveau</a>{% endif %}</div>
+  </form>
+</section>
+</div>
+{% endblock %}

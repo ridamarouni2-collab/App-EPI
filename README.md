@@ -1,2 +1,218 @@
-# App-EPI
-App to monitor EPI
+# Gestion des sorties de déchets – Neuwerk Maroc (Tanger)
+
+Application web du **Département HSE** qui remplace le « Bon de sortie des déchets » papier (A5) :
+création du bon, circuit de validation avec signatures à l'écran, contrôle au poste de garde,
+PDF A5, registre des déchets, tableau de bord et alertes.
+
+---
+
+## 1. Installation pas à pas (Windows)
+
+> Il suffit de faire ces étapes **une seule fois**.
+
+### Étape 1 – Installer Python
+1. Allez sur <https://www.python.org/downloads/> et téléchargez **Python 3.11 ou plus récent**.
+2. Lancez l'installateur. **Important : cochez la case « Add python.exe to PATH »** en bas de la
+   première fenêtre, puis cliquez sur « Install Now ».
+3. Pour vérifier, ouvrez l'**Invite de commandes** (touche Windows, tapez `cmd`, Entrée) et tapez :
+   ```
+   python --version
+   ```
+   Vous devez voir par exemple `Python 3.12.4`.
+
+### Étape 2 – Récupérer le projet
+- **Avec Git** : `git clone <adresse-du-dépôt>`
+- **Sans Git** : sur GitHub, bouton vert « Code » → « Download ZIP », puis décompressez le dossier
+  (par exemple dans `C:\App-EPI`).
+
+### Étape 3 – Ouvrir une invite de commandes dans le dossier du projet
+```
+cd C:\App-EPI
+```
+(remplacez par le chemin réel du dossier)
+
+### Étape 4 – Créer un « environnement virtuel »
+C'est un dossier qui contient les bibliothèques du projet, séparé du reste de l'ordinateur.
+```
+python -m venv .venv
+.venv\Scripts\activate
+```
+Après la 2ᵉ commande, `(.venv)` apparaît au début de la ligne : l'environnement est activé.
+
+### Étape 5 – Installer les bibliothèques
+```
+pip install -r requirements.txt
+```
+
+### Étape 6 – Créer la base de données avec les données de démonstration
+```
+python -m scripts.init_demo
+```
+
+### Étape 7 – Lancer l'application
+```
+uvicorn app.main:app --reload
+```
+Ouvrez votre navigateur à l'adresse **<http://localhost:8000>**.
+
+Pour arrêter l'application : `Ctrl + C` dans l'invite de commandes.
+
+### Les fois suivantes
+Il suffit de refaire :
+```
+cd C:\App-EPI
+.venv\Scripts\activate
+uvicorn app.main:app --reload
+```
+
+### Sous Linux / macOS
+Mêmes étapes, avec `python3` au lieu de `python` et `source .venv/bin/activate` pour activer
+l'environnement.
+
+---
+
+## 2. Comptes de démonstration
+
+| Identifiant | Mot de passe | Rôle |
+|---|---|---|
+| `hse` | `hse123` | HSE (administrateur) : valide, gère les référentiels, voit tout |
+| `demandeur` | `demo123` | Demandeur (Production) : crée et modifie ses brouillons |
+| `maintenance` | `demo123` | Demandeur (Maintenance) |
+| `magasin` | `demo123` | Magasin : valide l'étape magasin |
+| `garde` | `demo123` | Poste de garde : vue mobile, confirme la sortie |
+| `lecture` | `demo123` | Lecture seule : consultation et exports |
+
+Les données de démo contiennent des cas à tester :
+- **12345-A-40** : bon prêt à sortir → voyant **vert** au poste de garde ;
+- **67890-B-40** : huile usagée validée, mais l'autorisation du prestataire a expiré depuis →
+  **sortie interdite** ;
+- un brouillon de déchets dangereux sans poids ni n° de bordereau, bloqué depuis 3 jours ;
+- un prestataire dont l'autorisation expire dans 20 jours (alerte).
+
+**Avant la mise en service réelle**, repartez d'une base vide (référentiels + compte `hse` seulement) :
+```
+python -m scripts.init_demo --reset --vide
+```
+puis changez le mot de passe `hse` dans **Utilisateurs** et créez les comptes réels.
+(`--reset` efface **toutes** les données.)
+
+---
+
+## 3. Utiliser l'application depuis un téléphone (poste de garde)
+
+1. Lancez l'application en l'ouvrant au réseau :
+   ```
+   uvicorn app.main:app --host 0.0.0.0 --port 8000
+   ```
+2. Trouvez l'adresse IP du PC : dans l'invite de commandes, tapez `ipconfig` et notez
+   « Adresse IPv4 » (par exemple `192.168.1.25`).
+3. Sur le téléphone connecté au **même Wi-Fi interne**, ouvrez `http://192.168.1.25:8000`.
+4. Si la page ne s'ouvre pas, autorisez Python dans le **pare-feu Windows** (Windows le demande
+   en général au premier lancement : cochez « Réseaux privés »).
+
+Astuce : sur le téléphone, ajoutez la page à l'écran d'accueil (menu du navigateur →
+« Ajouter à l'écran d'accueil ») pour l'ouvrir comme une application.
+
+---
+
+## 4. Personnalisation
+
+| Quoi | Où |
+|---|---|
+| **Logo neuwerk** (web + PDF) | remplacez `app/static/img/logo_neuwerk.png` par le vrai logo (PNG, fond transparent de préférence), même nom de fichier |
+| Clé de sécurité des sessions | variable d'environnement `SECRET_KEY` (**obligatoire en production**) |
+| Base de données | variable d'environnement `DATABASE_URL` (voir § 7) |
+| Délai d'alerte autorisation (30 j), bon bloqué (48 h) | `app/config.py` |
+| Destinations comptées dans le taux de valorisation | `DESTINATIONS_VALORISEES` dans `app/config.py` (Vente-reprise non comptée par défaut) |
+| Pied de page du PDF | `PIED_DE_PAGE` dans `app/config.py` |
+
+Les types de déchets, prestataires, services et utilisateurs se gèrent **depuis l'application**
+(menus réservés au HSE). Rien n'est supprimé : on décoche « Actif » pour garder l'historique.
+
+---
+
+## 5. Règles métier appliquées
+
+**Circuit** : Brouillon → Validé HSE → Validé magasin → Sortie confirmée (poste de garde) → Clôturé
+(+ « Refuser » = retour en brouillon avec motif, + « Annuler » réservé au HSE).
+
+| Étape | Qui | Blocages |
+|---|---|---|
+| Validation HSE | HSE | au moins un déchet ; **poids > 0 sur chaque ligne cochée** ; service, demandeur, prestataire, immatriculation, chauffeur et destination remplis ; signature du demandeur ; signature HSE ; règles « déchets dangereux » |
+| Validation magasin | Magasin (ou HSE) | statut « Validé HSE » ; signature magasin |
+| Confirmation de sortie | Garde (ou HSE) | **jamais sans validation HSE** (ni sans validation magasin) ; règles « déchets dangereux » **vérifiées une 2ᵉ fois** ; signatures garde + chauffeur ; l'heure de sortie est enregistrée automatiquement |
+| Clôture | HSE | sortie confirmée |
+
+**Règles « déchets dangereux »** (si le bon contient au moins un déchet dangereux) : blocage si
+le prestataire n'est **pas autorisé** pour les déchets dangereux, si son **autorisation est
+expirée** (ou sans date), ou si le **n° de bordereau de suivi** n'est pas saisi.
+
+Chaque action est enregistrée dans l'**historique** du bon (qui, quoi, quand, commentaire).
+Le n° d'autorisation du collecteur est recopié dans le bon : un ancien bon reste juste même si la
+fiche du prestataire change.
+
+**Alertes** : autorisation d'un prestataire qui expire dans moins de 30 jours (ou expirée) ;
+bon resté plus de 48 h au même statut (de Brouillon à Validé magasin) ; bon déjà validé qu'une
+règle bloque désormais (par exemple autorisation expirée entre-temps).
+
+**Numérotation** : `BSD-0001/2026`, remise à zéro chaque année (selon la date du bon). Une
+contrainte en base empêche tout doublon.
+
+---
+
+## 6. Tests automatiques
+
+```
+python -m pytest
+```
+41 tests vérifient en particulier toutes les règles de blocage (poids, signatures, prestataire non
+agréé, autorisation expirée, bordereau manquant, poste de garde sans validation HSE, nouvelle
+vérification au poste de garde), les droits par rôle, la numérotation, le PDF A5, les exports Excel,
+les indicateurs et les alertes.
+
+---
+
+## 7. Sauvegarde et passage à PostgreSQL
+
+- **Sauvegarde (SQLite)** : toutes les données sont dans le fichier `data/dechets.db`. Copiez ce
+  fichier régulièrement (application arrêtée, de préférence) sur un serveur ou un disque de sauvegarde.
+- **PostgreSQL** :
+  ```
+  pip install "psycopg[binary]"
+  set DATABASE_URL=postgresql+psycopg://utilisateur:motdepasse@serveur:5432/dechets
+  python -m scripts.init_demo --vide
+  uvicorn app.main:app --host 0.0.0.0
+  ```
+  (sous Linux : `export DATABASE_URL=...`). Les tables sont créées automatiquement au premier
+  démarrage. Pour faire évoluer la structure de la base plus tard sans perdre de données, il est
+  conseillé d'ajouter l'outil de migration **Alembic**.
+
+---
+
+## 8. Organisation du code
+
+```
+app/
+  main.py              démarrage de l'application FastAPI
+  config.py            paramètres
+  models.py            tables de la base (SQLAlchemy)
+  services/
+    workflow.py        circuit de validation et RÈGLES DE BLOCAGE (un seul endroit)
+    bons.py            enregistrement du formulaire, filtres
+    numerotation.py    BSD-0001/2026
+    pdf_bon.py         PDF A5 (ReportLab)
+    excel.py           exports .xlsx (openpyxl)
+    indicateurs.py     tableau de bord
+    alertes.py         alertes
+  routers/             pages : bons, poste de garde, registre/tableau de bord, référentiels, connexion
+  templates/           pages HTML (Jinja2)
+  static/              CSS, JavaScript (signature, graphiques Chart.js), logo
+scripts/init_demo.py   création de la base et données de démonstration
+tests/                 tests automatiques (pytest)
+```
+
+Documentation technique de l'API (générée automatiquement) : <http://localhost:8000/api/docs>
+
+---
+
+© 2026 Neuwerk Maroc – Tanger · Conçu par MAROUNI Rida – HSE Département

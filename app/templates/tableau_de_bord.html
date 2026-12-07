@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titre %}Tableau de bord{% endblock %}
+{% block contenu %}
+<div class="page-head">
+  <h1>Tableau de bord {{ ind.annee }}</h1>
+  <form method="get" class="inline"><label>Année
+    <select name="annee" onchange="this.form.submit()">{% for a in annees %}<option {% if a == ind.annee %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></label></form>
+</div>
+<p class="muted">Indicateurs calculés sur les sorties confirmées et clôturées.</p>
+
+<div class="kpis">
+  <div class="kpi"><div class="kpi-label">Déchets sortis</div><div class="kpi-val">{{ ind.total_kg|kg }} <small>kg</small></div></div>
+  <div class="kpi"><div class="kpi-label">Nombre de sorties</div><div class="kpi-val">{{ ind.nb_sorties }}</div></div>
+  <div class="kpi"><div class="kpi-label">Taux de valorisation</div><div class="kpi-val">{{ ind.taux_valorisation|pct }} <small>%</small></div><div class="kpi-sub">recyclé + valorisé / total</div></div>
+  <div class="kpi"><div class="kpi-label">Part de déchets dangereux</div><div class="kpi-val">{{ ind.part_dangereux|pct }} <small>%</small></div><div class="kpi-sub">{{ ind.dangereux_kg|kg }} kg</div></div>
+</div>
+
+<h2 class="h-section">Bons en attente</h2>
+<div class="kpis kpis-small">
+  {% for e in ind.en_attente %}
+  <a class="kpi kpi-link" href="/bons?statut={{ e.statut }}"><div class="kpi-label"><span class="badge badge-{{ e.statut|lower }}">{{ e.libelle }}</span></div><div class="kpi-val">{{ e.nb }}</div></a>
+  {% endfor %}
+</div>
+
+<div class="charts">
+  <section class="card chart-card chart-wide"><h2>Quantités sorties par mois (kg)</h2><div class="chart-box"><canvas id="ch-mois"></canvas></div></section>
+  <section class="card chart-card"><h2>Dangereux / non dangereux (kg)</h2><div class="chart-box"><canvas id="ch-cat"></canvas></div></section>
+  <section class="card chart-card"><h2>Quantités par type de déchet (kg)</h2><div class="chart-box"><canvas id="ch-type"></canvas></div></section>
+  <section class="card chart-card"><h2>Top 5 prestataires (kg)</h2><div class="chart-box"><canvas id="ch-prest"></canvas></div></section>
+</div>
+
+<section class="card">
+  <h2>Kg par type de déchet et par mois</h2>
+  <div class="table-wrap"><table class="table table-compact table-num">
+    <thead><tr><th>Déchet</th>{% for m in ind.mois %}<th class="num">{{ m }}</th>{% endfor %}<th class="num">Total</th></tr></thead>
+    <tbody>
+    {% for t in ind.par_type %}
+      <tr><td>{{ t.libelle }}</td>{% for v in t.mois %}<td class="num">{{ v|kg if v else '–' }}</td>{% endfor %}<td class="num"><strong>{{ t.total|kg }}</strong></td></tr>
+    {% else %}<tr><td colspan="14" class="muted center">Aucune sortie sur l'année.</td></tr>{% endfor %}
+    </tbody>
+    <tfoot><tr><td><strong>Total</strong></td>{% for v in ind.par_mois %}<td class="num"><strong>{{ v|kg if v else '–' }}</strong></td>{% endfor %}<td class="num"><strong>{{ ind.total_kg|kg }}</strong></td></tr></tfoot>
+  </table></div>
+</section>
+
+{% include "_alertes.html" %}
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/chart.umd.min.js"></script>
+<script id="donnees" type="application/json">{{ ind|tojson }}</script>
+<script src="/static/js/tableau_de_bord.js"></script>
+{% endblock %}

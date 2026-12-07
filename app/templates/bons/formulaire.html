@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block titre %}{{ 'Nouveau bon' if nouveau else 'Modifier ' ~ bon.numero }}{% endblock %}
+{% block contenu %}
+<div class="page-head">
+  <h1>{{ 'Nouveau bon de sortie' if nouveau else 'Modifier le bon ' ~ bon.numero }}</h1>
+  {% if not nouveau %}<a class="btn" href="/bons/{{ bon.id }}">Annuler</a>{% endif %}
+</div>
+{% set lignes = {} %}{% for l in bon.lignes %}{% set _ = lignes.update({l.type_dechet_id: l}) %}{% endfor %}
+<form method="post" action="{{ '/bons/nouveau' if nouveau else '/bons/' ~ bon.id ~ '/modifier' }}" id="form-bon" class="form-bon">
+  <section class="card">
+    <h2>1. En-tête</h2>
+    <div class="grid">
+      <label>N° du bon<input value="{{ bon.numero or 'Attribué à l\'enregistrement' }}" disabled></label>
+      <label>Date de sortie *<input type="date" name="date_sortie" value="{{ bon.date_sortie.isoformat() }}" required></label>
+      <label>Heure de sortie<input value="Enregistrée au poste de garde" disabled></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Informations générales</h2>
+    <div class="grid">
+      <label>Service émetteur *<select name="service_id"><option value="">—</option>
+        {% for s in services %}<option value="{{ s.id }}" {% if bon.service_id == s.id %}selected{% endif %}>{{ s.nom }}</option>{% endfor %}
+      </select></label>
+      <label>Demandeur (nom) *<input name="demandeur_nom" value="{{ bon.demandeur_nom }}"></label>
+      <label>Matricule<input name="demandeur_matricule" value="{{ bon.demandeur_matricule }}"></label>
+      <label>Prestataire *<select name="prestataire_id" id="prestataire"><option value="">—</option>
+        {% for p in prestataires %}<option value="{{ p.id }}" data-autorisation="{{ p.num_autorisation }}"
+          data-expiration="{{ p.date_expiration_autorisation.isoformat() if p.date_expiration_autorisation else '' }}"
+          data-dangereux="{{ 1 if p.autorise_dangereux else 0 }}" data-nom="{{ p.nom }}"
+          {% if bon.prestataire_id == p.id %}selected{% endif %}>{{ p.nom }}</option>{% endfor %}
+      </select></label>
+      <label>N° d'autorisation du collecteur<input id="autorisation" value="{{ bon.num_autorisation_collecteur }}" readonly placeholder="Rempli depuis la fiche prestataire"></label>
+      <label>Transporteur<input name="transporteur" id="transporteur" value="{{ bon.transporteur }}" placeholder="Par défaut : le prestataire"></label>
+      <label>Immatriculation du véhicule *<input name="immatriculation" value="{{ bon.immatriculation }}" autocapitalize="characters"></label>
+      <label>Nom du chauffeur *<input name="nom_chauffeur" value="{{ bon.nom_chauffeur }}"></label>
+      <label>Destination finale *<select name="destination_finale"><option value="">—</option>
+        {% for k, v in DESTINATIONS.items() %}<option value="{{ k }}" {% if bon.destination_finale == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+      </select></label>
+      <label id="bloc-bordereau">N° de bordereau de suivi <span class="req-danger">(obligatoire si déchet dangereux)</span><input name="num_bordereau_suivi" value="{{ bon.num_bordereau_suivi }}"></label>
+    </div>
+    <div id="alerte-prestataire" class="flash flash-erreur" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>3. Détail des déchets</h2>
+    <p class="muted">Cochez chaque déchet qui sort. Le poids réel (après pesée) est obligatoire avant la validation HSE.</p>
+    <div class="table-wrap">
+    <table class="table table-dechets">
+      <thead><tr><th></th><th>Déchet</th><th>Conditionnement</th><th class="num">Nb contenants</th><th class="num">Poids réel (kg)</th></tr></thead>
+      <tbody>
+      {% for t in types %}{% set l = lignes.get(t.id) %}
+        <tr class="ligne-dechet {% if t.est_dangereux %}row-danger{% endif %}" data-dangereux="{{ 1 if t.est_dangereux else 0 }}">
+          <td><input type="checkbox" class="coche" name="ligne_{{ t.id }}_coche" value="1" {% if l %}checked{% endif %} aria-label="{{ t.libelle }}"></td>
+          <td><strong>{{ t.libelle }}</strong><br><small class="muted">{{ CATEGORIES[t.categorie] }} · {{ t.destination_defaut }}</small></td>
+          <td><input name="ligne_{{ t.id }}_cond" value="{{ l.conditionnement if l else t.conditionnement_defaut }}"></td>
+          <td><input name="ligne_{{ t.id }}_nb" type="number" min="0" step="1" inputmode="numeric" value="{{ l.nb_contenants if l and l.nb_contenants is not none else '' }}"></td>
+          <td><input name="ligne_{{ t.id }}_poids" class="poids" type="number" min="0" step="0.1" inputmode="decimal" value="{{ l.poids_kg if l and l.poids_kg is not none else '' }}"></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+      <tfoot><tr><td></td><td colspan="3"><strong>TOTAL</strong></td><td class="num"><strong id="total">0</strong> kg</td></tr></tfoot>
+    </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4. Observations</h2>
+    <textarea name="observations" rows="3">{{ bon.observations }}</textarea>
+  </section>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Enregistrer le brouillon</button>
+    <span class="muted">Les signatures et validations se font depuis la fiche du bon.</span>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="/static/js/formulaire.js"></script>{% endblock %}

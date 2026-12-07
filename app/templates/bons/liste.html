@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, filtres %}
+{% block titre %}Bons de sortie{% endblock %}
+{% block contenu %}
+<div class="page-head">
+  <h1>{{ 'Mes bons' if user.role == 'DEMANDEUR' else 'Bons de sortie' }}</h1>
+  <div class="actions">
+    {% if user.role in ('HSE','DEMANDEUR') %}<a class="btn btn-primary" href="/bons/nouveau">+ Nouveau bon</a>{% endif %}
+    <a class="btn" href="/bons/export.xlsx?{{ f.query_string() }}">Exporter en Excel</a>
+  </div>
+</div>
+{{ filtres(f, '/bons', tous_types, tous_prestataires, tous_services) }}
+<p class="muted">{{ bons|length }} bon(s) · {{ total_kg|kg }} kg</p>
+<div class="table-wrap card">
+<table class="table">
+  <thead><tr><th>N°</th><th>Date</th><th>Statut</th><th>Service</th><th>Prestataire</th><th>Immat.</th><th>Déchets</th><th class="num">Poids (kg)</th></tr></thead>
+  <tbody>
+  {% for b in bons %}
+    <tr class="clickable {% if b.contient_dangereux %}row-danger{% endif %}" onclick="location.href='/bons/{{ b.id }}'">
+      <td><a href="/bons/{{ b.id }}"><strong>{{ b.numero }}</strong></a></td>
+      <td>{{ b.date_sortie|date_fr }}</td>
+      <td>{{ badge(b.statut) }}</td>
+      <td>{{ b.service.nom if b.service else '' }}</td>
+      <td>{{ b.prestataire.nom if b.prestataire else '' }}</td>
+      <td>{{ b.immatriculation }}</td>
+      <td>{% for l in b.lignes %}<span class="tag {% if l.est_dangereux %}tag-danger{% endif %}">{{ l.type_dechet.libelle }}</span>{% endfor %}</td>
+      <td class="num">{{ b.poids_total|kg }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="muted center">Aucun bon ne correspond aux filtres.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

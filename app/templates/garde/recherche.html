@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block titre %}Poste de garde{% endblock %}
+{% block body_class %}page-garde{% endblock %}
+{% block contenu %}
+<form method="get" action="/garde" class="garde-search">
+  <input name="q" value="{{ q }}" placeholder="N° de bon ou immatriculation" autofocus autocapitalize="characters" aria-label="Recherche">
+  <button class="btn btn-primary" type="submit">Rechercher</button>
+</form>
+<h2 class="garde-titre">{{ 'Résultats pour « ' ~ q ~ ' »' if q else 'Bons prêts à sortir' }}</h2>
+{% for c in cartes %}{% set b = c.bon %}
+  {% set ok = b.statut == 'VALIDE_MAGASIN' and not c.motifs %}
+  <a class="garde-carte {{ 'garde-ok' if ok else ('garde-sorti' if b.statut in ('SORTIE_CONFIRMEE','CLOTURE') else 'garde-ko') }}" href="/garde/{{ b.id }}">
+    <div class="garde-voyant">{{ '✔' if ok else ('↗' if b.statut in ('SORTIE_CONFIRMEE','CLOTURE') else '✖') }}</div>
+    <div class="garde-infos">
+      <div class="garde-num">{{ b.numero }}</div>
+      <div class="garde-immat">{{ b.immatriculation or '—' }}</div>
+      <div>{{ b.prestataire.nom if b.prestataire else '' }} · {{ b.poids_total|kg }} kg</div>
+      <div>{{ badge(b.statut) }}</div>
+    </div>
+  </a>
+{% else %}
+  <p class="muted center">Aucun bon trouvé.</p>
+{% endfor %}
+{% endblock %}
