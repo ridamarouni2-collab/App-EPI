@@ -13,6 +13,9 @@ PDF A5, registre des déchets, tableau de bord et alertes.
 > installe tout (quelques minutes), crée la base de démonstration et ouvre le navigateur.
 > Les fois suivantes, il démarre directement. Gardez la fenêtre noire ouverte pendant l'utilisation.
 >
+> ⚠ Sur un PC d'entreprise protégé par **Device Guard**, `pip.exe` et `uvicorn.exe` peuvent être
+> bloqués : utilisez toujours `python -m pip` et `python -m uvicorn` (c'est ce que fait `lancer.bat`).
+>
 > ⚠ Les commandes ci-dessous se tapent dans l'**Invite de commandes** (`cmd`), **pas** dans la
 > fenêtre « Python » (celle qui affiche `>>>`). Si vous voyez `>>>`, tapez `exit()` et fermez-la.
 
@@ -49,7 +52,7 @@ Après la 2ᵉ commande, `(.venv)` apparaît au début de la ligne : l'environne
 
 ### Étape 5 – Installer les bibliothèques
 ```
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ### Étape 6 – Créer la base de données avec les données de démonstration
@@ -59,7 +62,7 @@ python -m scripts.init_demo
 
 ### Étape 7 – Lancer l'application
 ```
-uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload
 ```
 Ouvrez votre navigateur à l'adresse **<http://localhost:8000>**.
 
@@ -70,7 +73,7 @@ Il suffit de refaire :
 ```
 cd C:\App-EPI
 .venv\Scripts\activate
-uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload
 ```
 
 ### Sous Linux / macOS
@@ -110,7 +113,7 @@ puis changez le mot de passe `hse` dans **Utilisateurs** et créez les comptes r
 
 1. Lancez l'application en l'ouvrant au réseau :
    ```
-   uvicorn app.main:app --host 0.0.0.0 --port 8000
+   python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
    ```
 2. Trouvez l'adresse IP du PC : dans l'invite de commandes, tapez `ipconfig` et notez
    « Adresse IPv4 » (par exemple `192.168.1.25`).
