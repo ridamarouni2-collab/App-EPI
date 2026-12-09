@@ -8,6 +8,14 @@ PDF A5, registre des déchets, tableau de bord et alertes.
 
 ## 1. Installation pas à pas (Windows)
 
+> **Méthode la plus simple** : après avoir installé Python (étape 1) et décompressé le projet
+> (étape 2), **double-cliquez sur `lancer.bat`** dans le dossier du projet. La première fois, il
+> installe tout (quelques minutes), crée la base de démonstration et ouvre le navigateur.
+> Les fois suivantes, il démarre directement. Gardez la fenêtre noire ouverte pendant l'utilisation.
+>
+> ⚠ Les commandes ci-dessous se tapent dans l'**Invite de commandes** (`cmd`), **pas** dans la
+> fenêtre « Python » (celle qui affiche `>>>`). Si vous voyez `>>>`, tapez `exit()` et fermez-la.
+
 > Il suffit de faire ces étapes **une seule fois**.
 
 ### Étape 1 – Installer Python
