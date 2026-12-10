@@ -131,7 +131,7 @@ Astuce : sur le téléphone, ajoutez la page à l'écran d'accueil (menu du navi
 | Quoi | Où |
 |---|---|
 | **Logo neuwerk** (web + PDF) | remplacez `app/static/img/logo_neuwerk.png` par le vrai logo (PNG, fond transparent de préférence), même nom de fichier |
-| Clé de sécurité des sessions | variable d'environnement `SECRET_KEY` (**obligatoire en production**) |
+| Clé de sécurité des sessions | créée automatiquement dans `data/.secret_key` (unique par installation) ; ou variable d'environnement `SECRET_KEY` |
 | Base de données | variable d'environnement `DATABASE_URL` (voir § 7) |
 | Délai d'alerte autorisation (30 j), bon bloqué (48 h) | `app/config.py` |
 | Destinations comptées dans le taux de valorisation | `DESTINATIONS_VALORISEES` dans `app/config.py` (Vente-reprise non comptée par défaut) |

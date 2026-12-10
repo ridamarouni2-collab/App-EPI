@@ -11,8 +11,27 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{BASE_DIR / 'data' / 'dechets.db'}")
 
-# Clé utilisée pour signer le cookie de session : À CHANGER en production.
-SECRET_KEY = os.getenv("SECRET_KEY", "changer-cette-cle-en-production")
+
+
+def _cle_secrete() -> str:
+    """Clé qui signe les cookies de session.
+
+    Ordre : variable d'environnement SECRET_KEY, sinon fichier data/.secret_key,
+    créé automatiquement avec une clé aléatoire propre à chaque installation.
+    """
+    if os.getenv("SECRET_KEY"):
+        return os.environ["SECRET_KEY"]
+    fichier = BASE_DIR / "data" / ".secret_key"
+    if fichier.exists() and fichier.read_text().strip():
+        return fichier.read_text().strip()
+    import secrets
+    fichier.parent.mkdir(parents=True, exist_ok=True)
+    cle = secrets.token_hex(32)
+    fichier.write_text(cle)
+    return cle
+
+
+SECRET_KEY = _cle_secrete()
 
 LOGO_PATH = BASE_DIR / "app" / "static" / "img" / "logo_neuwerk.png"
 
