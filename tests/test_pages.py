@@ -92,3 +92,10 @@ def test_pages_hse_accessibles(client):
     for url in ("/tableau-de-bord", "/bons", "/bons/nouveau", "/registre", "/alertes", "/garde",
                 "/referentiels/dechets", "/referentiels/prestataires", "/referentiels/services", "/utilisateurs"):
         assert client.get(url).status_code == 200, url
+
+
+def test_bon_vierge_pdf(client):
+    login(client, "garde")
+    r = client.get("/bons/vierge.pdf")
+    assert r.status_code == 200 and r.headers["content-type"] == "application/pdf"
+    assert b"/MediaBox [ 0 0 419.5276 595.2756 ]" in r.content

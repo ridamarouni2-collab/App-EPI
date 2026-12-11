@@ -12,7 +12,7 @@ from app.models import BonSortie, Prestataire, Service, TypeDechet, Utilisateur
 from app.services import workflow as wf
 from app.services.bons import Filtres, appliquer_formulaire, creer_bon, requete_bons
 from app.services.excel import export_bons
-from app.services.pdf_bon import generer_pdf_bon
+from app.services.pdf_bon import generer_pdf_bon, generer_pdf_vierge
 from app.web import AccesRefuse, exige_roles, flash, rendre, utilisateur_courant
 
 router = APIRouter()
@@ -57,6 +57,15 @@ def exporter_bons(request: Request, db: Session = Depends(get_db), user=Depends(
     bons = db.scalars(requete_bons(Filtres.depuis(request.query_params), user)).all()
     return Response(export_bons(bons), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f'attachment; filename="bons_sortie_{date.today():%Y%m%d}.xlsx"'})
+
+
+@router.get("/bons/vierge.pdf")
+def pdf_vierge(db: Session = Depends(get_db), user=Depends(utilisateur_courant)):
+    """Bon de sortie vierge à imprimer et remplir à la main (ex. en cas de panne)."""
+    types = db.scalars(select(TypeDechet).where(TypeDechet.actif.is_(True))
+                       .order_by(TypeDechet.ordre, TypeDechet.id)).all()
+    return Response(generer_pdf_vierge(types), media_type="application/pdf",
+                    headers={"Content-Disposition": 'inline; filename="Bon-de-sortie-vierge.pdf"'})
 
 
 @router.get("/bons/nouveau")

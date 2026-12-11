@@ -74,7 +74,7 @@ def _image_signature(data_url: str):
         return _p("(signature illisible)", S_CENTRE)
 
 
-def _dessiner_page(bon: BonSortie):
+def _dessiner_page(bon: BonSortie | None):
     def dessiner(c, doc):
         c.saveState()
         haut = HAUTEUR - MARGE
@@ -99,7 +99,7 @@ def _dessiner_page(bon: BonSortie):
         c.setLineWidth(1)
         c.line(MARGE, haut - 12 * mm, LARGEUR - MARGE, haut - 12 * mm)
         # Filigrane pour les bons non valables
-        if bon.statut in ("BROUILLON", "ANNULE"):
+        if bon is not None and bon.statut in ("BROUILLON", "ANNULE"):
             c.saveState()
             c.setFillColor(colors.Color(0.8, 0.1, 0.1, alpha=0.12))
             c.setFont("Helvetica-Bold", 54)
@@ -115,45 +115,62 @@ def _dessiner_page(bon: BonSortie):
     return dessiner
 
 
-def generer_pdf_bon(bon: BonSortie, types: list[TypeDechet]) -> bytes:
-    """`types` : types de déchets actifs, pour afficher toutes les cases comme le papier."""
+def generer_pdf_vierge(types: list[TypeDechet]) -> bytes:
+    """Bon de sortie vierge (sans numéro ni données), à imprimer et remplir à la main."""
+    return generer_pdf_bon(None, types)
+
+
+def generer_pdf_bon(bon: BonSortie | None, types: list[TypeDechet]) -> bytes:
+    """`types` : types de déchets actifs, pour afficher toutes les cases comme le papier.
+    Avec `bon=None`, produit un bon vierge à remplir à la main."""
+    vierge = bon is None
     buf = BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A5, leftMargin=MARGE, rightMargin=MARGE,
                             topMargin=MARGE + 14 * mm, bottomMargin=10 * mm,
-                            title=f"Bon de sortie {bon.numero}", author="Neuwerk Maroc – HSE")
+                            title="Bon de sortie vierge" if vierge else f"Bon de sortie {bon.numero}",
+                            author="Neuwerk Maroc – HSE")
     story = []
+    champ = (lambda v: "") if vierge else (lambda v: v)
 
     # --- En-tête : n°, date, heure
-    heure = bon.heure_sortie.strftime("%H:%M") if bon.heure_sortie else "___h___"
-    entete = Table([[_p(f"N° : {bon.numero}", S_GRAS),
-                     _p(f"Date : {fmt_date(bon.date_sortie)}"),
-                     _p(f"Heure de sortie : {heure}"),
-                     _p(f"Statut : {STATUTS.get(bon.statut, bon.statut)}")]],
-                   colWidths=[UTILE * 0.28, UTILE * 0.22, UTILE * 0.25, UTILE * 0.25])
+    if vierge:
+        cellules = [_p("N° : BSD-______/______", S_GRAS), _p("Date : ___/___/______"),
+                    _p("Heure de sortie : ___h___"), _p("Visa HSE :")]
+    else:
+        heure = bon.heure_sortie.strftime("%H:%M") if bon.heure_sortie else "___h___"
+        cellules = [_p(f"N° : {bon.numero}", S_GRAS), _p(f"Date : {fmt_date(bon.date_sortie)}"),
+                    _p(f"Heure de sortie : {heure}"), _p(f"Statut : {STATUTS.get(bon.statut, bon.statut)}")]
+    entete = Table([cellules], colWidths=[UTILE * 0.28, UTILE * 0.22, UTILE * 0.25, UTILE * 0.25],
+                   rowHeights=[6 * mm] if vierge else None)
     story += [_grille(entete), Spacer(1, 2 * mm)]
 
     # --- 1. Informations générales
     story.append(_section("1. INFORMATIONS GÉNÉRALES"))
-    demandeur = bon.demandeur_nom + (f" (mat. {bon.demandeur_matricule})" if bon.demandeur_matricule else "")
-    dest = "   ".join(f"{_case(bon.destination_finale == k)} {v}" for k, v in DESTINATIONS.items())
+    if vierge:
+        demandeur = ""
+        dest = "   ".join(f"{_case(False)} {v}" for v in DESTINATIONS.values())
+    else:
+        demandeur = bon.demandeur_nom + (f" (mat. {bon.demandeur_matricule})" if bon.demandeur_matricule else "")
+        dest = "   ".join(f"{_case(bon.destination_finale == k)} {v}" for k, v in DESTINATIONS.items())
     c1, c2 = UTILE * 0.2, UTILE * 0.3
     infos = Table([
-        [_p("Service émetteur", S_GRAS), _p(bon.service.nom if bon.service else ""),
+        [_p("Service émetteur", S_GRAS), _p("" if vierge or not bon.service else bon.service.nom),
          _p("Demandeur", S_GRAS), _p(demandeur)],
-        [_p("Prestataire", S_GRAS), _p(bon.prestataire.nom if bon.prestataire else ""),
-         _p("N° autorisation collecteur", S_GRAS), _p(bon.num_autorisation_collecteur)],
-        [_p("Transporteur", S_GRAS), _p(bon.transporteur),
-         _p("Immatriculation", S_GRAS), _p(bon.immatriculation)],
-        [_p("Chauffeur", S_GRAS), _p(bon.nom_chauffeur),
-         _p("N° bordereau de suivi", S_GRAS), _p(bon.num_bordereau_suivi)],
+        [_p("Prestataire", S_GRAS), _p("" if vierge or not bon.prestataire else bon.prestataire.nom),
+         _p("N° autorisation collecteur", S_GRAS), _p(champ(bon and bon.num_autorisation_collecteur))],
+        [_p("Transporteur", S_GRAS), _p(champ(bon and bon.transporteur)),
+         _p("Immatriculation", S_GRAS), _p(champ(bon and bon.immatriculation))],
+        [_p("Chauffeur", S_GRAS), _p(champ(bon and bon.nom_chauffeur)),
+         _p("N° bordereau de suivi", S_GRAS), _p(champ(bon and bon.num_bordereau_suivi))],
         [_p("Destination finale", S_GRAS), _p(dest), "", ""],
-    ], colWidths=[c1, c2, c1, c2])
+    ], colWidths=[c1, c2, c1, c2], rowHeights=[6 * mm] * 4 + [None] if vierge else None)
     story += [_grille(infos, [("SPAN", (1, 4), (3, 4))]), Spacer(1, 2 * mm)]
 
     # --- 2. Détail des déchets
     story.append(_section("2. DÉTAIL DES DÉCHETS"))
-    lignes = {l.type_dechet_id: l for l in bon.lignes}
-    affiches = list(types) + [l.type_dechet for l in bon.lignes if l.type_dechet_id not in {t.id for t in types}]
+    lignes_bon = [] if vierge else bon.lignes
+    lignes = {l.type_dechet_id: l for l in lignes_bon}
+    affiches = list(types) + [l.type_dechet for l in lignes_bon if l.type_dechet_id not in {t.id for t in types}]
     data = [[_p("", S_CENTRE_GRAS), _p("Déchet", S_GRAS), _p("Cat.", S_CENTRE_GRAS),
              _p("Conditionnement", S_GRAS), _p("Nb cont.", S_CENTRE_GRAS), _p("Poids réel (kg)", S_CENTRE_GRAS)]]
     style_lignes = [("BACKGROUND", (0, 0), (-1, 0), GRIS_TITRE)]
@@ -167,9 +184,14 @@ def generer_pdf_bon(bon: BonSortie, types: list[TypeDechet]) -> bytes:
         if t.est_dangereux:
             style_lignes.append(("BACKGROUND", (0, i), (-1, i), ROUGE_CLAIR))
     n = len(data)
-    data.append(["", _p("TOTAL", S_GRAS), "", "", "", _p(_fmt_kg(bon.poids_total), S_CENTRE_GRAS)])
+    data.append(["", _p("TOTAL", S_GRAS), "", "", "", _p("" if vierge else _fmt_kg(bon.poids_total), S_CENTRE_GRAS)])
     style_lignes += [("SPAN", (1, n), (4, n)), ("BACKGROUND", (0, n), (-1, n), GRIS_TITRE)]
-    dechets = Table(data, colWidths=[UTILE * x for x in (0.07, 0.33, 0.07, 0.27, 0.1, 0.16)])
+    hauteurs = None
+    if vierge:  # lignes plus hautes pour écrire à la main, tant que la page A5 suffit
+        h = 6 * mm if len(affiches) <= 8 else (5 * mm if len(affiches) <= 10 else None)
+        hauteurs = [None] + [h] * (len(data) - 1)
+    dechets = Table(data, colWidths=[UTILE * x for x in (0.07, 0.33, 0.07, 0.27, 0.1, 0.16)],
+                    rowHeights=hauteurs)
     story += [_grille(dechets, style_lignes),
               _p("D = dangereux (lignes surlignées en rouge) · ND = non dangereux", ParagraphStyle(
                   "leg", parent=S_NORMAL, fontSize=5.5, textColor=colors.HexColor("#555555"))),
@@ -177,10 +199,10 @@ def generer_pdf_bon(bon: BonSortie, types: list[TypeDechet]) -> bytes:
 
     # --- 3. Observations
     story.append(_section("3. OBSERVATIONS"))
-    if bon.observations:
+    if not vierge and bon.observations:
         story.append(_grille(Table([[_p(bon.observations)]], colWidths=[UTILE])))
     else:
-        story.append(_vide(8 * mm))
+        story.append(_vide(14 * mm if vierge and len(affiches) <= 8 else 8 * mm))
     story.append(Spacer(1, 2 * mm))
 
     # --- 4. Validation et signatures
@@ -189,7 +211,7 @@ def generer_pdf_bon(bon: BonSortie, types: list[TypeDechet]) -> bytes:
              ("GARDE", "Agent de sécurité (poste de garde)"), ("CHAUFFEUR", "Prestataire / chauffeur")]
     ligne_titres, ligne_noms, ligne_dates, ligne_sigs = [], [], [], []
     for code, libelle in roles:
-        s = bon.signature(code)
+        s = None if vierge else bon.signature(code)
         ligne_titres.append(_p(libelle, S_CENTRE_GRAS))
         ligne_noms.append(_p(s.nom if s else "Nom :", S_CENTRE))
         ligne_dates.append(_p(s.date_heure.strftime("%d/%m/%Y %H:%M") if s else "Date / heure :", S_CENTRE))

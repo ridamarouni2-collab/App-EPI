@@ -7,6 +7,7 @@
   <div class="actions">
     {% if user.role in ('HSE','DEMANDEUR') %}<a class="btn btn-primary" href="/bons/nouveau">+ Nouveau bon</a>{% endif %}
     <a class="btn" href="/bons/export.xlsx?{{ f.query_string() }}">Exporter en Excel</a>
+    <a class="btn" href="/bons/vierge.pdf" target="_blank">🖨 Imprimer un bon vierge</a>
   </div>
 </div>
 {{ filtres(f, '/bons', tous_types, tous_prestataires, tous_services) }}
