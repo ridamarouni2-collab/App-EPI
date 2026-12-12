@@ -1,0 +1,56 @@
+# Codemagic: builds the iOS app on a cloud Mac and sends it to TestFlight.
+# Setup steps (Apple Developer account, API key, app record): docs/IOS_TESTFLIGHT.md
+workflows:
+  ios-testflight:
+    name: iOS → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      # Name given to the App Store Connect API key in
+      # Codemagic → Team settings → Integrations → Developer Portal.
+      app_store_connect: Underground Scan ASC
+    environment:
+      flutter: 3.50.3
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.undergroundscan.undergroundScanAi
+      vars:
+        # Numeric "Apple ID" of the app (App Store Connect → App → App Information).
+        APP_STORE_APPLE_ID: "0000000000"
+      # Optional, for a build connected to Firebase instead of demo mode:
+      # create a variable group "firebase" holding FIREBASE_JSON (contents of
+      # config/firebase.json, marked Secret) and uncomment the next line.
+      # groups:
+      #   - firebase
+    triggering:
+      events: []   # started by hand from the Codemagic dashboard
+    scripts:
+      - name: Dependencies
+        script: flutter pub get
+      - name: Analyze and test
+        script: |
+          flutter analyze
+          flutter test
+      - name: Signing profiles
+        script: xcode-project use-profiles
+      - name: Build IPA
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          BUILD_NUMBER=$((LATEST + 1))
+          DEFINES=""
+          if [ -n "$FIREBASE_JSON" ]; then
+            echo "$FIREBASE_JSON" > config/firebase.json
+            DEFINES="--dart-define-from-file=config/firebase.json --dart-define=REQUIRE_FIREBASE=true"
+          fi
+          flutter build ipa --release \
+            --build-number=$BUILD_NUMBER \
+            --export-options-plist=/Users/builder/export_options.plist \
+            $DEFINES
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
