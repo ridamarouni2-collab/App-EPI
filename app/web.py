@@ -62,7 +62,8 @@ def exige_roles(*roles: str):
 
 
 def flash(request: Request, message: str, categorie: str = "info") -> None:
-    request.session.setdefault("flash", []).append({"m": message, "c": categorie})
+    # réaffecter la liste (et non la modifier sur place) pour que la session soit bien réenregistrée
+    request.session["flash"] = [*request.session.get("flash", []), {"m": message, "c": categorie}]
 
 
 def rendre(request: Request, gabarit: str, user: Utilisateur | None = None, **ctx):

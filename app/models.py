@@ -26,6 +26,15 @@ DESTINATIONS = {
     "VENTE_REPRISE": "Vente-reprise",
 }
 
+TYPES_PIECES = {
+    "BSD": "BSD / bordereau de suivi",
+    "FACTURE": "Facture",
+    "PESEE": "Ticket de pesée",
+    "CERTIFICAT": "Certificat d'élimination / valorisation",
+    "PHOTO": "Photo",
+    "AUTRE": "Autre document",
+}
+
 ROLES_SIGNATURE = {
     "DEMANDEUR": "Demandeur",
     "HSE": "Responsable HSE",
@@ -149,6 +158,8 @@ class BonSortie(Base):
         back_populates="bon", cascade="all, delete-orphan", order_by="Signature.id")
     historique: Mapped[list["Historique"]] = relationship(
         back_populates="bon", cascade="all, delete-orphan", order_by="Historique.id")
+    pieces: Mapped[list["PieceJointe"]] = relationship(
+        back_populates="bon", cascade="all, delete-orphan", order_by="PieceJointe.id")
 
     @property
     def contient_dangereux(self) -> bool:
@@ -213,3 +224,29 @@ class Historique(Base):
     date_heure: Mapped[datetime] = mapped_column(DateTime, default=maintenant)
 
     bon: Mapped[BonSortie] = relationship(back_populates="historique")
+
+
+class PieceJointe(Base):
+    """Fichier joint à un bon (BSD, facture, ticket de pesée, photo…). Le fichier est sur le disque."""
+    __tablename__ = "piece_jointe"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    bon_id: Mapped[int] = mapped_column(ForeignKey("bon_sortie.id"), index=True)
+    type_doc: Mapped[str] = mapped_column(String(20), default="AUTRE")
+    nom_original: Mapped[str] = mapped_column(String(255))
+    chemin: Mapped[str] = mapped_column(String(255))  # relatif au dossier des pièces jointes
+    taille: Mapped[int] = mapped_column(Integer, default=0)
+    utilisateur_id: Mapped[int | None] = mapped_column(ForeignKey("utilisateur.id"), nullable=True)
+    utilisateur_nom: Mapped[str] = mapped_column(String(150), default="")
+    date_ajout: Mapped[datetime] = mapped_column(DateTime, default=maintenant)
+
+    bon: Mapped[BonSortie] = relationship(back_populates="pieces")
+
+    @property
+    def type_libelle(self) -> str:
+        return TYPES_PIECES.get(self.type_doc, self.type_doc)
+
+    @property
+    def taille_lisible(self) -> str:
+        if self.taille >= 1024 * 1024:
+            return f"{self.taille / 1024 / 1024:.1f} Mo".replace(".", ",")
+        return f"{max(1, round(self.taille / 1024))} Ko"

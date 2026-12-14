@@ -166,6 +166,17 @@ fiche du prestataire change.
 bon resté plus de 48 h au même statut (de Brouillon à Validé magasin) ; bon déjà validé qu'une
 règle bloque désormais (par exemple autorisation expirée entre-temps).
 
+**Pièces jointes** : sur la fiche d'un bon, la rubrique « Pièces jointes » permet de joindre un ou
+plusieurs documents (BSD / bordereau de suivi, facture, ticket de pesée, certificat
+d'élimination, photo, autre) : PDF, images, Excel, Word, CSV, TXT, e-mails Outlook, 15 Mo maximum
+par fichier. Tous les rôles qui voient le bon peuvent joindre, sauf « Lecture » (même après
+clôture, pour la facture). Le HSE peut supprimer toute pièce ; les autres seulement les leurs, tant
+que le bon n'est pas clôturé. Ajouts et suppressions apparaissent dans l'historique. Les fichiers
+sont rangés dans `data/pieces_jointes/<année>/<n° interne du bon>/`.
+
+**Bon vierge** : le bouton « Imprimer un bon vierge » (page Bons de sortie) produit un bon A5 vide,
+avec tous les types de déchets actifs, à remplir à la main (panne, coupure…).
+
 **Numérotation** : `BSD-0001/2026`, remise à zéro chaque année (selon la date du bon). Une
 contrainte en base empêche tout doublon.
 
@@ -176,17 +187,20 @@ contrainte en base empêche tout doublon.
 ```
 python -m pytest
 ```
-41 tests vérifient en particulier toutes les règles de blocage (poids, signatures, prestataire non
+Les tests vérifient en particulier toutes les règles de blocage (poids, signatures, prestataire non
 agréé, autorisation expirée, bordereau manquant, poste de garde sans validation HSE, nouvelle
 vérification au poste de garde), les droits par rôle, la numérotation, le PDF A5, les exports Excel,
-les indicateurs et les alertes.
+les indicateurs, les alertes et les pièces jointes.
 
 ---
 
 ## 7. Sauvegarde et passage à PostgreSQL
 
-- **Sauvegarde (SQLite)** : toutes les données sont dans le fichier `data/dechets.db`. Copiez ce
-  fichier régulièrement (application arrêtée, de préférence) sur un serveur ou un disque de sauvegarde.
+- **Sauvegarde (SQLite)** : toutes les données sont dans le dossier `data` : la base `dechets.db`
+  et les pièces jointes `pieces_jointes`. Copiez **tout le dossier `data`** régulièrement
+  (application arrêtée, de préférence) sur un serveur ou un disque de sauvegarde.
+- **Mise à jour de l'application** : remplacez seulement le dossier `app` par celui de la nouvelle
+  version ; ne touchez pas à `data` ni à `.venv`. Les nouvelles tables sont créées au démarrage.
 - **PostgreSQL** :
   ```
   pip install "psycopg[binary]"

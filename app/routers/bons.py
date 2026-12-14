@@ -2,13 +2,14 @@
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import RedirectResponse, Response
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import BonSortie, Prestataire, Service, TypeDechet, Utilisateur
+from app.models import TYPES_PIECES, BonSortie, PieceJointe, Prestataire, Service, TypeDechet, Utilisateur
+from app.services import pieces as pj
 from app.services import workflow as wf
 from app.services.bons import Filtres, appliquer_formulaire, creer_bon, requete_bons
 from app.services.excel import export_bons
@@ -102,7 +103,11 @@ def detail_bon(bon_id: int, request: Request, db: Session = Depends(get_db), use
                   motifs=wf.motifs_blocage(bon), avertissements=wf.avertissements(bon),
                   actions=wf.actions_disponibles(bon, user), peut_modifier=wf.peut_modifier(bon, user),
                   peut_signer=wf.peut_signer_demandeur(bon, user), signatures_action=wf.SIGNATURES_ACTION,
-                  types=_referentiels(db, bon)["types"])
+                  types=_referentiels(db, bon)["types"],
+                  peut_joindre=pj.peut_joindre(bon, user), TYPES_PIECES=TYPES_PIECES,
+                  pieces_supprimables={p.id for p in bon.pieces if pj.peut_supprimer(p, user)},
+                  taille_max_piece=pj.config.TAILLE_MAX_PIECE_MO,
+                  extensions_pieces=",".join(pj.config.EXTENSIONS_PIECES))
 
 
 @router.get("/bons/{bon_id}/modifier")
@@ -178,3 +183,61 @@ def pdf_bon(bon_id: int, db: Session = Depends(get_db), user=Depends(utilisateur
     nom = bon.numero.replace("/", "-")
     return Response(generer_pdf_bon(bon, types), media_type="application/pdf",
                     headers={"Content-Disposition": f'inline; filename="{nom}.pdf"'})
+
+
+# --- Pièces jointes ----------------------------------------------------------------
+
+@router.post("/bons/{bon_id}/pieces")
+async def joindre_piece(bon_id: int, request: Request, db: Session = Depends(get_db),
+                        user=Depends(utilisateur_courant)):
+    bon = _charger(db, bon_id, user)
+    if not pj.peut_joindre(bon, user):
+        raise AccesRefuse()
+    form = await request.form()
+    fichiers = [f for f in form.getlist("fichier") if hasattr(f, "filename") and f.filename]
+    if not fichiers:
+        flash(request, "Choisissez un fichier à joindre.", "erreur")
+        return RedirectResponse(f"/bons/{bon.id}#pieces", status_code=303)
+    ajoutes = 0
+    for f in fichiers:
+        try:
+            pj.ajouter(db, bon, user, str(form.get("type_doc", "AUTRE")), f.filename, f.file)
+            ajoutes += 1
+        except pj.PieceRefusee as e:
+            flash(request, f"{f.filename} : {e}", "erreur")
+    db.commit()
+    if ajoutes:
+        flash(request, f"{ajoutes} pièce(s) jointe(s) ajoutée(s).", "succes")
+    return RedirectResponse(f"/bons/{bon.id}#pieces", status_code=303)
+
+
+def _charger_piece(db: Session, bon_id: int, piece_id: int, user: Utilisateur) -> PieceJointe:
+    bon = _charger(db, bon_id, user)
+    piece = db.get(PieceJointe, piece_id)
+    if piece is None or piece.bon_id != bon.id:
+        raise HTTPException(404, "Pièce jointe introuvable")
+    return piece
+
+
+@router.get("/bons/{bon_id}/pieces/{piece_id}")
+def telecharger_piece(bon_id: int, piece_id: int, db: Session = Depends(get_db), user=Depends(utilisateur_courant)):
+    piece = _charger_piece(db, bon_id, piece_id, user)
+    chemin = pj.chemin_fichier(piece)
+    if not chemin.exists():
+        raise HTTPException(404, "Le fichier n'existe plus sur le disque.")
+    ext = chemin.suffix.lower()
+    afficher = ext in (".pdf", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".txt")
+    return FileResponse(chemin, filename=piece.nom_original,
+                        content_disposition_type="inline" if afficher else "attachment")
+
+
+@router.post("/bons/{bon_id}/pieces/{piece_id}/supprimer")
+def supprimer_piece(bon_id: int, piece_id: int, request: Request, db: Session = Depends(get_db),
+                    user=Depends(utilisateur_courant)):
+    piece = _charger_piece(db, bon_id, piece_id, user)
+    if not pj.peut_supprimer(piece, user):
+        raise AccesRefuse()
+    pj.supprimer(db, piece, user)
+    db.commit()
+    flash(request, "Pièce jointe supprimée.", "succes")
+    return RedirectResponse(f"/bons/{bon_id}#pieces", status_code=303)

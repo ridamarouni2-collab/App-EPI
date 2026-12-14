@@ -45,3 +45,10 @@ HEURES_BON_BLOQUE = 48
 # Destinations comptées dans le taux de valorisation.
 # Ajouter "VENTE_REPRISE" ici si la vente-reprise doit compter comme valorisée.
 DESTINATIONS_VALORISEES = ("RECYCLAGE", "VALORISATION")
+
+
+# Pièces jointes (BSD, factures, photos…) : rangées hors du dossier « app » pour survivre aux mises à jour
+DOSSIER_PIECES = Path(os.getenv("PIECES_DIR", str(BASE_DIR / "data" / "pieces_jointes")))
+TAILLE_MAX_PIECE_MO = 15
+EXTENSIONS_PIECES = (".pdf", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic",
+                     ".xlsx", ".xls", ".docx", ".doc", ".csv", ".txt", ".msg", ".eml")

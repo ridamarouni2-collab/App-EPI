@@ -76,6 +76,40 @@
   </div>
 </section>
 
+<section class="card" id="pieces">
+  <h2>Pièces jointes {% if bon.pieces %}<small class="muted">({{ bon.pieces|length }})</small>{% endif %}</h2>
+  {% if bon.pieces %}
+  <div class="table-wrap">
+  <table class="table table-compact">
+    <thead><tr><th>Document</th><th>Type</th><th>Ajouté par</th><th>Date</th><th class="num">Taille</th><th></th></tr></thead>
+    <tbody>
+    {% for p in bon.pieces %}
+      <tr>
+        <td><a href="/bons/{{ bon.id }}/pieces/{{ p.id }}" target="_blank">📎 {{ p.nom_original }}</a></td>
+        <td>{{ p.type_libelle }}</td><td>{{ p.utilisateur_nom }}</td><td>{{ p.date_ajout|date_fr }}</td>
+        <td class="num">{{ p.taille_lisible }}</td>
+        <td class="num">{% if p.id in pieces_supprimables %}
+          <form method="post" action="/bons/{{ bon.id }}/pieces/{{ p.id }}/supprimer" class="inline"
+                onsubmit="return confirm('Supprimer « {{ p.nom_original|e }} » ?')">
+            <button class="btn btn-small btn-danger" type="submit">Supprimer</button></form>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="muted">Aucune pièce jointe.</p>{% endif %}
+  {% if peut_joindre %}
+  <form method="post" action="/bons/{{ bon.id }}/pieces" enctype="multipart/form-data" class="form-pieces">
+    <label>Type de document
+      <select name="type_doc">{% for k, v in TYPES_PIECES.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+    <label>Fichier(s)
+      <input type="file" name="fichier" multiple required accept="{{ extensions_pieces }}"></label>
+    <button class="btn btn-primary" type="submit">📎 Joindre</button>
+  </form>
+  <p class="muted small">PDF, photos, Excel, Word… · {{ taille_max_piece }} Mo maximum par fichier. Sur téléphone, vous pouvez prendre une photo directement.</p>
+  {% endif %}
+</section>
+
 {% if peut_signer %}
 <section class="card">
   <h2>{{ 'Signer à nouveau' if bon.signature('DEMANDEUR') else 'Signature du demandeur' }}</h2>
