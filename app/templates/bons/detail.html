@@ -10,6 +10,7 @@
   </div>
   <div class="actions">
     {% if peut_modifier %}<a class="btn" href="/bons/{{ bon.id }}/modifier">Modifier</a>{% endif %}
+    {% if peut_corriger %}<a class="btn" href="/bons/{{ bon.id }}/corriger">✏ Corriger (HSE)</a>{% endif %}
     <a class="btn" href="/bons/{{ bon.id }}/pdf" target="_blank">Imprimer / PDF A5</a>
   </div>
 </div>
@@ -148,7 +149,7 @@
     {% for h in bon.historique|reverse %}
       <tr><td>{{ h.date_heure|date_fr }}</td><td>{{ h.utilisateur_nom }}</td><td>{{ h.action }}</td>
         <td>{% if h.nouveau_statut %}{% if h.ancien_statut %}{{ STATUTS[h.ancien_statut] }} → {% endif %}{{ STATUTS[h.nouveau_statut] }}{% endif %}</td>
-        <td>{{ h.commentaire }}</td></tr>
+        <td class="pre">{{ h.commentaire }}</td></tr>
     {% endfor %}
     </tbody>
   </table>

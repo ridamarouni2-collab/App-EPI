@@ -11,7 +11,7 @@ from app.database import get_db
 from app.models import TYPES_PIECES, BonSortie, PieceJointe, Prestataire, Service, TypeDechet, Utilisateur
 from app.services import pieces as pj
 from app.services import workflow as wf
-from app.services.bons import Filtres, appliquer_formulaire, creer_bon, requete_bons
+from app.services.bons import Filtres, appliquer_formulaire, corriger_bon, creer_bon, requete_bons
 from app.services.excel import export_bons
 from app.services.pdf_bon import generer_pdf_bon, generer_pdf_vierge
 from app.web import AccesRefuse, exige_roles, flash, rendre, utilisateur_courant
@@ -102,6 +102,7 @@ def detail_bon(bon_id: int, request: Request, db: Session = Depends(get_db), use
     return rendre(request, "bons/detail.html", user, bon=bon,
                   motifs=wf.motifs_blocage(bon), avertissements=wf.avertissements(bon),
                   actions=wf.actions_disponibles(bon, user), peut_modifier=wf.peut_modifier(bon, user),
+                  peut_corriger=wf.peut_corriger(bon, user),
                   peut_signer=wf.peut_signer_demandeur(bon, user), signatures_action=wf.SIGNATURES_ACTION,
                   types=_referentiels(db, bon)["types"],
                   peut_joindre=pj.peut_joindre(bon, user), TYPES_PIECES=TYPES_PIECES,
@@ -129,6 +130,35 @@ async def enregistrer_bon(bon_id: int, request: Request, db: Session = Depends(g
     wf.journaliser(db, bon, user, "Modification du brouillon")
     db.commit()
     flash(request, "Bon enregistré.", "succes")
+    return RedirectResponse(f"/bons/{bon.id}", status_code=303)
+
+
+@router.get("/bons/{bon_id}/corriger")
+def corriger_page(bon_id: int, request: Request, db: Session = Depends(get_db), user=Depends(utilisateur_courant)):
+    bon = _charger(db, bon_id, user)
+    if not wf.peut_corriger(bon, user):
+        raise AccesRefuse()
+    return rendre(request, "bons/formulaire.html", user, bon=bon, nouveau=False, correction=True,
+                  motif_correction="", **_referentiels(db, bon))
+
+
+@router.post("/bons/{bon_id}/corriger")
+async def corriger(bon_id: int, request: Request, db: Session = Depends(get_db), user=Depends(utilisateur_courant)):
+    bon = _charger(db, bon_id, user)
+    if not wf.peut_corriger(bon, user):
+        raise AccesRefuse()
+    form = dict(await request.form())
+    try:
+        changements = corriger_bon(db, bon, user, form)
+    except wf.BlocageError as e:
+        # on réaffiche le formulaire avec la saisie, puis on annule tout changement en base
+        page = rendre(request, "bons/formulaire.html", user, bon=bon, nouveau=False, correction=True,
+                      erreurs=e.motifs, motif_correction=form.get("motif_correction", ""), **_referentiels(db, bon))
+        db.rollback()
+        return page
+    db.commit()
+    flash(request, f"Bon corrigé ({len(changements)} modification(s), voir l'historique)." if changements
+          else "Aucune modification.", "succes" if changements else "info")
     return RedirectResponse(f"/bons/{bon.id}", status_code=303)
 
 

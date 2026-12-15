@@ -143,6 +143,13 @@ def generer_pdf_bon(bon: BonSortie | None, types: list[TypeDechet]) -> bytes:
     entete = Table([cellules], colWidths=[UTILE * 0.28, UTILE * 0.22, UTILE * 0.25, UTILE * 0.25],
                    rowHeights=[6 * mm] if vierge else None)
     story += [_grille(entete), Spacer(1, 2 * mm)]
+    corrections = [] if vierge else [h for h in bon.historique if h.action.startswith("Correction après sortie")]
+    if corrections:
+        h = corrections[-1]
+        story += [_p(f"Bon corrigé après sortie le {h.date_heure.strftime('%d/%m/%Y %H:%M')} par {h.utilisateur_nom}"
+                     f"{f' ({len(corrections)} corrections)' if len(corrections) > 1 else ''} – détail dans l'historique de l'application.",
+                     ParagraphStyle("corr", parent=S_NORMAL, fontSize=6.5, textColor=colors.HexColor("#b45309"))),
+                  Spacer(1, 1.5 * mm)]
 
     # --- 1. Informations générales
     story.append(_section("1. INFORMATIONS GÉNÉRALES"))

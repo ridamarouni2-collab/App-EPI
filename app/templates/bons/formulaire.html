@@ -1,12 +1,21 @@
 {% extends "base.html" %}
-{% block titre %}{{ 'Nouveau bon' if nouveau else 'Modifier ' ~ bon.numero }}{% endblock %}
+{% block titre %}{{ 'Nouveau bon' if nouveau else ('Corriger ' if correction else 'Modifier ') ~ bon.numero }}{% endblock %}
 {% block contenu %}
 <div class="page-head">
-  <h1>{{ 'Nouveau bon de sortie' if nouveau else 'Modifier le bon ' ~ bon.numero }}</h1>
+  <h1>{{ 'Nouveau bon de sortie' if nouveau else ('Corriger le bon ' if correction else 'Modifier le bon ') ~ bon.numero }}</h1>
   {% if not nouveau %}<a class="btn" href="/bons/{{ bon.id }}">Annuler</a>{% endif %}
 </div>
+{% if correction %}
+<div class="alerte alerte-attention"><strong>⚠ Correction d'un bon déjà sorti ({{ STATUTS[bon.statut] }}).</strong>
+  Le statut et les signatures ne changent pas. Chaque modification est enregistrée dans l'historique
+  (ancienne → nouvelle valeur), avec le motif ci-dessous.</div>
+{% endif %}
+{% if erreurs %}
+<div class="alerte alerte-bloquant"><strong>⛔ Correction non enregistrée :</strong>
+  <ul>{% for m in erreurs %}<li>{{ m }}</li>{% endfor %}</ul></div>
+{% endif %}
 {% set lignes = {} %}{% for l in bon.lignes %}{% set _ = lignes.update({l.type_dechet_id: l}) %}{% endfor %}
-<form method="post" action="{{ '/bons/nouveau' if nouveau else '/bons/' ~ bon.id ~ '/modifier' }}" id="form-bon" class="form-bon">
+<form method="post" action="{{ '/bons/nouveau' if nouveau else '/bons/' ~ bon.id ~ ('/corriger' if correction else '/modifier') }}" id="form-bon" class="form-bon">
   <section class="card">
     <h2>1. En-tête</h2>
     <div class="grid">
@@ -69,10 +78,20 @@
     <textarea name="observations" rows="3">{{ bon.observations }}</textarea>
   </section>
 
+  {% if correction %}
+  <section class="card">
+    <h2>5. Motif de la correction *</h2>
+    <textarea name="motif_correction" rows="2" required placeholder="Ex. : erreur de saisie du poids, ticket de pesée reçu après la sortie…">{{ motif_correction }}</textarea>
+  </section>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Enregistrer la correction</button>
+  </div>
+  {% else %}
   <div class="form-actions">
     <button class="btn btn-primary" type="submit">Enregistrer le brouillon</button>
     <span class="muted">Les signatures et validations se font depuis la fiche du bon.</span>
   </div>
+  {% endif %}
 </form>
 {% endblock %}
 {% block scripts %}<script src="/static/js/formulaire.js"></script>{% endblock %}

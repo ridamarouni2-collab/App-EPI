@@ -180,6 +180,19 @@ def peut_modifier(bon: BonSortie, user: Utilisateur) -> bool:
     return user.role == "HSE" or (user.role == "DEMANDEUR" and bon.demandeur_id == user.id)
 
 
+def peut_corriger(bon: BonSortie, user: Utilisateur) -> bool:
+    """Correction d'un bon déjà sorti (erreur de pesée, de plaque…) : HSE uniquement, avec motif."""
+    return user.role == "HSE" and bon.statut in STATUTS_SORTIS
+
+
+def controles_correction(bon: BonSortie) -> list[str]:
+    """Un bon déjà sorti doit rester complet après correction (sans re-contrôler les signatures)."""
+    motifs = [m for m in controles_validation_hse(bon, bon.date_sortie) if "signature" not in m]
+    if bon.date_sortie.year != bon.annee:
+        motifs.append(f"La date doit rester en {bon.annee} : le n° {bon.numero} appartient à la numérotation {bon.annee}.")
+    return motifs
+
+
 def peut_signer_demandeur(bon: BonSortie, user: Utilisateur) -> bool:
     return peut_modifier(bon, user)
 

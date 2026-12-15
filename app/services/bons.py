@@ -33,6 +33,7 @@ def _date(v) -> date | None:
 
 def appliquer_formulaire(db: Session, bon: BonSortie, form: dict) -> None:
     """Copie les champs du formulaire dans le bon (en-tête + lignes cochées)."""
+    ancien_prestataire, ancienne_autorisation = bon.prestataire_id, bon.num_autorisation_collecteur
     bon.date_sortie = _date(form.get("date_sortie")) or bon.date_sortie or date.today()
     bon.service_id = _int(form.get("service_id"))
     bon.demandeur_nom = (form.get("demandeur_nom") or "").strip()
@@ -49,6 +50,9 @@ def appliquer_formulaire(db: Session, bon: BonSortie, form: dict) -> None:
     prest = db.get(Prestataire, bon.prestataire_id) if bon.prestataire_id else None
     bon.prestataire = prest
     bon.num_autorisation_collecteur = prest.num_autorisation if prest else ""
+    if bon.statut in ("SORTIE_CONFIRMEE", "CLOTURE") and bon.prestataire_id == ancien_prestataire:
+        # Correction après sortie : on garde le n° d'autorisation valable le jour de la sortie
+        bon.num_autorisation_collecteur = ancienne_autorisation
     if prest and not bon.transporteur:
         bon.transporteur = prest.nom
 
@@ -128,3 +132,59 @@ def requete_bons(f: Filtres, user: Utilisateur | None = None) -> Select:
     if f.type_dechet_id:
         stmt = stmt.where(BonSortie.lignes.any(LigneBon.type_dechet_id == f.type_dechet_id))
     return stmt
+
+
+def _fmt(v) -> str:
+    if v is None or v == "":
+        return "—"
+    if isinstance(v, float):
+        return f"{v:g}".replace(".", ",")
+    if isinstance(v, date):
+        return v.strftime("%d/%m/%Y")
+    return str(v)
+
+
+def instantane(bon: BonSortie) -> dict[str, str]:
+    """Valeurs lisibles du bon, pour comparer avant / après une correction."""
+    from app.models import DESTINATIONS
+    v = {
+        "Date": _fmt(bon.date_sortie),
+        "Service": bon.service.nom if bon.service else "—",
+        "Demandeur": _fmt(bon.demandeur_nom), "Matricule": _fmt(bon.demandeur_matricule),
+        "Prestataire": bon.prestataire.nom if bon.prestataire else "—",
+        "N° autorisation": _fmt(bon.num_autorisation_collecteur),
+        "Transporteur": _fmt(bon.transporteur), "Immatriculation": _fmt(bon.immatriculation),
+        "Chauffeur": _fmt(bon.nom_chauffeur),
+        "Destination": DESTINATIONS.get(bon.destination_finale, "—"),
+        "N° bordereau": _fmt(bon.num_bordereau_suivi), "Observations": _fmt(bon.observations),
+    }
+    for l in bon.lignes:
+        nom = l.type_dechet.libelle
+        v[f"{nom} – poids (kg)"] = _fmt(l.poids_kg)
+        v[f"{nom} – nb contenants"] = _fmt(l.nb_contenants)
+        v[f"{nom} – conditionnement"] = _fmt(l.conditionnement)
+    return v
+
+
+def differences(avant: dict[str, str], apres: dict[str, str]) -> list[str]:
+    return [f"{k} : {avant.get(k, '—')} → {apres.get(k, '—')}"
+            for k in list(avant) + [k for k in apres if k not in avant]
+            if avant.get(k, "—") != apres.get(k, "—")]
+
+
+def corriger_bon(db: Session, bon: BonSortie, user: Utilisateur, form: dict) -> list[str]:
+    """Correction d'un bon déjà sorti. Renvoie la liste des changements ; lève BlocageError."""
+    from app.services import workflow as wf
+    motif = (form.get("motif_correction") or "").strip()
+    avant = instantane(bon)
+    appliquer_formulaire(db, bon, form)
+    motifs = wf.controles_correction(bon)
+    if not motif:
+        motifs.insert(0, "Le motif de la correction est obligatoire.")
+    if motifs:
+        raise wf.BlocageError(motifs)
+    changements = differences(avant, instantane(bon))
+    if changements:
+        journaliser(db, bon, user, "Correction après sortie (HSE)",
+                    commentaire=f"Motif : {motif}\n" + "\n".join(changements))
+    return changements

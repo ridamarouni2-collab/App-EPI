@@ -166,6 +166,13 @@ fiche du prestataire change.
 bon resté plus de 48 h au même statut (de Brouillon à Validé magasin) ; bon déjà validé qu'une
 règle bloque désormais (par exemple autorisation expirée entre-temps).
 
+**Correction après sortie** : sur un bon « Sortie confirmée » ou « Clôturé », le HSE dispose du
+bouton « ✏ Corriger (HSE) » (erreur de pesée, de plaque…). Le motif est obligatoire ; le statut et
+les signatures ne changent pas ; les mêmes contrôles restent appliqués (poids, champs obligatoires,
+déchets dangereux à la date du bon) et la date doit rester dans l'année du numéro. L'historique
+garde chaque changement « ancienne → nouvelle valeur », et le PDF indique « Bon corrigé après
+sortie le … ».
+
 **Pièces jointes** : sur la fiche d'un bon, la rubrique « Pièces jointes » permet de joindre un ou
 plusieurs documents (BSD / bordereau de suivi, facture, ticket de pesée, certificat
 d'élimination, photo, autre) : PDF, images, Excel, Word, CSV, TXT, e-mails Outlook, 15 Mo maximum
