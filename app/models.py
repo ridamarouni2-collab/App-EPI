@@ -167,7 +167,7 @@ class BonSortie(Base):
 
     @property
     def poids_total(self) -> float:
-        return round(sum(l.poids_kg or 0 for l in self.lignes), 2)
+        return round(sum(l.poids_kg or 0 for l in self.lignes), 3)
 
     def signature(self, role: str) -> "Signature | None":
         for s in self.signatures:

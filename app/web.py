@@ -26,11 +26,15 @@ def _fmt_date(v):
 def _fmt_kg(v):
     if v is None:
         return ""
-    return f"{v:,.1f}".replace(",", " ").replace(".", ",")
+    texte = f"{v:,.3f}".rstrip("0")  # jusqu'à 3 décimales (précision au gramme), au moins 1
+    if texte.endswith("."):
+        texte += "0"
+    return texte.replace(",", " ").replace(".", ",")
 
 
 templates.env.filters["date_fr"] = _fmt_date
 templates.env.filters["kg"] = _fmt_kg
+templates.env.filters["saisie_kg"] = lambda v: (f"{v:.3f}".rstrip("0").rstrip(".") or "0").replace(".", ",")
 templates.env.filters["pct"] = lambda v: f"{v:.1f}".replace(".", ",")
 templates.env.globals.update(STATUTS=STATUTS, DESTINATIONS=DESTINATIONS, CATEGORIES=CATEGORIES, ROLES=ROLES,
                              ROLES_SIGNATURE=ROLES_SIGNATURE, ACTIONS=ACTIONS, NOM_SITE=NOM_SITE,

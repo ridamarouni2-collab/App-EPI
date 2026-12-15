@@ -59,7 +59,10 @@ def _case(cochee: bool) -> str:
 def _fmt_kg(v) -> str:
     if v is None:
         return ""
-    return f"{v:,.1f}".replace(",", " ").replace(".", ",")
+    texte = f"{v:,.3f}".rstrip("0")  # jusqu'à 3 décimales (précision au gramme), au moins 1
+    if texte.endswith("."):
+        texte += "0"
+    return texte.replace(",", " ").replace(".", ",")
 
 
 def _image_signature(data_url: str):

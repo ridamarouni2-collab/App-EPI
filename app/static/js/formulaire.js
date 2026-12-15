@@ -18,7 +18,7 @@
         if (tr.dataset.dangereux === '1') dangereux = true;
       }
     });
-    document.getElementById('total').textContent = total.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+    document.getElementById('total').textContent = total.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
     document.getElementById('bloc-bordereau').classList.toggle('champ-requis', dangereux);
 
     // Contrôle en direct (le serveur refait toujours le contrôle)

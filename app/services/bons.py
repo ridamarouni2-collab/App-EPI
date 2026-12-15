@@ -14,7 +14,7 @@ def _float(v) -> float | None:
     if v is None or str(v).strip() == "":
         return None
     try:
-        return round(float(str(v).replace(",", ".").replace(" ", "")), 2)
+        return round(float(str(v).replace(",", ".").replace(" ", "").replace("\u202f", "").replace("\xa0", "")), 3)
     except ValueError:
         return None
 

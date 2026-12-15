@@ -86,3 +86,15 @@ def test_alerte_bon_valide_devenu_bloque(db, ref):
     ref["p_ok"].date_expiration_autorisation = date.today() - timedelta(days=1)
     db.commit()
     assert [x["bon"].id for x in bons_bloques(db)] == [bon.id]
+
+
+def test_poids_trois_decimales():
+    from app.services.bons import _float
+    from app.services.pdf_bon import _fmt_kg
+    from app.web import templates
+    kg = templates.env.filters["kg"]
+    assert _float("1864,183") == 1864.183 and _float("1 987,05") == 1987.05 and _float("0,911") == 0.911
+    assert kg(1864.183) == "1 864,183" and kg(831) == "831,0" and kg(0.911) == "0,911" and kg(1987.1) == "1 987,1"
+    assert _fmt_kg(2225.055) == "2 225,055"
+    saisie = templates.env.filters["saisie_kg"]
+    assert saisie(1864.183) == "1864,183" and saisie(250.0) == "250" and saisie(0.5) == "0,5"
