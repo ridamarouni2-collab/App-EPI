@@ -12,6 +12,7 @@ from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Tabl
 
 from app.config import LOGO_PATH, PIED_DE_PAGE
 from app.models import DESTINATIONS, BonSortie, TypeDechet
+from app.services.vehicules import en_latin
 from app.services.workflow import STATUTS, fmt_date
 
 LARGEUR, HAUTEUR = A5
@@ -169,7 +170,7 @@ def generer_pdf_bon(bon: BonSortie | None, types: list[TypeDechet]) -> bytes:
         [_p("Prestataire", S_GRAS), _p("" if vierge or not bon.prestataire else bon.prestataire.nom),
          _p("N° autorisation collecteur", S_GRAS), _p(champ(bon and bon.num_autorisation_collecteur))],
         [_p("Transporteur", S_GRAS), _p(champ(bon and bon.transporteur)),
-         _p("Immatriculation", S_GRAS), _p(champ(bon and bon.immatriculation))],
+         _p("Immatriculation", S_GRAS), _p(champ(bon and en_latin(bon.immatriculation)))],
         [_p("Chauffeur", S_GRAS), _p(champ(bon and bon.nom_chauffeur)),
          _p("N° bordereau de suivi", S_GRAS), _p(champ(bon and bon.num_bordereau_suivi))],
         [_p("Destination finale", S_GRAS), _p(dest), "", ""],

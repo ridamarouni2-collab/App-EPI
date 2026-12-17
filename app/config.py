@@ -52,3 +52,6 @@ DOSSIER_PIECES = Path(os.getenv("PIECES_DIR", str(BASE_DIR / "data" / "pieces_jo
 TAILLE_MAX_PIECE_MO = 15
 EXTENSIONS_PIECES = (".pdf", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic",
                      ".xlsx", ".xls", ".docx", ".doc", ".csv", ".txt", ".msg", ".eml")
+
+# Certificat d'élimination attendu pour les bons sortis avec déchets dangereux ou destination « Élimination »
+JOURS_ALERTE_CERTIFICAT = 30

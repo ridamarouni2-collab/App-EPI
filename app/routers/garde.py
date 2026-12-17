@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import BonSortie
+from app.services import vehicules
 from app.services import workflow as wf
 from app.web import exige_roles, rendre
 
@@ -20,6 +21,13 @@ def recherche(request: Request, q: str = "", db: Session = Depends(get_db), user
             or_(BonSortie.numero.ilike(f"%{q}%"), BonSortie.immatriculation.ilike(f"%{q}%"),
                 BonSortie.immatriculation.ilike(motif)),
             BonSortie.statut != wf.ANNULE).order_by(BonSortie.date_sortie.desc()).limit(20)).all()
+        # Plaques écrites autrement (« 96085A59 » pour « 96085-أ-59 ») : comparaison normalisée
+        cle = vehicules.normaliser(q)
+        if cle and len(cle) >= 3:
+            deja = {b.id for b in bons}
+            recents = db.scalars(select(BonSortie).where(BonSortie.statut.in_(
+                (wf.VALIDE_HSE, wf.VALIDE_MAGASIN, *wf.STATUTS_SORTIS))).order_by(BonSortie.date_sortie.desc()).limit(500))
+            bons += [b for b in recents if b.id not in deja and cle in vehicules.normaliser(b.immatriculation)][:20]
     else:
         # Par défaut : les bons prêts à sortir
         bons = db.scalars(select(BonSortie).where(BonSortie.statut == wf.VALIDE_MAGASIN)

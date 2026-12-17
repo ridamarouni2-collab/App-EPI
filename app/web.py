@@ -35,6 +35,11 @@ def _fmt_kg(v):
 templates.env.filters["date_fr"] = _fmt_date
 templates.env.filters["kg"] = _fmt_kg
 templates.env.filters["saisie_kg"] = lambda v: (f"{v:.3f}".rstrip("0").rstrip(".") or "0").replace(".", ",")
+from app.services import vehicules as _vehicules  # noqa: E402
+templates.env.globals["verif_vehicule"] = _vehicules.verifier
+templates.env.filters["plaque"] = _vehicules.affichage
+templates.env.filters["vehicules_json"] = lambda p: __import__("json").dumps(
+    [[_vehicules.normaliser(v.immatriculation), v.immatriculation, v.description] for v in p.vehicules], ensure_ascii=False)
 templates.env.filters["pct"] = lambda v: f"{v:.1f}".replace(".", ",")
 templates.env.globals.update(STATUTS=STATUTS, DESTINATIONS=DESTINATIONS, CATEGORIES=CATEGORIES, ROLES=ROLES,
                              ROLES_SIGNATURE=ROLES_SIGNATURE, ACTIONS=ACTIONS, NOM_SITE=NOM_SITE,

@@ -13,6 +13,7 @@ from datetime import date, datetime, timedelta
 from sqlalchemy.orm import Session
 
 from app.config import HEURES_BON_BLOQUE
+from app.services.vehicules import verifier as verifier_vehicule
 from app.models import ROLES_SIGNATURE, BonSortie, Historique, Signature, Utilisateur, maintenant
 
 BROUILLON = "BROUILLON"
@@ -93,6 +94,9 @@ def controles_dechets_dangereux(bon: BonSortie, jour: date | None = None) -> lis
                       f"{fmt_date(p.date_expiration_autorisation)}.")
     if not (bon.num_bordereau_suivi or "").strip():
         motifs.append("Déchet dangereux : le n° de bordereau de suivi n'est pas saisi.")
+    v = verifier_vehicule(bon)
+    if v and v.etat != "ok":
+        motifs.append(f"Déchet dangereux : {v.message}")
     return motifs
 
 

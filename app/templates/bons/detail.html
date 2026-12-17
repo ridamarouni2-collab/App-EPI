@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import badge, signature %}
+{% from "_macros.html" import badge, signature, etat_vehicule %}
 {% block titre %}{{ bon.numero }}{% endblock %}
 {% block contenu %}
 <div class="page-head">
@@ -36,7 +36,7 @@
     <dt>N° autorisation</dt><dd>{{ bon.num_autorisation_collecteur or '—' }}
       {% if bon.prestataire and bon.prestataire.date_expiration_autorisation %}<small class="muted">(valable jusqu'au {{ bon.prestataire.date_expiration_autorisation|date_fr }})</small>{% endif %}</dd>
     <dt>Transporteur</dt><dd>{{ bon.transporteur or '—' }}</dd>
-    <dt>Immatriculation</dt><dd>{{ bon.immatriculation or '—' }}</dd>
+    <dt>Immatriculation</dt><dd>{{ bon.immatriculation|plaque or '—' }}{{ etat_vehicule(bon) }}</dd>
     <dt>Chauffeur</dt><dd>{{ bon.nom_chauffeur or '—' }}</dd>
     <dt>Destination finale</dt><dd>{{ bon.destination_libelle or '—' }}</dd>
     <dt>N° bordereau de suivi</dt><dd>{{ bon.num_bordereau_suivi or '—' }}</dd>
@@ -76,6 +76,30 @@
   {% endfor %}
   </div>
 </section>
+
+{% if bon.statut in ('SORTIE_CONFIRMEE', 'CLOTURE') %}
+<section class="card certificat {{ 'certificat-ok' if certificats else ('certificat-attente' if certificat_attendu else '') }}" id="certificat">
+  <div class="certificat-ligne">
+    <div>
+      <h2>Certificat d'élimination</h2>
+      {% if certificats %}
+        {% for c in certificats %}<div>✅ <a href="/bons/{{ bon.id }}/pieces/{{ c.id }}" target="_blank">{{ c.nom_original }}</a>
+          <small class="muted">— ajouté le {{ c.date_ajout|date_fr }} par {{ c.utilisateur_nom }}</small></div>{% endfor %}
+      {% elif certificat_attendu %}
+        <div>⏳ <strong>En attente</strong> — à demander au prestataire{% if bon.prestataire %} « {{ bon.prestataire.nom }} »{% endif %}
+          ({{ 'déchets dangereux' if bon.contient_dangereux else 'destination élimination' }}).</div>
+      {% else %}<div class="muted">Aucun certificat joint (facultatif pour ce bon).</div>{% endif %}
+    </div>
+    {% if peut_joindre %}
+    <form method="post" action="/bons/{{ bon.id }}/pieces" enctype="multipart/form-data">
+      <input type="hidden" name="type_doc" value="CERTIFICAT">
+      <label class="btn btn-primary btn-fichier">📄 {{ 'Ajouter un autre certificat' if certificats else "Ajouter le certificat d'élimination" }}
+        <input type="file" name="fichier" accept="{{ extensions_pieces }}" onchange="this.form.submit()" hidden></label>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
 
 <section class="card" id="pieces">
   <h2>Pièces jointes {% if bon.pieces %}<small class="muted">({{ bon.pieces|length }})</small>{% endif %}</h2>

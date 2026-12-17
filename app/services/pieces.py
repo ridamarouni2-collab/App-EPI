@@ -80,3 +80,14 @@ def supprimer(db: Session, piece: PieceJointe, user: Utilisateur) -> None:
     chemin_fichier(piece).unlink(missing_ok=True)
     bon.pieces.remove(piece)
     db.delete(piece)
+
+
+# --- Certificat d'élimination ------------------------------------------------------
+
+def certificats(bon: BonSortie) -> list[PieceJointe]:
+    return [p for p in bon.pieces if p.type_doc == "CERTIFICAT"]
+
+
+def certificat_attendu(bon: BonSortie) -> bool:
+    """Certificat exigé pour un bon sorti contenant des déchets dangereux ou envoyé en élimination."""
+    return bon.statut in wf.STATUTS_SORTIS and (bon.contient_dangereux or bon.destination_finale == "ELIMINATION")

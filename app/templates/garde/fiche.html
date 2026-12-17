@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import badge, signature %}
+{% from "_macros.html" import badge, signature, etat_vehicule %}
 {% block titre %}{{ bon.numero }} – Poste de garde{% endblock %}
 {% block body_class %}page-garde{% endblock %}
 {% block contenu %}
@@ -14,7 +14,7 @@
 <section class="card garde-detail">
   <div class="garde-num">{{ bon.numero }} {{ badge(bon.statut) }}</div>
   <dl class="dl">
-    <dt>Immatriculation</dt><dd class="big">{{ bon.immatriculation }}</dd>
+    <dt>Immatriculation</dt><dd class="big">{{ bon.immatriculation|plaque }}{{ etat_vehicule(bon, grand=True) }}</dd>
     <dt>Chauffeur</dt><dd>{{ bon.nom_chauffeur }}</dd>
     <dt>Prestataire</dt><dd>{{ bon.prestataire.nom if bon.prestataire else '' }}</dd>
     <dt>Transporteur</dt><dd>{{ bon.transporteur }}</dd>

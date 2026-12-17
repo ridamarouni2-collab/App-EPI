@@ -54,10 +54,12 @@ def tableau_de_bord(request: Request, annee: int | None = None, db: Session = De
     annee = annee or date.today().year
     return rendre(request, "tableau_de_bord.html", user, ind=calculer(db, annee),
                   annees=list(range(date.today().year, date.today().year - 5, -1)),
-                  autorisations=al.autorisations_a_surveiller(db), bloques=al.bons_bloques(db))
+                  autorisations=al.autorisations_a_surveiller(db), bloques=al.bons_bloques(db),
+                  certificats=al.certificats_manquants(db))
 
 
 @router.get("/alertes")
 def alertes(request: Request, db: Session = Depends(get_db), user=Depends(CONSULTATION)):
     return rendre(request, "alertes.html", user, autorisations=al.autorisations_a_surveiller(db),
-                  bloques=al.bons_bloques(db))
+                  bloques=al.bons_bloques(db),
+                  certificats=al.certificats_manquants(db))

@@ -20,7 +20,7 @@
       <td>{{ 'Dangereux' if l.est_dangereux else 'Non dangereux' }}</td><td>{{ l.conditionnement }}</td>
       <td class="num">{{ l.nb_contenants if l.nb_contenants is not none else '' }}</td><td class="num">{{ l.poids_kg|kg }}</td>
       <td>{{ b.prestataire.nom if b.prestataire else '' }}</td><td>{{ b.num_autorisation_collecteur }}</td>
-      <td>{{ b.immatriculation }}</td><td>{{ b.destination_libelle }}</td><td>{{ b.num_bordereau_suivi }}</td>
+      <td>{{ b.immatriculation|plaque }}</td><td>{{ b.destination_libelle }}</td><td>{{ b.num_bordereau_suivi }}</td>
     </tr>
   {% else %}<tr><td colspan="15" class="muted center">Aucune sortie sur la période.</td></tr>{% endfor %}
   </tbody>

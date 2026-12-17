@@ -9,7 +9,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.database import Base, make_engine
-from app.models import Prestataire, Service, TypeDechet, Utilisateur
+from app.models import VehiculeAutorise, Prestataire, Service, TypeDechet, Utilisateur
 from app.services.securite import hacher_mot_de_passe
 from app.services.workflow import SignatureSaisie
 
@@ -61,6 +61,8 @@ def ref(db):
     users = {r: Utilisateur(nom=f"User {r}", matricule=r[:3], identifiant=r.lower(), role=r, service=prod,
                             mot_de_passe_hash=hacher_mot_de_passe("pw"))
              for r in ("DEMANDEUR", "HSE", "MAGASIN", "GARDE", "LECTURE")}
+    for p in (p_ok, p_nd, p_exp):  # véhicule des bons de test (12345-A-40), sur l'autorisation
+        p.vehicules = [VehiculeAutorise(immatriculation="12345-أ-40", description="Camion test")]
     db.add_all([prod, carton, huile, p_ok, p_nd, p_exp, *users.values()])
     db.commit()
     return {"service": prod, "carton": carton, "huile": huile, "p_ok": p_ok, "p_nd": p_nd, "p_exp": p_exp, **users}

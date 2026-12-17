@@ -158,6 +158,19 @@ Les types de déchets, prestataires, services et utilisateurs se gèrent **depui
 le prestataire n'est **pas autorisé** pour les déchets dangereux, si son **autorisation est
 expirée** (ou sans date), ou si le **n° de bordereau de suivi** n'est pas saisi.
 
+**Véhicules autorisés (déchets dangereux uniquement)** : sur la fiche d'un prestataire, saisir
+les véhicules de son autorisation, un par ligne (« 96085-أ-59 ; Camion-citerne MAN »). Pour un bon
+contenant un déchet dangereux, l'immatriculation est contrôlée automatiquement : **vert** si le
+véhicule figure sur l'autorisation, **rouge** sinon, et le bon est alors **bloqué** (validation HSE et
+poste de garde), de même si aucun véhicule n'est saisi pour ce prestataire. Pour les autres
+déchets, tout véhicule est accepté. Les écritures « 96085-أ-59 », « 96085-A-59 », « 96085 A 59 »
+ou « 96085A59 » sont reconnues comme la même plaque (le PDF l'écrit en lettres latines).
+
+**Certificat d'élimination** : sur un bon sorti, la rubrique « Certificat d'élimination » montre
+s'il a été reçu (✅) ou s'il est attendu (⏳, pour les déchets dangereux ou la destination
+Élimination), avec un bouton pour l'ajouter. Les alertes listent les certificats toujours absents
+30 jours après la sortie.
+
 Chaque action est enregistrée dans l'**historique** du bon (qui, quoi, quand, commentaire).
 Le n° d'autorisation du collecteur est recopié dans le bon : un ancien bon reste juste même si la
 fiche du prestataire change.
@@ -197,7 +210,7 @@ python -m pytest
 Les tests vérifient en particulier toutes les règles de blocage (poids, signatures, prestataire non
 agréé, autorisation expirée, bordereau manquant, poste de garde sans validation HSE, nouvelle
 vérification au poste de garde), les droits par rôle, la numérotation, le PDF A5, les exports Excel,
-les indicateurs, les alertes et les pièces jointes.
+les indicateurs, les alertes, les pièces jointes, les véhicules autorisés et les certificats.
 
 ---
 

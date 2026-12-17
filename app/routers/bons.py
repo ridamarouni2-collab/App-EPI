@@ -106,6 +106,7 @@ def detail_bon(bon_id: int, request: Request, db: Session = Depends(get_db), use
                   peut_signer=wf.peut_signer_demandeur(bon, user), signatures_action=wf.SIGNATURES_ACTION,
                   types=_referentiels(db, bon)["types"],
                   peut_joindre=pj.peut_joindre(bon, user), TYPES_PIECES=TYPES_PIECES,
+                  certificats=pj.certificats(bon), certificat_attendu=pj.certificat_attendu(bon),
                   pieces_supprimables={p.id for p in bon.pieces if pj.peut_supprimer(p, user)},
                   taille_max_piece=pj.config.TAILLE_MAX_PIECE_MO,
                   extensions_pieces=",".join(pj.config.EXTENSIONS_PIECES))
@@ -225,9 +226,10 @@ async def joindre_piece(bon_id: int, request: Request, db: Session = Depends(get
         raise AccesRefuse()
     form = await request.form()
     fichiers = [f for f in form.getlist("fichier") if hasattr(f, "filename") and f.filename]
+    ancre = "#certificat" if form.get("type_doc") == "CERTIFICAT" else "#pieces"
     if not fichiers:
         flash(request, "Choisissez un fichier à joindre.", "erreur")
-        return RedirectResponse(f"/bons/{bon.id}#pieces", status_code=303)
+        return RedirectResponse(f"/bons/{bon.id}{ancre}", status_code=303)
     ajoutes = 0
     for f in fichiers:
         try:
@@ -237,8 +239,9 @@ async def joindre_piece(bon_id: int, request: Request, db: Session = Depends(get
             flash(request, f"{f.filename} : {e}", "erreur")
     db.commit()
     if ajoutes:
-        flash(request, f"{ajoutes} pièce(s) jointe(s) ajoutée(s).", "succes")
-    return RedirectResponse(f"/bons/{bon.id}#pieces", status_code=303)
+        flash(request, "Certificat d'élimination ajouté." if ancre == "#certificat"
+              else f"{ajoutes} pièce(s) jointe(s) ajoutée(s).", "succes")
+    return RedirectResponse(f"/bons/{bon.id}{ancre}", status_code=303)
 
 
 def _charger_piece(db: Session, bon_id: int, piece_id: int, user: Utilisateur) -> PieceJointe:

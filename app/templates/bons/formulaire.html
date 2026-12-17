@@ -36,12 +36,13 @@
       <label>Prestataire *<select name="prestataire_id" id="prestataire"><option value="">—</option>
         {% for p in prestataires %}<option value="{{ p.id }}" data-autorisation="{{ p.num_autorisation }}"
           data-expiration="{{ p.date_expiration_autorisation.isoformat() if p.date_expiration_autorisation else '' }}"
-          data-dangereux="{{ 1 if p.autorise_dangereux else 0 }}" data-nom="{{ p.nom }}"
+          data-dangereux="{{ 1 if p.autorise_dangereux else 0 }}" data-nom="{{ p.nom }}" data-vehicules="{{ p|vehicules_json }}"
           {% if bon.prestataire_id == p.id %}selected{% endif %}>{{ p.nom }}</option>{% endfor %}
       </select></label>
       <label>N° d'autorisation du collecteur<input id="autorisation" value="{{ bon.num_autorisation_collecteur }}" readonly placeholder="Rempli depuis la fiche prestataire"></label>
       <label>Transporteur<input name="transporteur" id="transporteur" value="{{ bon.transporteur }}" placeholder="Par défaut : le prestataire"></label>
-      <label>Immatriculation du véhicule *<input name="immatriculation" value="{{ bon.immatriculation }}" autocapitalize="characters"></label>
+      <label>Immatriculation du véhicule *<input name="immatriculation" id="immatriculation" class="plaque" value="{{ bon.immatriculation }}" autocapitalize="characters" placeholder="ex. 96085-أ-59 ou 96085-A-59">
+        <div id="etat-vehicule" class="vehicule" hidden></div></label>
       <label>Nom du chauffeur *<input name="nom_chauffeur" value="{{ bon.nom_chauffeur }}"></label>
       <label>Destination finale *<select name="destination_finale"><option value="">—</option>
         {% for k, v in DESTINATIONS.items() %}<option value="{{ k }}" {% if bon.destination_finale == k %}selected{% endif %}>{{ v }}</option>{% endfor %}

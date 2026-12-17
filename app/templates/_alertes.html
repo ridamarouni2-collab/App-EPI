@@ -29,3 +29,16 @@
     </tbody></table></div>
   {% else %}<p class="muted">✔ Aucun bon bloqué.</p>{% endif %}
 </section>
+<section class="card">
+  <h2>Certificats d'élimination manquants (bons sortis depuis plus de 30 jours)</h2>
+  {% if certificats %}
+  <ul class="liste-alertes">
+  {% for x in certificats %}
+    <li class="al-attention"><span class="al-icone">📄</span>
+      <a href="/bons/{{ x.bon.id }}#certificat">{{ x.bon.numero }}</a> — sorti le {{ x.bon.date_sortie|date_fr }} (il y a {{ x.jours }} jours)
+      · {{ x.bon.prestataire.nom if x.bon.prestataire else '' }}
+      <small class="muted">· {{ 'déchets dangereux' if x.bon.contient_dangereux else 'élimination' }}</small></li>
+  {% endfor %}
+  </ul>
+  {% else %}<p class="muted">✔ Aucun certificat en retard.</p>{% endif %}
+</section>

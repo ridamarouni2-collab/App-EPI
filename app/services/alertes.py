@@ -4,9 +4,9 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app.config import JOURS_ALERTE_AUTORISATION
+from app.config import JOURS_ALERTE_AUTORISATION, JOURS_ALERTE_CERTIFICAT
 from app.models import BonSortie, LigneBon, Prestataire, maintenant
-from app.services.workflow import (BROUILLON, STATUTS_EN_COURS, est_bloque_depuis_trop_longtemps,
+from app.services.workflow import (BROUILLON, STATUTS_EN_COURS, STATUTS_SORTIS, est_bloque_depuis_trop_longtemps,
                                    motifs_blocage)
 
 
@@ -42,5 +42,19 @@ def bons_bloques(db: Session, a: datetime | None = None) -> list[dict]:
     return res
 
 
+def certificats_manquants(db: Session, jour: date | None = None) -> list[dict]:
+    """Bons sortis depuis plus de 30 jours (déchets dangereux ou élimination) sans certificat d'élimination."""
+    from app.services.pieces import certificat_attendu, certificats
+    jour = jour or date.today()
+    bons = db.scalars(select(BonSortie)
+                      .options(selectinload(BonSortie.lignes), selectinload(BonSortie.pieces),
+                               selectinload(BonSortie.prestataire))
+                      .where(BonSortie.statut.in_(STATUTS_SORTIS),
+                             BonSortie.date_sortie <= jour - timedelta(days=JOURS_ALERTE_CERTIFICAT))
+                      .order_by(BonSortie.date_sortie)).all()
+    return [{"bon": b, "jours": (jour - b.date_sortie).days} for b in bons
+            if certificat_attendu(b) and not certificats(b)]
+
+
 def nombre_alertes(db: Session) -> int:
-    return len(autorisations_a_surveiller(db)) + len(bons_bloques(db))
+    return len(autorisations_a_surveiller(db)) + len(bons_bloques(db)) + len(certificats_manquants(db))

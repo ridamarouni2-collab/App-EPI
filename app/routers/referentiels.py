@@ -11,7 +11,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import CATEGORIES, ROLES, Prestataire, Service, TypeDechet, Utilisateur
+from app.models import CATEGORIES, ROLES, Prestataire, Service, TypeDechet, Utilisateur, VehiculeAutorise
+from app.services import vehicules
 from app.services.securite import hacher_mot_de_passe
 from app.web import exige_roles, flash, rendre
 
@@ -91,6 +92,14 @@ async def enregistrer_prestataire(request: Request, db: Session = Depends(get_db
     if not p.nom:
         flash(request, "Le nom est obligatoire.", "erreur")
         return RedirectResponse("/referentiels/prestataires", status_code=303)
+    # Véhicules autorisés : une ligne par véhicule « immatriculation ; description »
+    existants = {vehicules.normaliser(v.immatriculation): v for v in p.vehicules}
+    gardes = []
+    for immat, desc in vehicules.lire_liste(form.get("vehicules", "")):
+        v = existants.get(vehicules.normaliser(immat)) or VehiculeAutorise()
+        v.immatriculation, v.description = immat, desc
+        gardes.append(v)
+    p.vehicules = gardes
     return _enregistrer(request, db, p, "/referentiels/prestataires", "Prestataire")
 
 

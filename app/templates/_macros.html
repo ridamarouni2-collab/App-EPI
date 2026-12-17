@@ -37,3 +37,9 @@
   <div class="f-actions"><button class="btn btn-primary" type="submit">Filtrer</button><a class="btn" href="{{ action }}">Réinitialiser</a></div>
 </form>
 {%- endmacro %}
+
+
+{% macro etat_vehicule(bon, grand=False) %}{% set v = verif_vehicule(bon) %}{% if v %}
+<div class="vehicule vehicule-{{ 'ok' if v.etat == 'ok' else 'nok' }}{{ ' vehicule-grand' if grand }}">{{ '✅' if v.etat == 'ok' else '⛔' }}
+  {{ {'ok': 'Véhicule autorisé (DD)', 'nok': 'Véhicule NON autorisé (DD)', 'inconnu': 'Véhicule non vérifiable (DD)'}[v.etat] }}
+  <small>{{ v.message }}</small></div>{% endif %}{% endmacro %}

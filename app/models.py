@@ -112,6 +112,8 @@ class Prestataire(Base):
     actif: Mapped[bool] = mapped_column(Boolean, default=True)
 
     types_acceptes: Mapped[list[TypeDechet]] = relationship(secondary=prestataire_type_dechet)
+    vehicules: Mapped[list["VehiculeAutorise"]] = relationship(
+        back_populates="prestataire", cascade="all, delete-orphan", order_by="VehiculeAutorise.id")
 
     def autorisation_valide(self, jour: date) -> bool:
         return self.date_expiration_autorisation is not None and self.date_expiration_autorisation >= jour
@@ -250,3 +252,14 @@ class PieceJointe(Base):
         if self.taille >= 1024 * 1024:
             return f"{self.taille / 1024 / 1024:.1f} Mo".replace(".", ",")
         return f"{max(1, round(self.taille / 1024))} Ko"
+
+
+class VehiculeAutorise(Base):
+    """Véhicule figurant sur l'autorisation de collecte / transport du prestataire."""
+    __tablename__ = "vehicule_autorise"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    prestataire_id: Mapped[int] = mapped_column(ForeignKey("prestataire.id"), index=True)
+    immatriculation: Mapped[str] = mapped_column(String(50))
+    description: Mapped[str] = mapped_column(String(150), default="")
+
+    prestataire: Mapped[Prestataire] = relationship(back_populates="vehicules")
