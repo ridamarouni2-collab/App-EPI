@@ -2,7 +2,7 @@
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import FileResponse, RedirectResponse, Response
+from fastapi.responses import RedirectResponse, Response
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -254,14 +254,7 @@ def _charger_piece(db: Session, bon_id: int, piece_id: int, user: Utilisateur) -
 
 @router.get("/bons/{bon_id}/pieces/{piece_id}")
 def telecharger_piece(bon_id: int, piece_id: int, db: Session = Depends(get_db), user=Depends(utilisateur_courant)):
-    piece = _charger_piece(db, bon_id, piece_id, user)
-    chemin = pj.chemin_fichier(piece)
-    if not chemin.exists():
-        raise HTTPException(404, "Le fichier n'existe plus sur le disque.")
-    ext = chemin.suffix.lower()
-    afficher = ext in (".pdf", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".txt")
-    return FileResponse(chemin, filename=piece.nom_original,
-                        content_disposition_type="inline" if afficher else "attachment")
+    return pj.reponse_fichier(_charger_piece(db, bon_id, piece_id, user))
 
 
 @router.post("/bons/{bon_id}/pieces/{piece_id}/supprimer")

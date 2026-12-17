@@ -35,6 +35,13 @@ TYPES_PIECES = {
     "AUTRE": "Autre document",
 }
 
+TYPES_DOCS_PRESTATAIRE = {
+    "AUTORISATION": "Autorisation de collecte / transport",
+    "CONTRAT": "Contrat",
+    "ASSURANCE": "Attestation d'assurance",
+    "AUTRE": "Autre document",
+}
+
 ROLES_SIGNATURE = {
     "DEMANDEUR": "Demandeur",
     "HSE": "Responsable HSE",
@@ -42,6 +49,12 @@ ROLES_SIGNATURE = {
     "GARDE": "Agent de sécurité (poste de garde)",
     "CHAUFFEUR": "Prestataire / chauffeur",
 }
+
+
+def taille_lisible(octets: int) -> str:
+    if octets >= 1024 * 1024:
+        return f"{octets / 1024 / 1024:.1f} Mo".replace(".", ",")
+    return f"{max(1, round(octets / 1024))} Ko"
 
 
 def maintenant() -> datetime:
@@ -114,6 +127,12 @@ class Prestataire(Base):
     types_acceptes: Mapped[list[TypeDechet]] = relationship(secondary=prestataire_type_dechet)
     vehicules: Mapped[list["VehiculeAutorise"]] = relationship(
         back_populates="prestataire", cascade="all, delete-orphan", order_by="VehiculeAutorise.id")
+    documents: Mapped[list["DocumentPrestataire"]] = relationship(
+        back_populates="prestataire", cascade="all, delete-orphan", order_by="DocumentPrestataire.id")
+
+    @property
+    def autorisations(self) -> list["DocumentPrestataire"]:
+        return [d for d in self.documents if d.type_doc == "AUTORISATION"]
 
     def autorisation_valide(self, jour: date) -> bool:
         return self.date_expiration_autorisation is not None and self.date_expiration_autorisation >= jour
@@ -249,9 +268,7 @@ class PieceJointe(Base):
 
     @property
     def taille_lisible(self) -> str:
-        if self.taille >= 1024 * 1024:
-            return f"{self.taille / 1024 / 1024:.1f} Mo".replace(".", ",")
-        return f"{max(1, round(self.taille / 1024))} Ko"
+        return taille_lisible(self.taille)
 
 
 class VehiculeAutorise(Base):
@@ -263,3 +280,26 @@ class VehiculeAutorise(Base):
     description: Mapped[str] = mapped_column(String(150), default="")
 
     prestataire: Mapped[Prestataire] = relationship(back_populates="vehicules")
+
+
+class DocumentPrestataire(Base):
+    """Document du prestataire (autorisation scannée, contrat, assurance…). Le fichier est sur le disque."""
+    __tablename__ = "document_prestataire"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    prestataire_id: Mapped[int] = mapped_column(ForeignKey("prestataire.id"), index=True)
+    type_doc: Mapped[str] = mapped_column(String(20), default="AUTORISATION")
+    nom_original: Mapped[str] = mapped_column(String(255))
+    chemin: Mapped[str] = mapped_column(String(255))  # relatif au dossier des pièces jointes
+    taille: Mapped[int] = mapped_column(Integer, default=0)
+    utilisateur_nom: Mapped[str] = mapped_column(String(150), default="")
+    date_ajout: Mapped[datetime] = mapped_column(DateTime, default=maintenant)
+
+    prestataire: Mapped[Prestataire] = relationship(back_populates="documents")
+
+    @property
+    def type_libelle(self) -> str:
+        return TYPES_DOCS_PRESTATAIRE.get(self.type_doc, self.type_doc)
+
+    @property
+    def taille_lisible(self) -> str:
+        return taille_lisible(self.taille)

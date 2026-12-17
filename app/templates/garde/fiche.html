@@ -16,7 +16,8 @@
   <dl class="dl">
     <dt>Immatriculation</dt><dd class="big">{{ bon.immatriculation|plaque }}{{ etat_vehicule(bon, grand=True) }}</dd>
     <dt>Chauffeur</dt><dd>{{ bon.nom_chauffeur }}</dd>
-    <dt>Prestataire</dt><dd>{{ bon.prestataire.nom if bon.prestataire else '' }}</dd>
+    <dt>Prestataire</dt><dd>{{ bon.prestataire.nom if bon.prestataire else '' }}
+      {% if bon.prestataire %}{% for d in bon.prestataire.autorisations[-1:] %}<br><a href="/prestataires/{{ bon.prestataire.id }}/documents/{{ d.id }}" target="_blank">📄 Voir l'autorisation</a>{% endfor %}{% endif %}</dd>
     <dt>Transporteur</dt><dd>{{ bon.transporteur }}</dd>
     {% if bon.heure_sortie %}<dt>Heure de sortie</dt><dd>{{ bon.date_sortie|date_fr }} {{ bon.heure_sortie.strftime('%H:%M') }}</dd>{% endif %}
   </dl>

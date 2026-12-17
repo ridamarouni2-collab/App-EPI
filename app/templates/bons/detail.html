@@ -34,7 +34,8 @@
     <dt>Demandeur</dt><dd>{{ bon.demandeur_nom or '—' }}{% if bon.demandeur_matricule %} (mat. {{ bon.demandeur_matricule }}){% endif %}</dd>
     <dt>Prestataire</dt><dd>{{ bon.prestataire.nom if bon.prestataire else '—' }}</dd>
     <dt>N° autorisation</dt><dd>{{ bon.num_autorisation_collecteur or '—' }}
-      {% if bon.prestataire and bon.prestataire.date_expiration_autorisation %}<small class="muted">(valable jusqu'au {{ bon.prestataire.date_expiration_autorisation|date_fr }})</small>{% endif %}</dd>
+      {% if bon.prestataire and bon.prestataire.date_expiration_autorisation %}<small class="muted">(valable jusqu'au {{ bon.prestataire.date_expiration_autorisation|date_fr }})</small>{% endif %}
+      {% if bon.prestataire %}{% for d in bon.prestataire.autorisations[-1:] %}<a href="/prestataires/{{ bon.prestataire.id }}/documents/{{ d.id }}" target="_blank" class="small">📄 Voir l'autorisation</a>{% endfor %}{% endif %}</dd>
     <dt>Transporteur</dt><dd>{{ bon.transporteur or '—' }}</dd>
     <dt>Immatriculation</dt><dd>{{ bon.immatriculation|plaque or '—' }}{{ etat_vehicule(bon) }}</dd>
     <dt>Chauffeur</dt><dd>{{ bon.nom_chauffeur or '—' }}</dd>

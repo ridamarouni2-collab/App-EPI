@@ -4,17 +4,18 @@ Rien n'est supprimé : on désactive (case « actif ») pour garder l'historique
 """
 from datetime import date
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import CATEGORIES, ROLES, Prestataire, Service, TypeDechet, Utilisateur, VehiculeAutorise
+from app.models import CATEGORIES, ROLES, TYPES_DOCS_PRESTATAIRE, DocumentPrestataire, Prestataire, Service, TypeDechet, Utilisateur, VehiculeAutorise
+from app.services import pieces as pj
 from app.services import vehicules
 from app.services.securite import hacher_mot_de_passe
-from app.web import exige_roles, flash, rendre
+from app.web import exige_roles, flash, rendre, utilisateur_courant
 
 router = APIRouter(prefix="")
 HSE = exige_roles("HSE")
@@ -69,7 +70,8 @@ def prestataires(request: Request, id: int | None = None, db: Session = Depends(
     types = db.scalars(select(TypeDechet).order_by(TypeDechet.ordre, TypeDechet.id)).all()
     edition = db.get(Prestataire, id) if id else None
     return rendre(request, "referentiels/prestataires.html", user, items=items, types=types, edition=edition,
-                  aujourdhui=date.today())
+                  aujourdhui=date.today(), TYPES_DOCS_PRESTATAIRE=TYPES_DOCS_PRESTATAIRE,
+                  extensions_pieces=",".join(pj.config.EXTENSIONS_PIECES), taille_max_piece=pj.config.TAILLE_MAX_PIECE_MO)
 
 
 @router.post("/referentiels/prestataires")
@@ -101,6 +103,55 @@ async def enregistrer_prestataire(request: Request, db: Session = Depends(get_db
         gardes.append(v)
     p.vehicules = gardes
     return _enregistrer(request, db, p, "/referentiels/prestataires", "Prestataire")
+
+
+# --- Documents des prestataires (autorisation scannée…) ------------------------------
+
+@router.post("/referentiels/prestataires/{prestataire_id}/documents")
+async def joindre_document(prestataire_id: int, request: Request, db: Session = Depends(get_db), user=Depends(HSE)):
+    p = db.get(Prestataire, prestataire_id)
+    if p is None:
+        raise HTTPException(404, "Prestataire introuvable")
+    form = await request.form()
+    fichiers = [f for f in form.getlist("fichier") if hasattr(f, "filename") and f.filename]
+    retour = f"/referentiels/prestataires?id={p.id}#documents"
+    if not fichiers:
+        flash(request, "Choisissez un fichier à joindre.", "erreur")
+        return RedirectResponse(retour, status_code=303)
+    ajoutes = 0
+    for f in fichiers:
+        try:
+            pj.ajouter_document_prestataire(p, user, str(form.get("type_doc", "AUTORISATION")), f.filename, f.file)
+            ajoutes += 1
+        except pj.PieceRefusee as e:
+            flash(request, f"{f.filename} : {e}", "erreur")
+    db.commit()
+    if ajoutes:
+        flash(request, f"{ajoutes} document(s) ajouté(s) pour « {p.nom} ».", "succes")
+    return RedirectResponse(retour, status_code=303)
+
+
+def _charger_document(db: Session, prestataire_id: int, doc_id: int) -> DocumentPrestataire:
+    doc = db.get(DocumentPrestataire, doc_id)
+    if doc is None or doc.prestataire_id != prestataire_id:
+        raise HTTPException(404, "Document introuvable")
+    return doc
+
+
+@router.get("/prestataires/{prestataire_id}/documents/{doc_id}")
+def voir_document(prestataire_id: int, doc_id: int, db: Session = Depends(get_db), user=Depends(utilisateur_courant)):
+    """Consultable par tous les utilisateurs connectés (ex. le garde vérifie l'autorisation)."""
+    return pj.reponse_fichier(_charger_document(db, prestataire_id, doc_id))
+
+
+@router.post("/referentiels/prestataires/{prestataire_id}/documents/{doc_id}/supprimer")
+def supprimer_document(prestataire_id: int, doc_id: int, request: Request, db: Session = Depends(get_db),
+                       user=Depends(HSE)):
+    doc = _charger_document(db, prestataire_id, doc_id)
+    pj.supprimer_document_prestataire(db, doc)
+    db.commit()
+    flash(request, "Document supprimé.", "succes")
+    return RedirectResponse(f"/referentiels/prestataires?id={prestataire_id}#documents", status_code=303)
 
 
 # --- Services ---------------------------------------------------------------------------

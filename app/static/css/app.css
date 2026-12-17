@@ -249,3 +249,10 @@ form.inline { display: inline; }
 .vehicule-pastille { display: inline-block; font-size: .75rem; font-weight: 600; padding: .1rem .45rem; border-radius: 999px; border: 1px solid; vertical-align: middle; }
 /* Plaques avec lettre arabe : toujours affichées de gauche à droite (96085-أ-59) */
 .plaque { unicode-bidi: bidi-override; direction: ltr; }
+
+/* Documents du prestataire */
+.bloc-documents { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--bord); }
+.liste-docs { list-style: none; padding: 0; margin: 0 0 .5rem; }
+.liste-docs li { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; padding: .4rem 0; border-bottom: 1px solid var(--bord); }
+.liste-docs form { margin-left: auto; }
+a.small { font-size: .82rem; }

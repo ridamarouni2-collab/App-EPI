@@ -166,6 +166,12 @@ poste de garde), de même si aucun véhicule n'est saisi pour ce prestataire. Po
 déchets, tout véhicule est accepté. Les écritures « 96085-أ-59 », « 96085-A-59 », « 96085 A 59 »
 ou « 96085A59 » sont reconnues comme la même plaque (le PDF l'écrit en lettres latines).
 
+**Autorisation et documents du prestataire** : sur la fiche d'un prestataire (bouton « Modifier »),
+la rubrique « Autorisation et documents » permet au HSE de joindre l'autorisation scannée (et un
+contrat, une attestation d'assurance…). La dernière autorisation jointe est accessible par le lien
+« 📄 Voir l'autorisation » dans la liste des prestataires, sur chaque bon et au poste de garde.
+Fichiers rangés dans `data/pieces_jointes/prestataires/`.
+
 **Certificat d'élimination** : sur un bon sorti, la rubrique « Certificat d'élimination » montre
 s'il a été reçu (✅) ou s'il est attendu (⏳, pour les déchets dangereux ou la destination
 Élimination), avec un bouton pour l'ajouter. Les alertes listent les certificats toujours absents
